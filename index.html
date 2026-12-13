@@ -61,8 +61,8 @@ button.upd{background:var(--B);border-color:var(--B);color:#fff;animation:p 1.4s
 <div class="sub">I.E. N.° 82019 “La Florida del Inca” · Primaria · Prof. Walter Rodrigo Arribasplata Chavarry · versión 20261213c</div></header>
 <div class="bar">
 <label class="btn pri">📄 Subir PDF de evaluaciones<input id="f" type="file" accept="application/pdf" multiple hidden></label>
-<button id="gr" class="pri">📝 Generar informe técnico pedagógico</button><button id="dc">📎 Documentos sección VII</button><button id="ex">📊 Exportar / abrir en Excel</button><button id="ax">📒 Registro auxiliar (Excel)</button><button id="cl" class="dng">🗑 Borrar todo</button></div>
-<div id="dw"><div class="tb"><label class="btn">📎 Subir documentos<input id="df" type="file" multiple accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.ppt,.pptx" hidden></label><button id="dcl">✖ Cerrar</button><span id="dlog"></span></div><div id="dbody"></div></div>
+<button id="gr" class="pri">📝 Generar informe técnico pedagógico</button><button id="dc">📎 Asistencia SIAGIE (sección VII)</button><button id="ex">📊 Exportar / abrir en Excel</button><button id="ax">📒 Registro auxiliar (Excel)</button><button id="cl" class="dng">🗑 Borrar todo</button></div>
+<div id="dw"><div class="tb"><label class="btn">📎 Subir asistencia SIAGIE<input id="df" type="file" multiple accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.ppt,.pptx" hidden></label><button id="dcl">✖ Cerrar</button><span id="dlog"></span></div><div id="dbody"></div></div>
 <div id="rw"><div class="tb"><button id="rpr">🖨 Imprimir / Guardar PDF</button><button id="rcl">✖ Cerrar</button><span id="rnote"></span></div><div id="rep" contenteditable="true"></div></div>
 <div id="log"></div><div class="th"><b>Nota = promedio de las evaluaciones.</b> C: menos de B <input id="thB" type="number"> % · B: desde ese % · A: desde <input id="thA" type="number"> % hasta 100 % · <b>AD: más de 100 %</b> (5 base + 1 adicional = 120 %; en Matemática 3 base + 1 adicional = 133 %) <button id="thGo">Recalcular</button></div><div class="tabs" id="tabs"></div><div class="wrap" id="tb"></div><div class="leg" id="lg"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -366,40 +366,41 @@ async function genAux(){try{
 $('ax').onclick=genAux;
 
 (async()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(await(await fetch('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js')).blob())}catch(e){try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}catch(_){}}})();
-const CATS=[
-{id:'est',n:'Estrategias y recursos que mejor resultado dieron',g:['fichas de trabajo (fracciones, áreas, MCM)','material del MINEDU o PerúEduca utilizado','sesiones de aprendizaje','fichas de refuerzo o recuperación','fotos de material concreto','rúbricas o listas de cotejo','otros recursos que usaste']},
-{id:'fam',n:'Participación de las familias y reuniones',g:['actas de reuniones con padres de familia','citaciones y listas de asistencia','registro de entrega de libretas o informes de progreso','comunicados a las familias','acuerdos y compromisos con los padres']},
-{id:'con',n:'Convivencia escolar y tutoría',g:['plan de tutoría y sesiones de tutoría','normas de convivencia del aula','registro de incidencias o casos atendidos','actas de compromisos','actividades por el comité de aula']},
-{id:'mon',n:'Monitoreo y acompañamiento recibidos',g:['fichas de monitoreo o acompañamiento','actas de visita al aula','compromisos de mejora','informes de retroalimentación del director o la UGEL']},
-{id:'cap',n:'Capacitaciones en las que participó',g:['constancias o certificados de cursos y talleres','registro de asistencia a GIA o interaprendizaje','capacitaciones de PerúEduca, la UGEL o la DRE','informes de participación']},
-{id:'otr',n:'Otros documentos',g:null}];
-const KW={cap:/capacitacion|constancia|certificado|taller|curso|gia|interaprendizaje|diplomado/,mon:/monitoreo|acompanamiento|visita|retroalimentacion|compromiso de mejora/,con:/convivencia|tutoria|incidencia|sisve|bullying|tutor/,fam:/acta|reunion|padres|familia|apoderado|libreta|citacion/,est:/ficha|material|minedu|fraccion|recurso|sesion|refuerzo|recuperacion|rubrica|diagnostic|matematica|area|aprendo/};
+DOCS=DOCS.filter(x=>x&&x.mes);
+const MS=[['m03','Marzo',/\bmarzo\b/],['m04','Abril',/\babril\b/],['m05','Mayo',/\bmayo\b/],['m06','Junio',/\bjunio\b/],['m07','Julio',/\bjulio\b/],['m08','Agosto',/\bagosto\b/],['m09','Setiembre',/\bse[pt]+iembre\b/],['m10','Octubre',/\boctubre\b/],['m11','Noviembre',/\bnoviembre\b/],['m12','Diciembre',/\bdiciembre\b/]];
 const nrm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function classify(t){t=nrm(t);for(const k of ['cap','mon','con','fam','est'])if(KW[k].test(t))return k;return 'otr'}
 const attr=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+function detectMes(t){t=nrm(t);for(const m of MS)if(m[2].test(t))return m[0];return ''}
 function findDate(t){let m=t.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);if(m)return m[1].padStart(2,'0')+'/'+m[2].padStart(2,'0')+'/'+m[3];
  m=t.match(/(\d{1,2}) de (\w+) de (\d{4})/);if(m&&MESES[m[2].toLowerCase()])return m[1].padStart(2,'0')+'/'+String(MESES[m[2].toLowerCase()]).padStart(2,'0')+'/'+m[3];return''}
 async function pdfText(file){try{const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let t='';for(let p=1;p<=Math.min(2,pdf.numPages);p++){const tc=await(await pdf.getPage(p)).getTextContent();t+=tc.items.map(i=>i.str).join(' ')+' '}return t.replace(/\s+/g,' ').slice(0,3000)}catch(e){return''}}
+const mesN=id=>(MS.find(m=>m[0]===id)||[0,''])[1];
+function docRow(x){return `<div class="dd"><input data-i="${x.id}" data-f="titulo" value="${attr(x.titulo)}" placeholder="Título"><input data-i="${x.id}" data-f="fecha" value="${attr(x.fecha)}" placeholder="Fecha del reporte (dd/mm/aaaa)"><textarea data-i="${x.id}" data-f="obs" rows="2" placeholder="Observación (opcional)">${attr(x.obs)}</textarea><select data-i="${x.id}" data-f="mes"><option value="" ${x.mes?'':'selected'}>— Elegir mes —</option>${MS.map(m=>`<option value="${m[0]}" ${m[0]===x.mes?'selected':''}>${m[1]} 2026</option>`).join('')}</select><button data-del="${x.id}">🗑 Quitar</button><small>📄 ${attr(x.name)}</small></div>`}
 function renderDocs(){
- let h='<p style="color:var(--mut);font-size:12px;margin:0 0 10px">Sube los documentos que sustentan la sección VII. Se clasifican solos por su nombre y contenido; puedes cambiar la categoría, el título, la fecha y agregar una observación. El archivo no se guarda en el navegador, solo sus datos: adjunta los originales como anexos al imprimir.</p>';
- CATS.forEach(c=>{const d=DOCS.filter(x=>x.cat===c.id);
-  h+=`<div class="dcat"><b>${d.length?'✅':'⬜'} ${c.n}</b> <span class="bd">${d.length}</span>`+(c.g?`<div class="gd">Sube, por ejemplo: ${c.g.join('; ')}.</div>`:'')+
-  d.map(x=>`<div class="dd"><input data-i="${x.id}" data-f="titulo" value="${attr(x.titulo)}" placeholder="Título"><input data-i="${x.id}" data-f="fecha" value="${attr(x.fecha)}" placeholder="Fecha (dd/mm/aaaa)"><textarea data-i="${x.id}" data-f="obs" rows="2" placeholder="Observación o resultado (opcional)">${attr(x.obs)}</textarea><select data-i="${x.id}" data-f="cat">${CATS.map(k=>`<option value="${k.id}" ${k.id===x.cat?'selected':''}>${k.n}</option>`).join('')}</select><button data-del="${x.id}">🗑 Quitar</button><small>📄 ${attr(x.name)}</small></div>`).join('')+'</div>'});
+ const con=MS.filter(m=>DOCS.some(x=>x.mes===m[0])).length;
+ let h=`<p style="color:var(--mut);font-size:12px;margin:0 0 10px">Sube los archivos de <b>asistencia del 5.° “E” 2026 exportados del SIAGIE</b>, uno por mes (marzo a diciembre). El mes se detecta por el nombre del archivo; si no lo reconoce, elígelo tú. El archivo no se guarda en el navegador, solo sus datos: adjunta los originales como Anexo 2 al imprimir.</p><p><b>${con} de ${MS.length} meses con archivo</b></p>`;
+ const sin=DOCS.filter(x=>!x.mes);
+ if(sin.length)h+=`<div class="dcat"><b>⚠ Sin mes asignado</b> <span class="bd">${sin.length}</span>`+sin.map(docRow).join('')+'</div>';
+ MS.forEach(m=>{const d=DOCS.filter(x=>x.mes===m[0]);h+=`<div class="dcat"><b>${d.length?'✅':'⬜'} Asistencia — ${m[1]} 2026</b> <span class="bd">${d.length}</span>`+d.map(docRow).join('')+'</div>'});
  $('dbody').innerHTML=h}
 function saveDocs(){try{localStorage.setItem(KEYD,JSON.stringify(DOCS))}catch(e){}}
-$('dbody').oninput=e=>{const t=e.target,x=DOCS.find(d=>d.id===t.dataset.i);if(!x||t.dataset.f==='cat')return;x[t.dataset.f]=t.value;saveDocs();bump()};
-$('dbody').onchange=e=>{const t=e.target,x=DOCS.find(d=>d.id===t.dataset.i);if(x&&t.dataset.f==='cat'){x.cat=t.value;saveDocs();bump();renderDocs()}};
+$('dbody').oninput=e=>{const t=e.target,x=DOCS.find(d=>d.id===t.dataset.i);if(!x||t.dataset.f==='mes')return;x[t.dataset.f]=t.value;saveDocs();bump()};
+$('dbody').onchange=e=>{const t=e.target,x=DOCS.find(d=>d.id===t.dataset.i);if(x&&t.dataset.f==='mes'){x.mes=t.value;saveDocs();bump();renderDocs()}};
 $('dbody').onclick=e=>{const id=e.target.dataset&&e.target.dataset.del;if(id){DOCS=DOCS.filter(d=>d.id!==id);saveDocs();bump();renderDocs()}};
-$('df').onchange=async e=>{const fs=[...e.target.files];$('dlog').textContent='Procesando '+fs.length+' archivo(s)…';let n=0;
+$('df').onchange=async e=>{const fs=[...e.target.files];$('dlog').textContent='Procesando '+fs.length+' archivo(s)…';let n=0,sm=0;
  for(const f of fs){const txt=/\.pdf$/i.test(f.name)?await pdfText(f):'';const base=f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ');
-  DOCS.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,7),cat:classify(base+' '+txt.slice(0,800)),name:f.name,titulo:base,fecha:findDate(txt),obs:''});n++}
- e.target.value='';saveDocs();bump();renderDocs();$('dlog').textContent='✔ '+n+' documento(s) agregados y clasificados. Revisa la categoría y la fecha.'};
+  const mes=detectMes(base)||detectMes(txt.slice(0,600));if(!mes)sm++;
+  DOCS.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,7),mes:mes,name:f.name,titulo:mes?'Asistencia SIAGIE — '+mesN(mes)+' 2026':base,fecha:findDate(txt),obs:''});n++}
+ e.target.value='';saveDocs();bump();renderDocs();$('dlog').textContent='✔ '+n+' archivo(s) agregados.'+(sm?' '+sm+' sin mes reconocido: elígelo en la lista.':' Revisa el mes de cada uno.')};
 $('dc').onclick=()=>{renderDocs();$('dw').style.display='block';$('dw').scrollTop=0};$('dcl').onclick=()=>{$('dw').style.display='none';updateGenBtn()};
-function sectionVII(){let h='<h3>VII. EVALUACIÓN DE LA PRÁCTICA PEDAGÓGICA Y DE LA CONVIVENCIA</h3>';
- CATS.filter(c=>c.id!=='otr').forEach(c=>{const d=DOCS.filter(x=>x.cat===c.id);h+=`<p><b>${c.n}</b></p>`;
-  h+=d.length?`<p>Se cuenta con ${d.length} documento(s) de evidencia:</p><ul>`+d.map(x=>`<li>${esc(x.titulo)}${x.fecha?' ('+esc(x.fecha)+')':''}${x.obs?': '+esc(x.obs):''}</li>`).join('')+'</ul>':'<p>[COMPLETAR] No se adjuntaron documentos.</p>'});
- const o=DOCS.filter(x=>x.cat==='otr');if(o.length)h+='<p><b>Otros documentos</b></p><ul>'+o.map(x=>`<li>${esc(x.titulo)}${x.fecha?' ('+esc(x.fecha)+')':''}${x.obs?': '+esc(x.obs):''}</li>`).join('')+'</ul>';
+function listaAsist(){const o=[];MS.forEach(m=>DOCS.filter(x=>x.mes===m[0]).forEach(x=>o.push([m,x])));return o}
+function sectionVII(){const con=MS.filter(m=>DOCS.some(x=>x.mes===m[0])),falta=MS.filter(m=>!DOCS.some(x=>x.mes===m[0]));
+ let h='<h3>VII. ASISTENCIA DE LOS ESTUDIANTES (SIAGIE)</h3>';
+ h+=`<p style="text-align:justify">Se adjunta el registro de asistencia del quinto grado, sección “E”, del año 2026, tal como figura en el SIAGIE. Se presentan ${con.length} de los ${MS.length} meses del año escolar (marzo a diciembre) y los archivos originales van como Anexo 2.</p>`;
+ if(con.length)h+='<table><tr><th>Mes</th><th>Documento</th><th>Observación</th></tr>'+listaAsist().map(a=>`<tr><td>${a[0][1]}</td><td>${esc(a[1].titulo)}${a[1].fecha?' ('+esc(a[1].fecha)+')':''}</td><td>${esc(a[1].obs||'')}</td></tr>`).join('')+'</table>';
+ h+=falta.length?`<p>[COMPLETAR] Falta adjuntar la asistencia de: ${falta.map(m=>m[1]).join(', ')}.</p>`:'';
  return h}
+function anexoAsist(){const l=listaAsist();return `<li>Anexo 2: Asistencia del quinto grado sección “E” 2026 – SIAGIE.`+(l.length?'<ul>'+l.map(a=>`<li>${a[0][1]} 2026 — ${esc(a[1].titulo)}</li>`).join('')+'</ul>':' [COMPLETAR]')+'</li>'}
 
 const LEV=['AD','A','B','C'],SMALL=new Set(['de','del','la','los','las','y']);
 const cap=s=>s.toLowerCase().split(' ').map(w=>SMALL.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
@@ -455,7 +456,7 @@ function buildReport(){
  (sinDatos.length?`<li>Faltan los resultados de ${sinDatos.length} área(s) para completar el balance anual.</li>`:'')+`</ol>`;
  h+=`<h3>IX. RECOMENDACIONES Y COMPROMISOS DE MEJORA</h3><ol>`+blocks.filter(b=>b.st.c.C>0||b.st.c.B>0).map(b=>`<li>Implementar acciones de recuperación y refuerzo escolar en “${esc(b.cn)}” con ${b.st.c.C} estudiante(s) en nivel C y ${b.st.c.B} en nivel B, con material concreto y problemas contextualizados.</li>`).join('')+
  `<li>Programar evaluaciones de recuperación para los estudiantes con resultados pendientes antes del cierre del registro.</li><li>Socializar con las familias los niveles de logro y las conclusiones descriptivas, y orientar el apoyo en casa.</li><li>Registrar oportunamente en el SIAGIE los niveles de logro y las conclusiones descriptivas, y verificar el Acta Oficial de Evaluación.</li><li>Entregar este informe al docente del grado siguiente para dar continuidad a la recuperación de aprendizajes en 2027.</li></ol>
-<h3>X. ANEXOS</h3><ul><li>Anexo 1: Registro auxiliar del tercer trimestre.</li></ul>
+<h3>X. ANEXOS</h3><ul><li>Anexo 1: Registro auxiliar del tercer trimestre.</li>${anexoAsist()}</ul>
 <div style="page-break-inside:avoid"><p>Es cuanto informo a usted para los fines que estime conveniente.</p><p>Atentamente,</p>
 <div style="text-align:center;margin-top:10px"><img src="${IMG.firma}" height="75"><div style="border-top:1px solid #000;width:260px;margin:0 auto"></div><b>Prof. Walter Rodrigo Arribasplata Chavarry</b><br>Docente de aula 5.° “E” — I.E. N.° 82019 “La Florida del Inca”<br>Cajamarca, ${esc(fecha)}</div></div>`;
  return h}
