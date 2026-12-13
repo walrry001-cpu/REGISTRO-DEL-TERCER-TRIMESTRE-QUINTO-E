@@ -58,7 +58,7 @@ button.upd{background:var(--B);border-color:var(--B);color:#fff;animation:p 1.4s
 .dd{border-top:1px dashed var(--bd);padding-top:6px;margin-top:6px;display:grid;gap:5px}.dd input,.dd textarea,.dd select{font:inherit;padding:6px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);width:100%}
 </style></head><body>
 <header><h1>Registro de Notas — 5.° “E” — TERCER TRIMESTRE 2026</h1>
-<div class="sub">I.E. N.° 82019 “La Florida del Inca” · Primaria · Prof. Walter Rodrigo Arribasplata Chavarry · versión 20261213g</div></header>
+<div class="sub">I.E. N.° 82019 “La Florida del Inca” · Primaria · Prof. Walter Rodrigo Arribasplata Chavarry · versión 20261213h</div></header>
 <div class="bar">
 <label class="btn pri">📄 Subir PDF de evaluaciones<input id="f" type="file" accept="application/pdf" multiple hidden></label>
 <label class="btn pri">📎 Subir asistencia SIAGIE (todos los meses)<input id="af" type="file" accept="application/pdf" multiple hidden></label><button id="gr" class="pri">📝 Generar informe técnico pedagógico</button><button id="dc">📋 Ver asistencia SIAGIE (sección VII)</button><button id="ex">📊 Exportar / abrir en Excel</button><button id="ax">📒 Registro auxiliar (Excel)</button><button id="cl" class="dng">🗑 Borrar todo</button></div>
@@ -359,11 +359,11 @@ async function genAux(){try{
   let f=rr+4;
   comps.forEach((c,i)=>{linea(f,'C'+(i+1)+' = '+c[1],9,false,c[1].length>110?26:14);w.getCell(f,1).alignment={horizontal:'left',vertical:'middle',wrapText:true};f++});
   if(M.sinLugar.length&&!sinHoras){linea(f,M.sinLugar.length+' evaluación(es) cayeron en una semana sin sesiones de esta área y no se colocaron en las casillas.',9,false,14);f++}
-  w.views=[{state:'frozen',xSplit:2,ySplit:R4,showGridLines:false}];
+  w.views=[{state:'normal',showGridLines:false}];
   pagina(w,'landscape',f-1,last);
  }
  const buf=await wb.xlsx.writeBuffer();
- await auxEntregar(buf,'Registro_Auxiliar_5E_T3_v20261213g.xlsx');
+ await auxEntregar(buf,'Registro_Auxiliar_5E_T3_v20261213h.xlsx');
 }catch(e){alert('No se pudo generar el registro auxiliar: '+e.message+'. Verifica tu conexión a internet.')}}
 $('ax').onclick=genAux;
 
@@ -530,7 +530,7 @@ $('thGo').onclick=()=>{const b=+$('thB').value,a=+$('thA').value;if(!(b>0&&b<a&&
  Object.values(S).forEach(ar=>Object.values(ar).forEach(st=>Object.values(st).forEach(recompute)));save();bump();render()};
 render();
 </script><script>
-const BUILD_ID='20261213g';
+const BUILD_ID='20261213h';
 (async function limpiarCacheYRegistrar(){
   /* Una sola vez por versión: borra cachés y service workers anteriores. NO toca las notas guardadas (localStorage). */
   let limpio=false;
@@ -541,7 +541,7 @@ const BUILD_ID='20261213g';
       localStorage.setItem('registroBuild',BUILD_ID);limpio=true}
   }catch(e){}
   if('serviceWorker' in navigator){
-    const reg=()=>navigator.serviceWorker.register('sw-v20261213g.js').catch(()=>{});
+    const reg=()=>navigator.serviceWorker.register('sw-v20261213h.js').catch(()=>{});
     if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}
   /* tras limpiar, recarga una sola vez para cargar la versión nueva (la bandera ya quedó guardada: no hay bucle) */
   if(limpio&&navigator.serviceWorker&&navigator.serviceWorker.controller)setTimeout(()=>location.reload(),400);
