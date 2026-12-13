@@ -1,18 +1,18 @@
-REGISTRO DE NOTAS 5.° "E" — paquete para GitHub (versión 20261213a)
+REGISTRO DE NOTAS 5.° "E" — paquete para GitHub (versión 20261213c)
 
 CÓMO SUBIRLO
 1. En tu repositorio de GitHub, borra los archivos viejos: index.html, manifest.json, favicon.ico, la carpeta icons y cualquier sw-*.js anterior.
 2. Sube TODO el contenido de este ZIP (descomprimido) a la raíz del repositorio. Respeta la carpeta icons/.
 3. Espera 1 o 2 minutos a que GitHub Pages publique.
 4. En el celular abre el enlace una vez con internet. La página borra sola las cachés anteriores y se recarga.
-   Arriba, debajo del título, debe decir "versión 20261213a".
+   Arriba, debajo del título, debe decir "versión 20261213c".
 5. Si usabas la app instalada, ábrela una vez con internet; si siguiera mostrando lo antiguo, desinstálala y vuelve a instalarla.
 
 NOTAS
 - Tus notas NO se borran: están guardadas en el navegador, en el mismo enlace de siempre. Si cambias de dirección web, las notas no pasan solas.
-- sw-v20261212b.js y sw.js son "desactivadores" de versiones anteriores: déjalos subidos; limpian la caché vieja y se apagan solos.
-- sw-v20261213a.js es el service worker vigente.
+- sw-v20261212b.js, sw-v20261213a.js, sw-v20261213b.js y sw.js son "desactivadores" de versiones anteriores: déjalos subidos; limpian la caché vieja y se apagan solos.
+- sw-v20261213c.js es el service worker vigente.
 - .nojekyll evita que GitHub Pages procese los archivos.
 
 ARCHIVOS
-index.html · manifest.json · sw-v20261213a.js · sw-v20261212b.js · sw.js · favicon.ico · .nojekyll · icons/ (icon-192, icon-512, icon-maskable-512, apple-touch-icon, favicon-16, favicon-32)
+index.html · manifest.json · sw-v20261213c.js · sw-v20261213b.js · sw-v20261213a.js · sw-v20261212b.js · sw.js · favicon.ico · .nojekyll · icons/ (icon-192, icon-512, icon-maskable-512, apple-touch-icon, favicon-16, favicon-32)

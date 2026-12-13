@@ -58,7 +58,7 @@ button.upd{background:var(--B);border-color:var(--B);color:#fff;animation:p 1.4s
 .dd{border-top:1px dashed var(--bd);padding-top:6px;margin-top:6px;display:grid;gap:5px}.dd input,.dd textarea,.dd select{font:inherit;padding:6px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);width:100%}
 </style></head><body>
 <header><h1>Registro de Notas — 5.° “E” — TERCER TRIMESTRE 2026</h1>
-<div class="sub">I.E. N.° 82019 “La Florida del Inca” · Primaria · Prof. Walter Rodrigo Arribasplata Chavarry · versión 20261213a</div></header>
+<div class="sub">I.E. N.° 82019 “La Florida del Inca” · Primaria · Prof. Walter Rodrigo Arribasplata Chavarry · versión 20261213c</div></header>
 <div class="bar">
 <label class="btn pri">📄 Subir PDF de evaluaciones<input id="f" type="file" accept="application/pdf" multiple hidden></label>
 <button id="gr" class="pri">📝 Generar informe técnico pedagógico</button><button id="dc">📎 Documentos sección VII</button><button id="ex">📊 Exportar / abrir en Excel</button><button id="ax">📒 Registro auxiliar (Excel)</button><button id="cl" class="dng">🗑 Borrar todo</button></div>
@@ -271,16 +271,16 @@ async function genAux(){try{
   ['Código modular','0444760'],['Nivel','Primaria'],['Grado y sección','Quinto grado — Sección “E” (V ciclo)'],
   ['Docente','Walter Rodrigo Arribasplata Chavarry'],['Director','Segundo R. Ayala Salazar'],
   ['Subdirectores de primaria','Gilmer A. Cachi Minchán; Víctor J. Caro Rituay'],['Estudiantes',STU.length],
-  ['Período','Tercer trimestre: 21/09/2026 al 11/12/2026 (12 semanas, 3 unidades de 4 semanas)'],
+  ['Período','Tercer trimestre: 21/09/2026 al 11/12/2026 (12 semanas: Unidad 7, Unidad 8 y Unidad 9, de 4 semanas cada una)'],
   ['Nota','El año escolar terminó el 11/12 por el fenómeno de El Niño; la semana del 12 al 16/10 (bloque de gestión) se consideró pedagógica.'],
   ['Áreas no registradas','Quechua, Inglés, Educación Física (docente especialista) y Tutoría.'],
   ['Leyenda de las sesiones','✓ = AD (logro destacado)   + = A (logro esperado)   - = B (en proceso)   0 = C (en inicio)'],
-  ['Nivel de logro (unidad y trimestre)','Promedio de los puntajes de las evaluaciones de ese período, con los mismos umbrales del registro: C menor de '+TH.B+' %, B desde '+TH.B+' %, A desde '+TH.A+' %, AD si supera el 100 %.'],[]];
+  ['Nivel de logro (unidad y trimestre)','Es el mismo nivel de logro del Registro SIAGIE (primer Excel). Si el área tiene varias competencias, se toma el nivel que más se repite y, en caso de empate, el más bajo. Las casillas de sesión vacías se completan con ese símbolo; las que tienen una evaluación conservan su propio resultado.'],[]];
  G.forEach(r=>g.addRow(r));
  const hd=['Semana','Unidad','Mes','Del','Al','Feriados']; AUX_AREAS.forEach(a=>hd.push(a.n)); hd.push('Total sesiones');
  const rh=g.addRow(hd),totales=AUX_AREAS.map(()=>0);
  SEMS.forEach(w=>{const cnt=AUX_AREAS.map(a=>auxSesiones(a.k,w).length);cnt.forEach((n,i)=>totales[i]+=n);
-  g.addRow([w.i+1,'Unidad '+(w.u+1),w.mes,auxDM(w.lun),auxDM(w.vie),w.dias.filter(d=>d.fer).map(d=>auxDM(d.iso)+' '+d.fer).join('; ')].concat(cnt,[cnt.reduce((a,b)=>a+b,0)]))});
+  g.addRow([w.i+1,'Unidad '+(w.u+7),w.mes,auxDM(w.lun),auxDM(w.vie),w.dias.filter(d=>d.fer).map(d=>auxDM(d.iso)+' '+d.fer).join('; ')].concat(cnt,[cnt.reduce((a,b)=>a+b,0)]))});
  const rt=g.addRow(['TOTAL','','','','',''].concat(totales,[totales.reduce((a,b)=>a+b,0)]));
  g.getColumn(1).width=34;g.getColumn(2).width=40;g.getColumn(3).width=14;g.getColumn(4).width=9;g.getColumn(5).width=9;g.getColumn(6).width=34;
  for(let c=7;c<=7+AUX_AREAS.length;c++)g.getColumn(c).width=16;
@@ -294,6 +294,10 @@ async function genAux(){try{
  for(const ar of AUX_AREAS){
   const w=wb.addWorksheet(ar.n),M=auxModelo(ar),SEM=M.SEM,SES=M.SES;
   const semHoras=AUX_HORARIO.reduce((a,d)=>a+d.filter(x=>x===ar.k).length,0);
+  /* nivel del Registro SIAGIE para esta área: el que más se repite entre sus competencias (empate: el más bajo) */
+  const nlSiagie=id=>{const rr=(S[ar.sheet]||{})[id]||{},cnt={C:0,B:0,A:0,AD:0};let n=0;
+   Object.values(rr).forEach(e=>{if(e&&cnt[e.nl]!==undefined){cnt[e.nl]++;n++}});
+   if(!n)return null;let best=null;['C','B','A','AD'].forEach(k=>{if(best===null||cnt[k]>cnt[best])best=k});return best};
   const R1=4,R4=7,R0=8; // filas de encabezado 4 a 7; estudiantes desde la 8
   let col=3;const semCols=[],uni=[];
   AUX_UNIDADES.forEach((rg,u)=>{const c0=col;
@@ -308,8 +312,8 @@ async function genAux(){try{
    for(let rr=r;rr<=r2;rr++)for(let cc=c1;cc<=c2;cc++){const x=w.getCell(rr,cc);x.border=B;x.fill=fill('FFDFE6F2')}};
   H(R1,1,R4,1,'N.°');H(R1,2,R4,2,'APELLIDOS Y NOMBRES');
   uni.forEach((U,u)=>{const a=SEM[U.rg[0]],b=SEM[U.rg[1]];
-   H(R1,U.c0,R1,U.nl,'UNIDAD '+(u+1)+' · '+auxDM(a.lun)+' al '+auxDM(b.vie));
-   H(R1+1,U.nl,R4,U.nl,'NIVEL DE LOGRO\nUNIDAD '+(u+1));
+   H(R1,U.c0,R1,U.nl,'UNIDAD '+(u+7)+' · '+auxDM(a.lun)+' al '+auxDM(b.vie));
+   H(R1+1,U.nl,R4,U.nl,'NIVEL DE LOGRO\nUNIDAD '+(u+7));
    let wi=U.rg[0];while(wi<=U.rg[1]){let wj=wi;while(wj+1<=U.rg[1]&&SEM[wj+1].mes===SEM[wi].mes)wj++;
     H(R1+1,semCols[wi].c1,R1+1,semCols[wj].c2,SEM[wi].mes);wi=wj+1}
    for(let wk=U.rg[0];wk<=U.rg[1];wk++){const sc=semCols[wk];
@@ -319,25 +323,27 @@ async function genAux(){try{
   H(R1,colTri,R4,colTri,'NIVEL DE LOGRO\nTRIMESTRE');
   /* alturas y anchos */
   w.getRow(R1).height=20;w.getRow(R1+1).height=18;w.getRow(R1+2).height=30;w.getRow(R4).height=34;
-  w.getColumn(1).width=4;w.getColumn(2).width=21;
+  w.getColumn(1).width=3.2;w.getColumn(2).width=13;
   for(let c=3;c<=last;c++)w.getColumn(c).width=7.5;
   uni.forEach(U=>w.getColumn(U.nl).width=11);w.getColumn(colTri).width=12;
   /* estudiantes */
   const cuentas=uni.map(()=>({AD:0,A:0,B:0,C:0})),cTri={AD:0,A:0,B:0,C:0};
-  STU.forEach((s,si)=>{const r=R0+si,cel=M.celdas[s.id]||{};
+  STU.forEach((s,si)=>{const r=R0+si,cel=M.celdas[s.id]||{},lvl=nlSiagie(s.id);
    const a=w.getCell(r,1);a.value=si+1;const b=w.getCell(r,2);b.value=s.name;
-   [a,b].forEach(x=>{x.font={name:F,size:9};x.border=B});a.alignment={horizontal:'center',vertical:'middle'};b.alignment={horizontal:'left',vertical:'middle',wrapText:true};
+   [a,b].forEach(x=>{x.font={name:F,size:8};x.border=B});a.alignment={horizontal:'center',vertical:'middle'};b.alignment={horizontal:'left',vertical:'middle',wrapText:true};
    for(let wi=0;wi<12;wi++){const sc=semCols[wi];
     if(sc.vacia){const x=w.getCell(r,sc.c1);x.fill=fill('FFE5E7EB');x.border=B;continue}
     SES[wi].forEach((_,i)=>{const x=w.getCell(r,sc.c1+i),v=cel[wi+'|'+i];
-     if(v)x.value=AUX_SIM[auxNL(auxProm(v))];
+     if(v)x.value=AUX_SIM[auxNL(auxProm(v))];else if(lvl)x.value=AUX_SIM[lvl];
      x.font={name:F,size:12,bold:true};x.border=B;x.alignment={horizontal:'center',vertical:'middle'};
      x.dataValidation={type:'list',allowBlank:true,formulae:['"✓,+,-,0"'],showErrorMessage:true,errorTitle:'Valor no válido',error:'Elige ✓ (AD), + (A), - (B) o 0 (C).'}})}
    uni.forEach((U,u)=>{const p=M.nivel(s.id,SEM[U.rg[0]].lun,SEM[U.rg[1]].dom),x=w.getCell(r,U.nl);x.border=B;x.alignment={horizontal:'center',vertical:'middle'};
-    if(p!==null){const n=auxNL(p);x.value=n;x.font={name:F,size:10,bold:true,color:{argb:'FFFFFFFF'}};x.fill=fill(NLC[n]);cuentas[u][n]++}});
+    if(lvl||p!==null){const n=lvl||auxNL(p);x.value=n;x.font={name:F,size:10,bold:true,color:{argb:'FFFFFFFF'}};x.fill=fill(NLC[n]);cuentas[u][n]++}});
    const pt=M.nivel(s.id,SEM[0].lun,SEM[11].dom),xt=w.getCell(r,colTri);xt.border=B;xt.alignment={horizontal:'center',vertical:'middle'};
-   if(pt!==null){const n=auxNL(pt);xt.value=n;xt.font={name:F,size:10,bold:true,color:{argb:'FFFFFFFF'}};xt.fill=fill(NLC[n]);cTri[n]++}
-   w.getRow(r).height=26});
+   if(lvl||pt!==null){const n=lvl||auxNL(pt);xt.value=n;xt.font={name:F,size:10,bold:true,color:{argb:'FFFFFFFF'}};xt.fill=fill(NLC[n]);cTri[n]++}
+   /* altura según las líneas que ocupa el nombre en la columna angosta (así no se corta ninguno) */
+   let nln=1,cur=0;s.name.split(' ').forEach(wd=>{if(cur&&cur+1+wd.length>15){nln++;cur=wd.length}else cur=cur?cur+1+wd.length:wd.length});
+   w.getRow(r).height=Math.max(22,nln*11+6)});
   /* resumen de niveles */
   const rr=lastRow+2;w.getCell(rr,2).value='RESUMEN (N.° de estudiantes por nivel)';w.getCell(rr,2).font={name:F,size:10,bold:true};
   ['AD','A','B','C'].forEach((n,i)=>{const r=rr+1+i,c=w.getCell(r,2);c.value=n+' — '+({AD:'logro destacado',A:'logro esperado',B:'en proceso',C:'en inicio'})[n];c.font={name:F,size:10};c.border=B;
@@ -466,7 +472,7 @@ $('thGo').onclick=()=>{const b=+$('thB').value,a=+$('thA').value;if(!(b>0&&b<a&&
  Object.values(S).forEach(ar=>Object.values(ar).forEach(st=>Object.values(st).forEach(recompute)));save();bump();render()};
 render();
 </script><script>
-const BUILD_ID='20261213a';
+const BUILD_ID='20261213c';
 (async function limpiarCacheYRegistrar(){
   /* Una sola vez por versión: borra cachés y service workers anteriores. NO toca las notas guardadas (localStorage). */
   let limpio=false;
@@ -477,7 +483,7 @@ const BUILD_ID='20261213a';
       localStorage.setItem('registroBuild',BUILD_ID);limpio=true}
   }catch(e){}
   if('serviceWorker' in navigator){
-    const reg=()=>navigator.serviceWorker.register('sw-v20261213a.js').catch(()=>{});
+    const reg=()=>navigator.serviceWorker.register('sw-v20261213c.js').catch(()=>{});
     if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}
   /* tras limpiar, recarga una sola vez para cargar la versión nueva (la bandera ya quedó guardada: no hay bucle) */
   if(limpio&&navigator.serviceWorker&&navigator.serviceWorker.controller)setTimeout(()=>location.reload(),400);
