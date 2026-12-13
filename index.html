@@ -52,17 +52,17 @@ button.upd{background:var(--B);border-color:var(--B);color:#fff;animation:p 1.4s
 #rep th{background:#e5e9f2}#rep h3{font-size:14px;margin:14px 0 4px;border-bottom:1px solid #999}#rep h4{font-size:13px;margin:10px 0 2px}#rep ul,#rep ol{margin:2px 0 6px;padding-left:22px}#rep p{margin:4px 0}
 @media print{@page{margin:16mm}body>*:not(#rw){display:none!important}#rw{position:static;background:#fff;display:block!important;overflow:visible}#rw .tb{display:none}#rep{margin:0;padding:0;max-width:none}#rep h3,#rep h4{page-break-after:avoid}#rep table,#rep li{page-break-inside:avoid}}
 #dw{display:none;position:fixed;inset:0;background:var(--bg);z-index:60;overflow:auto}
-#dw .tb{position:sticky;top:0;background:var(--pri);padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:3;color:#fff}#dw .tb button,#dw .tb .btn{padding:8px 10px;color:var(--fg)}#dlog{font-size:12px;flex:1;min-width:160px}
+#dw .tb{position:sticky;top:0;background:var(--pri);padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:3;color:#fff}#dw .tb button,#dw .tb .btn{padding:8px 10px;color:var(--fg)}#dlog{font-size:12px;flex:1;min-width:160px}.upl{position:relative;overflow:hidden}.upl input{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 #dbody{padding:12px 14px;max-width:760px;margin:0 auto}.dcat{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:10px;background:var(--card)}
 .bd{background:var(--pri);color:#fff;border-radius:10px;padding:0 8px;font-size:12px}.gd{font-size:12px;color:var(--mut);margin:4px 0 6px}
 .dd{border-top:1px dashed var(--bd);padding-top:6px;margin-top:6px;display:grid;gap:5px}.dd input,.dd textarea,.dd select{font:inherit;padding:6px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);width:100%}
 </style></head><body>
 <header><h1>Registro de Notas — 5.° “E” — TERCER TRIMESTRE 2026</h1>
-<div class="sub">I.E. N.° 82019 “La Florida del Inca” · Primaria · Prof. Walter Rodrigo Arribasplata Chavarry · versión 20261213c</div></header>
+<div class="sub">I.E. N.° 82019 “La Florida del Inca” · Primaria · Prof. Walter Rodrigo Arribasplata Chavarry · versión 20261213d</div></header>
 <div class="bar">
 <label class="btn pri">📄 Subir PDF de evaluaciones<input id="f" type="file" accept="application/pdf" multiple hidden></label>
 <button id="gr" class="pri">📝 Generar informe técnico pedagógico</button><button id="dc">📎 Asistencia SIAGIE (sección VII)</button><button id="ex">📊 Exportar / abrir en Excel</button><button id="ax">📒 Registro auxiliar (Excel)</button><button id="cl" class="dng">🗑 Borrar todo</button></div>
-<div id="dw"><div class="tb"><label class="btn">📎 Subir asistencia SIAGIE<input id="df" type="file" multiple accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,.ppt,.pptx" hidden></label><button id="dcl">✖ Cerrar</button><span id="dlog"></span></div><div id="dbody"></div></div>
+<div id="dw"><div class="tb"><label class="btn upl">📎 Subir asistencia SIAGIE<input id="df" type="file" multiple accept="application/pdf,image/*"></label><button id="dcl">✖ Cerrar</button><span id="dlog"></span></div><div id="dbody"></div></div>
 <div id="rw"><div class="tb"><button id="rpr">🖨 Imprimir / Guardar PDF</button><button id="rcl">✖ Cerrar</button><span id="rnote"></span></div><div id="rep" contenteditable="true"></div></div>
 <div id="log"></div><div class="th"><b>Nota = promedio de las evaluaciones.</b> C: menos de B <input id="thB" type="number"> % · B: desde ese % · A: desde <input id="thA" type="number"> % hasta 100 % · <b>AD: más de 100 %</b> (5 base + 1 adicional = 120 %; en Matemática 3 base + 1 adicional = 133 %) <button id="thGo">Recalcular</button></div><div class="tabs" id="tabs"></div><div class="wrap" id="tb"></div><div class="leg" id="lg"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -473,7 +473,7 @@ $('thGo').onclick=()=>{const b=+$('thB').value,a=+$('thA').value;if(!(b>0&&b<a&&
  Object.values(S).forEach(ar=>Object.values(ar).forEach(st=>Object.values(st).forEach(recompute)));save();bump();render()};
 render();
 </script><script>
-const BUILD_ID='20261213c';
+const BUILD_ID='20261213d';
 (async function limpiarCacheYRegistrar(){
   /* Una sola vez por versión: borra cachés y service workers anteriores. NO toca las notas guardadas (localStorage). */
   let limpio=false;
@@ -484,7 +484,7 @@ const BUILD_ID='20261213c';
       localStorage.setItem('registroBuild',BUILD_ID);limpio=true}
   }catch(e){}
   if('serviceWorker' in navigator){
-    const reg=()=>navigator.serviceWorker.register('sw-v20261213c.js').catch(()=>{});
+    const reg=()=>navigator.serviceWorker.register('sw-v20261213d.js').catch(()=>{});
     if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}
   /* tras limpiar, recarga una sola vez para cargar la versión nueva (la bandera ya quedó guardada: no hay bucle) */
   if(limpio&&navigator.serviceWorker&&navigator.serviceWorker.controller)setTimeout(()=>location.reload(),400);
