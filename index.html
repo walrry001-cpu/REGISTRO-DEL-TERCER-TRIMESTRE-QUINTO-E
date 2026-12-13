@@ -58,11 +58,11 @@ button.upd{background:var(--B);border-color:var(--B);color:#fff;animation:p 1.4s
 .dd{border-top:1px dashed var(--bd);padding-top:6px;margin-top:6px;display:grid;gap:5px}.dd input,.dd textarea,.dd select{font:inherit;padding:6px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);width:100%}
 </style></head><body>
 <header><h1>Registro de Notas — 5.° “E” — TERCER TRIMESTRE 2026</h1>
-<div class="sub">I.E. N.° 82019 “La Florida del Inca” · Primaria · Prof. Walter Rodrigo Arribasplata Chavarry · versión 20261213d</div></header>
+<div class="sub">I.E. N.° 82019 “La Florida del Inca” · Primaria · Prof. Walter Rodrigo Arribasplata Chavarry · versión 20261213f</div></header>
 <div class="bar">
 <label class="btn pri">📄 Subir PDF de evaluaciones<input id="f" type="file" accept="application/pdf" multiple hidden></label>
-<button id="gr" class="pri">📝 Generar informe técnico pedagógico</button><button id="dc">📎 Asistencia SIAGIE (sección VII)</button><button id="ex">📊 Exportar / abrir en Excel</button><button id="ax">📒 Registro auxiliar (Excel)</button><button id="cl" class="dng">🗑 Borrar todo</button></div>
-<div id="dw"><div class="tb"><label class="btn upl">📎 Subir asistencia SIAGIE<input id="df" type="file" multiple accept="application/pdf,image/*"></label><button id="dcl">✖ Cerrar</button><span id="dlog"></span></div><div id="dbody"></div></div>
+<label class="btn pri">📎 Subir asistencia SIAGIE (todos los meses)<input id="af" type="file" accept="application/pdf" multiple hidden></label><button id="gr" class="pri">📝 Generar informe técnico pedagógico</button><button id="dc">📋 Ver asistencia SIAGIE (sección VII)</button><button id="ex">📊 Exportar / abrir en Excel</button><button id="ax">📒 Registro auxiliar (Excel)</button><button id="cl" class="dng">🗑 Borrar todo</button></div>
+<div id="dw"><div class="tb"><button id="dcl">✖ Cerrar</button><span id="dlog"></span></div><div id="dbody"></div></div>
 <div id="rw"><div class="tb"><button id="rpr">🖨 Imprimir / Guardar PDF</button><button id="rcl">✖ Cerrar</button><span id="rnote"></span></div><div id="rep" contenteditable="true"></div></div>
 <div id="log"></div><div class="th"><b>Nota = promedio de las evaluaciones.</b> C: menos de B <input id="thB" type="number"> % · B: desde ese % · A: desde <input id="thA" type="number"> % hasta 100 % · <b>AD: más de 100 %</b> (5 base + 1 adicional = 120 %; en Matemática 3 base + 1 adicional = 133 %) <button id="thGo">Recalcular</button></div><div class="tabs" id="tabs"></div><div class="wrap" id="tb"></div><div class="leg" id="lg"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -366,19 +366,52 @@ async function genAux(){try{
 $('ax').onclick=genAux;
 
 (async()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(await(await fetch('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js')).blob())}catch(e){try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}catch(_){}}})();
-DOCS=DOCS.filter(x=>x&&x.mes);
+DOCS=DOCS.filter(x=>x&&typeof x.mes==='string');
 const MS=[['m03','Marzo',/\bmarzo\b/],['m04','Abril',/\babril\b/],['m05','Mayo',/\bmayo\b/],['m06','Junio',/\bjunio\b/],['m07','Julio',/\bjulio\b/],['m08','Agosto',/\bagosto\b/],['m09','Setiembre',/\bse[pt]+iembre\b/],['m10','Octubre',/\boctubre\b/],['m11','Noviembre',/\bnoviembre\b/],['m12','Diciembre',/\bdiciembre\b/]];
 const nrm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const attr=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
-function detectMes(t){t=nrm(t);for(const m of MS)if(m[2].test(t))return m[0];return ''}
 function findDate(t){let m=t.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);if(m)return m[1].padStart(2,'0')+'/'+m[2].padStart(2,'0')+'/'+m[3];
  m=t.match(/(\d{1,2}) de (\w+) de (\d{4})/);if(m&&MESES[m[2].toLowerCase()])return m[1].padStart(2,'0')+'/'+String(MESES[m[2].toLowerCase()]).padStart(2,'0')+'/'+m[3];return''}
-async function pdfText(file){try{const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let t='';for(let p=1;p<=Math.min(2,pdf.numPages);p++){const tc=await(await pdf.getPage(p)).getTextContent();t+=tc.items.map(i=>i.str).join(' ')+' '}return t.replace(/\s+/g,' ').slice(0,3000)}catch(e){return''}}
+function detectMes(t){t=nrm(t);for(const m of MS)if(m[2].test(t))return m[0];return ''}
 const mesN=id=>(MS.find(m=>m[0]===id)||[0,''])[1];
-function docRow(x){return `<div class="dd"><input data-i="${x.id}" data-f="titulo" value="${attr(x.titulo)}" placeholder="Título"><input data-i="${x.id}" data-f="fecha" value="${attr(x.fecha)}" placeholder="Fecha del reporte (dd/mm/aaaa)"><textarea data-i="${x.id}" data-f="obs" rows="2" placeholder="Observación (opcional)">${attr(x.obs)}</textarea><select data-i="${x.id}" data-f="mes"><option value="" ${x.mes?'':'selected'}>— Elegir mes —</option>${MS.map(m=>`<option value="${m[0]}" ${m[0]===x.mes?'selected':''}>${m[1]} 2026</option>`).join('')}</select><button data-del="${x.id}">🗑 Quitar</button><small>📄 ${attr(x.name)}</small></div>`}
+/* Lee el informe mensual del SIAGIE: por cada estudiante, qué marca tiene cada día (. asistió, F faltó, T tardanza, J falta justificada, U tardanza justificada) */
+async function leerAsistencia(file){
+ const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+ let all='',filas=[],cols=null;
+ for(let p=1;p<=pdf.numPages;p++){
+  const tc=await(await pdf.getPage(p)).getTextContent();
+  const it=tc.items.filter(i=>i.str!=null&&i.str!=='').map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width||0}));
+  all+=it.map(i=>i.s).join(' ')+' ';
+  it.sort((a,b)=>b.y-a.y||a.x-b.x);
+  const lines=[];it.forEach(i=>{const l=lines[lines.length-1];if(l&&Math.abs(l.y-i.y)<=3)l.it.push(i);else lines.push({y:i.y,it:[i]})});
+  lines.forEach(l=>l.it.sort((a,b)=>a.x-b.x));
+  for(const l of lines){const nums=l.it.filter(i=>i.x>=330&&/^\d{1,2}$/.test(i.s.trim()));
+   if(nums.length>=5&&+nums[0].s===1){cols=nums.map(i=>({d:+i.s,cx:i.x+i.w/2}));break}}
+  lines.forEach(l=>{
+   const left=l.it.filter(i=>i.x<330).map(i=>i.s.trim()).join(' ').replace(/\s+/g,' ');
+   const m=left.match(/^(\d{1,2})\s+(.+,.+)$/);if(!m)return;
+   const marks={};
+   l.it.filter(i=>i.x>=330).forEach(i=>{for(let k=0;k<i.s.length;k++){const ch=i.s[k];if(ch.length!==1||'.FTJU'.indexOf(ch)<0)continue;
+     const cx=i.x+(k+0.5)*i.w/i.s.length;let d=0;
+     if(cols){let best=1e9;cols.forEach(c=>{const dd=Math.abs(c.cx-cx);if(dd<best){best=dd;d=c.d}});if(best>6)d=0}
+     else d=Math.round((cx-386)/11)+1;
+     if(d>=1&&d<=31)marks[d]=ch}});
+   filas.push({n:+m[1],nom:m[2],m:marks})});
+ }
+ const n=nrm(all),dias=[...new Set(filas.flatMap(f=>Object.keys(f.m).map(Number)))].sort((a,b)=>a-b);
+ return{mes:detectMes(all.slice(0,900)),fecha:findDate(all),res:filas.length?{dias:dias,filas:filas,parcial:/en proceso/.test(n),sec:/\b5\s?e\b/.test(n)}:null}}
+function cuenta(m){const o={a:0,t:0,f:0,j:0,u:0};Object.values(m).forEach(c=>{if(c==='.')o.a++;else if(c==='T')o.t++;else if(c==='F')o.f++;else if(c==='J')o.j++;else if(c==='U')o.u++});return o}
+const sumo=(o,p)=>{['a','t','f','j','u'].forEach(k=>o[k]+=p[k]);return o};
+const asis=o=>o.a+o.t+o.u,falt=o=>o.f+o.j,regs=o=>asis(o)+falt(o);
+const pcA=o=>regs(o)?(asis(o)*100/regs(o)).toFixed(1).replace('.',',')+' %':'—';
+const fN=n=>{const p=n.split(/,\s*/);return p.length>1?cap(p[1])+' '+cap(p[0]):cap(n)};
+function estMes(x){if(!x.res)return null;const t={a:0,t:0,f:0,j:0,u:0},sin=[];let con=0;x.res.filas.forEach(f=>{if(Object.keys(f.m).length){con++;sumo(t,cuenta(f.m))}else sin.push(f.nom)});return{t:t,con:con,sin:sin,dias:x.res.dias}}
+function docRow(x){const e=estMes(x);
+ const r=e?`<div class="gd">Lectura: ${e.dias.length} día(s) con registro (${e.dias.join(', ')}) · ${e.con} estudiante(s) con marcas · ${e.t.a} asistió · ${e.t.t+e.t.u} tardanza(s) · ${falt(e.t)} falta(s)${e.sin.length?' · '+e.sin.length+' sin marcas':''}${x.res.parcial?' · reporte en proceso (parcial)':''}${x.res.sec?'':' · ⚠ no veo “5E” en el reporte'}</div>`:'<div class="gd">⚠ No pude leer la tabla de este PDF. Revisa que sea el informe mensual de asistencia del SIAGIE.</div>';
+ return `<div class="dd"><b>${x.mes?'✅ '+mesN(x.mes)+' 2026':'⚠ Sin mes asignado'}</b>${r}<input data-i="${x.id}" data-f="titulo" value="${attr(x.titulo)}" placeholder="Título"><input data-i="${x.id}" data-f="fecha" value="${attr(x.fecha)}" placeholder="Fecha de generación (dd/mm/aaaa)"><textarea data-i="${x.id}" data-f="obs" rows="2" placeholder="Observación (opcional)">${attr(x.obs)}</textarea><select data-i="${x.id}" data-f="mes"><option value="" ${x.mes?'':'selected'}>— Elegir mes —</option>${MS.map(m=>`<option value="${m[0]}" ${m[0]===x.mes?'selected':''}>${m[1]} 2026</option>`).join('')}</select><button data-del="${x.id}">🗑 Quitar</button><small>📄 ${attr(x.name)}</small></div>`}
 function renderDocs(){
  const con=MS.filter(m=>DOCS.some(x=>x.mes===m[0])).length;
- let h=`<p style="color:var(--mut);font-size:12px;margin:0 0 10px">Sube los archivos de <b>asistencia del 5.° “E” 2026 exportados del SIAGIE</b>, uno por mes (marzo a diciembre). El mes se detecta por el nombre del archivo; si no lo reconoce, elígelo tú. El archivo no se guarda en el navegador, solo sus datos: adjunta los originales como Anexo 2 al imprimir.</p><p><b>${con} de ${MS.length} meses con archivo</b></p>`;
+ let h=`<p style="color:var(--mut);font-size:12px;margin:0 0 10px">Para subir los reportes usa el botón <b>“Subir asistencia SIAGIE (todos los meses)”</b> de la pantalla principal; puedes elegir los 10 PDF a la vez. La app lee cada reporte (el mes viene escrito dentro del PDF) y cuenta asistencias, tardanzas y faltas de cada estudiante. Aquí solo revisas y corriges. Los PDF originales no se guardan: adjúntalos como Anexo 2 al imprimir.</p><p><b>${con} de ${MS.length} meses con archivo</b></p>`;
  const sin=DOCS.filter(x=>!x.mes);
  if(sin.length)h+=`<div class="dcat"><b>⚠ Sin mes asignado</b> <span class="bd">${sin.length}</span>`+sin.map(docRow).join('')+'</div>';
  MS.forEach(m=>{const d=DOCS.filter(x=>x.mes===m[0]);h+=`<div class="dcat"><b>${d.length?'✅':'⬜'} Asistencia — ${m[1]} 2026</b> <span class="bd">${d.length}</span>`+d.map(docRow).join('')+'</div>'});
@@ -387,20 +420,42 @@ function saveDocs(){try{localStorage.setItem(KEYD,JSON.stringify(DOCS))}catch(e)
 $('dbody').oninput=e=>{const t=e.target,x=DOCS.find(d=>d.id===t.dataset.i);if(!x||t.dataset.f==='mes')return;x[t.dataset.f]=t.value;saveDocs();bump()};
 $('dbody').onchange=e=>{const t=e.target,x=DOCS.find(d=>d.id===t.dataset.i);if(x&&t.dataset.f==='mes'){x.mes=t.value;saveDocs();bump();renderDocs()}};
 $('dbody').onclick=e=>{const id=e.target.dataset&&e.target.dataset.del;if(id){DOCS=DOCS.filter(d=>d.id!==id);saveDocs();bump();renderDocs()}};
-$('df').onchange=async e=>{const fs=[...e.target.files];$('dlog').textContent='Procesando '+fs.length+' archivo(s)…';let n=0,sm=0;
- for(const f of fs){const txt=/\.pdf$/i.test(f.name)?await pdfText(f):'';const base=f.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ');
-  const mes=detectMes(base)||detectMes(txt.slice(0,600));if(!mes)sm++;
-  DOCS.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,7),mes:mes,name:f.name,titulo:mes?'Asistencia SIAGIE — '+mesN(mes)+' 2026':base,fecha:findDate(txt),obs:''});n++}
- e.target.value='';saveDocs();bump();renderDocs();$('dlog').textContent='✔ '+n+' archivo(s) agregados.'+(sm?' '+sm+' sin mes reconocido: elígelo en la lista.':' Revisa el mes de cada uno.')};
+$('af').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;renderDocs();$('dw').style.display='block';$('dw').scrollTop=0;
+ let n=0,sm=0,bad=0;
+ for(let i=0;i<fs.length;i++){const f=fs[i];$('dlog').textContent='Leyendo '+(i+1)+' de '+fs.length+'…';
+  try{if(typeof pdfjsLib==='undefined')throw new Error('sin lector');const r=await leerAsistencia(f);
+   if(r.mes)DOCS=DOCS.filter(x=>x.mes!==r.mes);else sm++;if(!r.res)bad++;
+   DOCS.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,7),mes:r.mes,name:f.name,titulo:r.mes?'Asistencia SIAGIE — '+mesN(r.mes)+' 2026':f.name.replace(/\.[^.]+$/,''),fecha:r.fecha,obs:'',res:r.res});n++}
+  catch(err){bad++;DOCS.push({id:Date.now()+'_'+Math.random().toString(36).slice(2,7),mes:'',name:f.name,titulo:f.name.replace(/\.[^.]+$/,''),fecha:'',obs:'',res:null});sm++;n++}}
+ e.target.value='';saveDocs();bump();renderDocs();$('dw').scrollTop=0;
+ $('dlog').textContent='✔ '+n+' archivo(s) leídos.'+(bad?' '+bad+' sin poder leer la tabla.':'')+(sm?' '+sm+' sin mes: elígelo en la lista.':' Compara los números con tu reporte.')};
 $('dc').onclick=()=>{renderDocs();$('dw').style.display='block';$('dw').scrollTop=0};$('dcl').onclick=()=>{$('dw').style.display='none';updateGenBtn()};
 function listaAsist(){const o=[];MS.forEach(m=>DOCS.filter(x=>x.mes===m[0]).forEach(x=>o.push([m,x])));return o}
-function sectionVII(){const con=MS.filter(m=>DOCS.some(x=>x.mes===m[0])),falta=MS.filter(m=>!DOCS.some(x=>x.mes===m[0]));
+function sectionVII(){
+ const con=MS.filter(m=>DOCS.some(x=>x.mes===m[0])),falta=MS.filter(m=>!DOCS.some(x=>x.mes===m[0])),sinMes=DOCS.filter(x=>!x.mes).length;
  let h='<h3>VII. ASISTENCIA DE LOS ESTUDIANTES (SIAGIE)</h3>';
- h+=`<p style="text-align:justify">Se adjunta el registro de asistencia del quinto grado, sección “E”, del año 2026, tal como figura en el SIAGIE. Se presentan ${con.length} de los ${MS.length} meses del año escolar (marzo a diciembre) y los archivos originales van como Anexo 2.</p>`;
- if(con.length)h+='<table><tr><th>Mes</th><th>Documento</th><th>Observación</th></tr>'+listaAsist().map(a=>`<tr><td>${a[0][1]}</td><td>${esc(a[1].titulo)}${a[1].fecha?' ('+esc(a[1].fecha)+')':''}</td><td>${esc(a[1].obs||'')}</td></tr>`).join('')+'</table>';
- h+=falta.length?`<p>[COMPLETAR] Falta adjuntar la asistencia de: ${falta.map(m=>m[1]).join(', ')}.</p>`:'';
+ h+=`<p style="text-align:justify">Este apartado resume la asistencia del quinto grado “E” durante 2026, según los reportes mensuales del SIAGIE que van en el Anexo 2. Hay reporte de ${con.length} de los ${MS.length} meses del año escolar (marzo a diciembre).</p>`;
+ const meses=[],ann=new Map(),gt={a:0,t:0,f:0,j:0,u:0};
+ con.forEach(m=>{const x=DOCS.find(d=>d.mes===m[0]&&d.res);if(!x)return;const e=estMes(x);meses.push({m:m,x:x,e:e});sumo(gt,e.t);
+  x.res.filas.forEach(f=>{if(!Object.keys(f.m).length)return;const k=nrm(f.nom);if(!ann.has(k))ann.set(k,{nom:f.nom,o:{a:0,t:0,f:0,j:0,u:0}});sumo(ann.get(k).o,cuenta(f.m))})});
+ if(meses.length){
+  h+='<p><b>Resumen por mes</b></p><table><tr><th>Mes</th><th>Días con registro</th><th>Estudiantes</th><th>Asistió</th><th>Tardanzas</th><th>Faltas</th><th>% asistencia</th></tr>'+
+  meses.map(a=>`<tr><td>${a.m[1]}${a.x.res.parcial?' (en proceso)':''}</td><td>${a.e.dias.length}</td><td>${a.e.con}</td><td>${a.e.t.a}</td><td>${a.e.t.t+a.e.t.u}</td><td>${falt(a.e.t)}</td><td>${pcA(a.e.t)}</td></tr>`).join('')+
+  `<tr><th>Total</th><th>${meses.reduce((s,a)=>s+a.e.dias.length,0)}</th><th></th><th>${gt.a}</th><th>${gt.t+gt.u}</th><th>${falt(gt)}</th><th>${pcA(gt)}</th></tr></table>`;
+  h+=`<p style="text-align:justify">En los meses con reporte, el porcentaje de asistencia del grado fue de <b>${pcA(gt)}</b>, con ${falt(gt)} falta(s) y ${gt.t+gt.u} tardanza(s). Las tardanzas se cuentan como asistencia; las faltas incluyen las justificadas.</p>`;
+  const lista=[...ann.values()];
+  const mas=lista.filter(s=>falt(s.o)>0).sort((p,q)=>falt(q.o)-falt(p.o)).slice(0,5);
+  h+=mas.length?'<p>Estudiantes con más faltas en el período:</p><ul>'+mas.map(s=>`<li>${esc(fN(s.nom))}: ${falt(s.o)} falta(s), asistencia de ${pcA(s.o)}</li>`).join('')+'</ul>':'<p>En los meses con reporte no se registran faltas.</p>';
+  h+='<p><b>Asistencia acumulada por estudiante</b></p><table><tr><th>N.°</th><th>Estudiante</th><th>Días registrados</th><th>Asistió</th><th>Tardanzas</th><th>Faltas</th><th>% asistencia</th></tr>'+
+  lista.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(fN(s.nom))}</td><td>${regs(s.o)}</td><td>${s.o.a}</td><td>${s.o.t+s.o.u}</td><td>${falt(s.o)}</td><td>${pcA(s.o)}</td></tr>`).join('')+'</table>';
+  const ns=meses.filter(a=>a.e.sin.length);
+  if(ns.length)h+='<p>Estudiantes sin marcas de asistencia en el mes (en el reporte aparecen sin registro, por ejemplo por traslado o falta de matrícula):</p><ul>'+ns.map(a=>`<li>${a.m[1]}: ${a.e.sin.map(n=>esc(fN(n))).join('; ')}</li>`).join('')+'</ul>'}
+ const nl=DOCS.filter(x=>x.mes&&!x.res).length;
+ if(nl)h+=`<p>[COMPLETAR] ${nl} archivo(s) no se pudieron leer; revisa el panel de asistencia.</p>`;
+ if(falta.length)h+=`<p>[COMPLETAR] Falta adjuntar la asistencia de: ${falta.map(m=>m[1]).join(', ')}.</p>`;
+ if(sinMes)h+=`<p>[COMPLETAR] ${sinMes} archivo(s) sin mes asignado.</p>`;
  return h}
-function anexoAsist(){const l=listaAsist();return `<li>Anexo 2: Asistencia del quinto grado sección “E” 2026 – SIAGIE.`+(l.length?'<ul>'+l.map(a=>`<li>${a[0][1]} 2026 — ${esc(a[1].titulo)}</li>`).join('')+'</ul>':' [COMPLETAR]')+'</li>'}
+function anexoAsist(){const l=listaAsist();return `<li>Anexo 2: Asistencia del quinto grado sección “E” 2026 – SIAGIE.`+(l.length?'<ul>'+l.map(a=>`<li>${esc(a[1].titulo)}</li>`).join('')+'</ul>':' [COMPLETAR]')+'</li>'}
 
 const LEV=['AD','A','B','C'],SMALL=new Set(['de','del','la','los','las','y']);
 const cap=s=>s.toLowerCase().split(' ').map(w=>SMALL.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
@@ -473,7 +528,7 @@ $('thGo').onclick=()=>{const b=+$('thB').value,a=+$('thA').value;if(!(b>0&&b<a&&
  Object.values(S).forEach(ar=>Object.values(ar).forEach(st=>Object.values(st).forEach(recompute)));save();bump();render()};
 render();
 </script><script>
-const BUILD_ID='20261213d';
+const BUILD_ID='20261213f';
 (async function limpiarCacheYRegistrar(){
   /* Una sola vez por versión: borra cachés y service workers anteriores. NO toca las notas guardadas (localStorage). */
   let limpio=false;
@@ -484,7 +539,7 @@ const BUILD_ID='20261213d';
       localStorage.setItem('registroBuild',BUILD_ID);limpio=true}
   }catch(e){}
   if('serviceWorker' in navigator){
-    const reg=()=>navigator.serviceWorker.register('sw-v20261213d.js').catch(()=>{});
+    const reg=()=>navigator.serviceWorker.register('sw-v20261213f.js').catch(()=>{});
     if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}
   /* tras limpiar, recarga una sola vez para cargar la versión nueva (la bandera ya quedó guardada: no hay bucle) */
   if(limpio&&navigator.serviceWorker&&navigator.serviceWorker.controller)setTimeout(()=>location.reload(),400);
