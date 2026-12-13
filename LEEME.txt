@@ -1,41 +1,18 @@
-REGISTRO 5.° E — ACTUALIZACIÓN v2026-11-21-6
-=============================================
+REGISTRO DE NOTAS 5.° "E" — paquete para GitHub (versión 20261213a)
 
-QUÉ CAMBIÓ
-00000. Textos más claros en el simulador y en las normas: ya no dice "falla". Cada área muestra "✔ sin riesgo" o "✖ C mayoritaria", y el resultado final dice PROMOVIDO / REQUIERE RECUPERACIÓN / REPITE EL GRADO (permanece), con la regla a la vista: 0 áreas con C mayoritaria = promovido, 1 a 3 = recuperación, 4 o más = repite.
-0000. El simulador ahora incluye "👥 ¿Quiénes quedarían en cada situación?": lista de todo el grupo en Promovidos / Recuperación / Permanecen / Incompletos, con las áreas que fallan de cada uno, opción de contar las competencias sin registro como B o C, y ⚠ alerta si la situación que confirmaste en ⚖ no coincide con la norma. Botón "Simular a este estudiante" para probar cambios.
-000. NUEVO "🎮 Simulador de situación final" dentro de 📘 Normas de promoción: toca C/B/A/AD en cada competencia (o carga a un estudiante) y ve al instante si sería promovido, recuperación o permanece. No cambia las notas.
-00. NUEVO botón "📘 Normas de promoción": pantalla aparte con las reglas de promoción, recuperación y permanencia de 5.° grado (RVM 094-2020 y 048-2024), con tabla por área y ejemplos.
-    La verificación de "⚖ Situación final" ahora usa esa misma regla (un área falla si tiene C en más de la mitad de sus competencias: 0 áreas = promovido, 1 a 3 = recuperación, 4 o más = permanece).
-0. Nuevo ícono: "Evaluación de lectura — 5.° Grado Sección E". Los íconos tienen nombre nuevo (-v2): en GitHub BORRA la carpeta icons anterior y sube la nueva.
-1. Tabla de notas: la columna de nombres ya no tapa las evaluaciones.
-   - Los nombres se ven en varias líneas, angostos, y al lado las notas (NL) y la conclusión.
-   - En el celular se ocultan las columnas ID y Cód. Estudiante para ganar espacio.
-   - Casilla "📌 Fijar columna de nombres": desmárcala si quieres que todo se mueva junto.
-   - Los encabezados quedan fijos arriba al bajar.
-2. Corregido un error interno: al cambiar el estudiante en "Boletas" ya no se escribe un dato basura en el registro.
-3. Caché: sw.js borra TODOS los cachés anteriores al instalarse y la app se recarga sola con la versión nueva.
-   Tus notas NO se borran (están en el navegador del celular, no en el caché).
-4. En el encabezado aparece "v2026-11-21-6" para comprobar que ya tienes la versión nueva.
-
-ARCHIVOS PARA GITHUB (sube TODOS, en la raíz del repositorio)
-  index.html
-  sw.js
-  manifest.webmanifest
-  .nojekyll
-  icons/icono-192-v2.png
-  icons/icono-512-v2.png
-  icons/icono-maskable-512-v2.png
-  icons/apple-touch-icon-v2.png
-
-PASOS
-1. ANTES de actualizar, en la app actual toca "💾 Respaldo JSON" y guarda el archivo (por seguridad).
-2. En GitHub: borra los íconos viejos (icons/icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png) y luego repositorio > Add file > Upload files > arrastra los archivos (y la carpeta icons) > Commit changes.
-   Si ya existen, GitHub los reemplaza.
+CÓMO SUBIRLO
+1. En tu repositorio de GitHub, borra los archivos viejos: index.html, manifest.json, favicon.ico, la carpeta icons y cualquier sw-*.js anterior.
+2. Sube TODO el contenido de este ZIP (descomprimido) a la raíz del repositorio. Respeta la carpeta icons/.
 3. Espera 1 o 2 minutos a que GitHub Pages publique.
-4. En el celular abre la app, ciérrala por completo y vuelve a abrirla (2 veces). Debe decir v2026-11-21-6 arriba.
-5. Si sigue la versión vieja: cierra la app, ábrela otra vez con internet. NO uses "Borrar datos del sitio":
-   eso sí borraría tus notas (si lo haces, usa "📂 Restaurar respaldo").
+4. En el celular abre el enlace una vez con internet. La página borra sola las cachés anteriores y se recarga.
+   Arriba, debajo del título, debe decir "versión 20261213a".
+5. Si usabas la app instalada, ábrela una vez con internet; si siguiera mostrando lo antiguo, desinstálala y vuelve a instalarla.
 
-PARA FUTURAS ACTUALIZACIONES
-Cambia el número de VERSION en la primera línea de sw.js (y el de index.html) y vuelve a subir los archivos.
+NOTAS
+- Tus notas NO se borran: están guardadas en el navegador, en el mismo enlace de siempre. Si cambias de dirección web, las notas no pasan solas.
+- sw-v20261212b.js y sw.js son "desactivadores" de versiones anteriores: déjalos subidos; limpian la caché vieja y se apagan solos.
+- sw-v20261213a.js es el service worker vigente.
+- .nojekyll evita que GitHub Pages procese los archivos.
+
+ARCHIVOS
+index.html · manifest.json · sw-v20261213a.js · sw-v20261212b.js · sw.js · favicon.ico · .nojekyll · icons/ (icon-192, icon-512, icon-maskable-512, apple-touch-icon, favicon-16, favicon-32)
