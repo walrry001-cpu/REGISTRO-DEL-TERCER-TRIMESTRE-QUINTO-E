@@ -58,7 +58,7 @@ button.upd{background:var(--B);border-color:var(--B);color:#fff;animation:p 1.4s
 .dd{border-top:1px dashed var(--bd);padding-top:6px;margin-top:6px;display:grid;gap:5px}.dd input,.dd textarea,.dd select{font:inherit;padding:6px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);width:100%}
 </style></head><body>
 <header><h1>Registro de Notas — 5.° “E” — TERCER TRIMESTRE 2026</h1>
-<div class="sub">I.E. N.° 82019 “La Florida del Inca” · Primaria · Prof. Walter Rodrigo Arribasplata Chavarry · versión 20261213h</div></header>
+<div class="sub">I.E. N.° 82019 “La Florida del Inca” · Primaria · Prof. Walter Rodrigo Arribasplata Chavarry · versión 20261213l</div></header>
 <div class="bar">
 <label class="btn pri">📄 Subir PDF de evaluaciones<input id="f" type="file" accept="application/pdf" multiple hidden></label>
 <label class="btn pri">📎 Subir asistencia SIAGIE (todos los meses)<input id="af" type="file" accept="application/pdf" multiple hidden></label><button id="gr" class="pri">📝 Generar informe técnico pedagógico</button><button id="dc">📋 Ver asistencia SIAGIE (sección VII)</button><button id="ex">📊 Exportar / abrir en Excel</button><button id="ax">📒 Registro auxiliar (Excel)</button><button id="cl" class="dng">🗑 Borrar todo</button></div>
@@ -363,7 +363,7 @@ async function genAux(){try{
   pagina(w,'landscape',f-1,last);
  }
  const buf=await wb.xlsx.writeBuffer();
- await auxEntregar(buf,'Registro_Auxiliar_5E_T3_v20261213h.xlsx');
+ await auxEntregar(buf,'Registro_Auxiliar_5E_T3_v20261213l.xlsx');
 }catch(e){alert('No se pudo generar el registro auxiliar: '+e.message+'. Verifica tu conexión a internet.')}}
 $('ax').onclick=genAux;
 
@@ -529,8 +529,228 @@ $('thGo').onclick=()=>{const b=+$('thB').value,a=+$('thA').value;if(!(b>0&&b<a&&
  TH={B:b,A:a};try{localStorage.setItem(KEYT,JSON.stringify(TH))}catch(e){}
  Object.values(S).forEach(ar=>Object.values(ar).forEach(st=>Object.values(st).forEach(recompute)));save();bump();render()};
 render();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>\n<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>\n<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+/* ===== Comité de aula: reuniones, multas y economía (marzo a diciembre) ===== */
+(function(){
+const CK='reg5e_comite_v1',CM=['Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
+const RUB={copias:['Copias (fotocopiadora)',10],quechua:['Pago al docente de Quechua',3]};
+let C=null;try{C=JSON.parse(localStorage.getItem(CK))}catch(e){}
+if(!C){C={dir:{presidente:'',tesorero:'',secretaria:''},saldo:'',mf:'',mt:'',padres:{},reu:[],pag:{copias:{},quechua:{}},mov:[]};
+ CM.forEach((m,i)=>C.reu.push({id:'r'+i,mes:i,fecha:'',tema:'',estado:'',obs:'',actas:[],as:{},mp:{}}))}
+if(!C.inv)C.inv=['Mesas de madera','Sillas de madera','Estante de madera','Focos','Silla del profesor','Pupitre del profesor','Pizarra','Armario','Puerta y chapa','Ventanas y vidrios','Tachos de basura','Útiles de limpieza'].map((n,i)=>({id:'i'+i,nom:n,b:'',r:'',m:'',obs:'',files:[]}));
+const MN=r=>r.mes<0?'Mes por confirmar':CM[r.mes],ordenar=()=>C.reu.sort((a,b)=>(a.mes<0?99:a.mes)-(b.mes<0?99:b.mes));
+const save=()=>{try{localStorage.setItem(CK,JSON.stringify(C))}catch(e){alert('No se pudo guardar: memoria del navegador llena.')}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>0?n:0};
+const S_=n=>'S/ '+(Math.round(n*100)/100).toFixed(2);
+const E=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+/* ---- archivos (IndexedDB) ---- */
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('reg5e_comite',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function db(mode,fn){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})}
+const fPut=(id,v)=>db('readwrite',s=>s.put(v,id)),fGet=id=>db('readonly',s=>s.get(id)),fDel=id=>db('readwrite',s=>s.delete(id));
+function limpiar(html){const d=new DOMParser().parseFromString(html,'text/html');d.querySelectorAll('script,iframe,object,embed,style,link,meta,form').forEach(x=>x.remove());
+ d.body.querySelectorAll('*').forEach(x=>[...x.attributes].forEach(a=>{const n=a.name.toLowerCase();if(n.startsWith('on')||((n==='href'||n==='src')&&!/^data:image\//i.test(a.value)))x.removeAttribute(a.name)}));return d.body.innerHTML}
+const lienzo=(src,w,h)=>{const k=Math.min(1,1400/Math.max(w,h)),c=document.createElement('canvas');c.width=w*k;c.height=h*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(src,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.8)};
+async function leer(file){const n=file.name.toLowerCase();let partes=[];
+ if(file.type.startsWith('image/')){const u=URL.createObjectURL(file);try{const i=new Image();i.src=u;await i.decode();partes=[{img:lienzo(i,i.naturalWidth,i.naturalHeight)}]}finally{URL.revokeObjectURL(u)}}
+ else if(n.endsWith('.pdf')){const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+  for(let p=1;p<=pdf.numPages;p++){const pg=await pdf.getPage(p),v=pg.getViewport({scale:1.6}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;partes.push({img:lienzo(c,c.width,c.height)})}}
+ else if(n.endsWith('.docx')){if(typeof mammoth==='undefined')throw new Error('sin conexión para leer Word');partes=[{html:limpiar((await mammoth.convertToHtml({arrayBuffer:await file.arrayBuffer()})).value)}]}
+ else throw new Error('use imagen, PDF o Word (.docx)');
+ const id=uid();await fPut(id,{name:file.name,partes});return{id,name:file.name}}
+async function leerVarios(files){const out=[];for(const f of files){try{out.push(await leer(f))}catch(e){alert(f.name+': '+e.message)}}return out}
+/* ---- cálculos ---- */
+const alumnos=()=>STU.map(s=>({id:String(s.id),n:pn(s.name)}));
+const aportantes=()=>{const ids=STU.map(s=>String(s.id)).concat(C.extra||[]),o=C.orden||[];const pos=i=>{const k=o.indexOf(i);return k<0?999:k};
+ return ids.slice().sort((a,b)=>pos(a)-pos(b)).map((id,i)=>({id,n:C.padres[id]||'Madre N.° '+(i+1)+' (sin nombre)'}))};
+function multa(a){const o={f:0,t:0,total:0,pag:0};C.reu.forEach(r=>{if(r.estado!=='si')return;const v=r.as[a.id];if(v!=='F'&&v!=='T')return;const m=v==='F'?num(C.mf):num(C.mt);o[v==='F'?'f':'t']++;o.total+=m;if(r.mp[a.id])o.pag+=m});return o}
+/* estado de pago: 'P' pagó, 'D' debe, 'N' no corresponde. Marzo-agosto vienen pagados; setiembre-diciembre por marcar */
+const est=(rub,id,m)=>(C.pag[rub][id]||{})[m]||'N';
+function cuota(rub,m){const q=RUB[rub][1],o={n:0,esp:0,rec:0};aportantes().forEach(a=>{const v=est(rub,a.id,m);if(v==='N')return;o.n++;o.esp+=q;if(v==='P')o.rec+=q});return o}
+function deuda(rub,id){const meses=[];let pag=0;CM.forEach((n,m)=>{const v=est(rub,id,m);if(v==='D')meses.push(n);if(v==='P')pag+=RUB[rub][1]});return{meses,pag,debe:meses.length*RUB[rub][1]}}
+function resumen(){const t={copias:0,quechua:0,multas:0,otros:0,gasto:0,porPagar:0,porCobrar:0,ini:num(C.saldo)};
+ Object.keys(RUB).forEach(r=>CM.forEach((_,m)=>{const c=cuota(r,m);t[r]+=c.rec;t.porCobrar+=c.esp-c.rec}));
+ aportantes().forEach(a=>{const x=multa(a);t.multas+=x.pag;t.porCobrar+=x.total-x.pag});
+ C.mov.forEach(x=>{if(x.aparte)return;const m=num(x.monto);if(x.tipo==='I')t.otros+=m;else if(x.pend)t.porPagar+=m;else t.gasto+=m});
+ t.ingreso=t.copias+t.quechua+t.multas+t.otros;t.saldo=t.ini+t.ingreso-t.gasto;t.final=t.saldo+t.porCobrar-t.porPagar;return t}
+/* ---- pantalla ---- */
+const css=document.createElement('style');css.textContent='#cw{display:none;position:fixed;inset:0;background:var(--bg);z-index:40;overflow:auto}#cw .tb{position:sticky;top:0;background:var(--pri);padding:8px;display:flex;gap:6px;flex-wrap:wrap;z-index:3}#cbody{padding:12px;max-width:760px;margin:0 auto}#cbody input,#cbody select,#cbody textarea{font:inherit;font-size:14px;padding:7px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);width:100%}#cbody .c{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:10px;margin-bottom:10px;display:grid;gap:6px}#cbody .f{display:flex;align-items:center;gap:6px;justify-content:space-between;border-top:1px dashed var(--bd);padding-top:5px}#cbody .f select{width:130px;flex:none}#cbody .f label{white-space:nowrap}#cbody .f input[type=checkbox]{width:auto}#cbody .ms{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}#cbody .ms button{padding:6px 2px;font-size:11px}#cbody .ms .P{background:var(--AD);color:#fff}#cbody .ms .N{opacity:.45}#cbody summary{font-weight:700;cursor:pointer;padding:4px 0}';
+document.head.appendChild(css);
+const bar=document.querySelector('.bar'),mk=(t,v)=>{const b=document.createElement('button');b.className='pri';b.id='c_'+v;b.textContent=t;b.onclick=()=>abrir(v);bar.insertBefore(b,$('cl'))};
+mk('🤝 Reuniones','reu');mk('💰 Economía y multas','eco');mk('🪑 Inventario del aula','inv');
+const cw=document.createElement('div');cw.id='cw';cw.innerHTML='<div class="tb"></div><div id="cbody"></div>';document.body.appendChild(cw);
+let vista='reu',abierto={},mesPag=8,rubro='copias';
+const up=(txt,k)=>`<label class="btn upl">${txt}<input type="file" multiple accept="image/*,application/pdf,.docx" data-up="${k}"></label>`;
+const arch=(l,k)=>l.map(f=>`<div class="f"><span>📄 ${E(f.name)}</span><button data-quitar="${k}:${f.id}">🗑</button></div>`).join('');
+const det=(k,tit,body)=>`<details data-k="${k}" ${abierto[k]?'open':''}><summary>${tit}</summary>${abierto[k]?body():''}</details>`;
+function vReu(){let h=`<div class="c"><b>Secretaría del comité</b><input data-d="secretaria" placeholder="Secretaria" value="${E(C.dir.secretaria)}"><input data-d="presidente" placeholder="Presidenta" value="${E(C.dir.presidente)}"></div>`;
+ C.reu.forEach(r=>{h+=`<div class="c"><b>Reunión de ${MN(r)}</b><select data-r="${r.id}" data-f="mes"><option value="-1">Mes por confirmar</option>${CM.map((m,i)=>`<option value="${i}" ${r.mes===i?'selected':''}>${m}</option>`).join('')}</select><select data-r="${r.id}" data-f="estado"><option value="">Por confirmar</option><option value="si" ${r.estado==='si'?'selected':''}>Sí se realizó</option><option value="no" ${r.estado==='no'?'selected':''}>No se realizó</option></select>
+  <input type="date" data-r="${r.id}" data-f="fecha" value="${E(r.fecha)}"><input data-r="${r.id}" data-f="tema" placeholder="Tema o agenda" value="${E(r.tema)}"><textarea rows="${r.acu?10:3}" data-r="${r.id}" data-f="acu" placeholder="Texto del acta">${E(r.acu||'')}</textarea><textarea rows="2" data-r="${r.id}" data-f="obs" placeholder="${r.estado==='no'?'Motivo por el que no se realizó':'Observación'}">${E(r.obs)}</textarea>
+  ${up('📷 Subir acta (foto, PDF o Word)','acta:'+r.id)}${arch(r.actas,'acta:'+r.id)}`;
+  if(r.estado==='si')h+=det(r.id,'Asistencia de padres',()=>`<button data-todos="${r.id}">Marcar a todos como asistió</button>`+alumnos().map(a=>{const v=r.as[a.id]||'';return`<div class="f"><small style="flex:1">${E(a.n)}</small><select data-as="${r.id}:${a.id}"><option value="">—</option>${[['A','Asistió'],['T','Tarde'],['F','Faltó'],['J','Justificado']].map(o=>`<option value="${o[0]}" ${v===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>`}).join(''));
+  h+='</div>'});
+ return h}
+function vEco(){const t=resumen();let h=`<div class="c"><span id="k_saldo">${txtSaldo(t)}</span><input data-c="saldo" inputmode="decimal" placeholder="Saldo inicial de marzo (si hubo)" value="${E(C.saldo)}">${(C.extra||[]).length?'':'<small><b>Toque «Cargar datos» y elija el archivo PRIVADO del comité.</b></small>'}</div>`;
+ h+=`<div class="c"><b>Tesorería</b><input data-d="tesorero" placeholder="Tesorera" value="${E(C.dir.tesorero)}"><input data-d="presidente" placeholder="Presidenta" value="${E(C.dir.presidente)}"></div>`;
+ h+=`<div class="c"><b>Multas por faltas y tardanzas</b><small>Monto en S/. La asistencia se marca en «Reuniones».</small><input data-c="mf" inputmode="decimal" placeholder="Multa por inasistencia" value="${E(C.mf)}"><input data-c="mt" inputmode="decimal" placeholder="Multa por tardanza" value="${E(C.mt)}"><span id="k_multas">Total: ${S_(totMultas())} · Cobrado: ${S_(t.multas)}</span>${det('multas','Multas por madre (marque las pagadas)',()=>{let o=aportantes().map(a=>{const x=multa(a);if(!x.f&&!x.t)return'';return`<div style="border-top:1px dashed var(--bd);padding-top:5px"><small><b>${E(a.n)}</b> · total ${S_(x.total)} · debe ${S_(x.total-x.pag)}</small>`+C.reu.filter(r=>r.estado==='si'&&(r.as[a.id]==='F'||r.as[a.id]==='T')).map(r=>`<div class="f"><small>${MN(r)}: ${r.as[a.id]==='F'?'faltó':'tarde'}</small><label><input type="checkbox" data-mp="${r.id}:${a.id}" ${r.mp[a.id]?'checked':''}> pagó</label></div>`).join('')+'</div>'}).join('');return o||'<small>Aún no hay faltas ni tardanzas marcadas.</small>'})}${det('padres','Nombres de las madres',()=>aportantes().map(a=>`<div style="margin:4px 0"><small>${E(a.n)}</small><input data-p="${a.id}" value="${E(C.padres[a.id]||'')}"></div>`).join(''))}</div>`;
+ h+=`<div class="c"><b>Control de pagos de cuotas</b><select id="c_rub">${Object.keys(RUB).map(k=>`<option value="${k}" ${k===rubro?'selected':''}>${RUB[k][0]} — S/ ${RUB[k][1]} al mes</option>`).join('')}</select><small>Toque un mes: verde = pagó · blanco = debe · «—» = no corresponde.</small>
+  <div class="f"><select id="c_mes">${CM.map((m,i)=>`<option value="${i}" ${i===mesPag?'selected':''}>${m}</option>`).join('')}</select><button data-mes="1">Todos pagaron ese mes</button></div>`+
+  aportantes().map((a,i)=>{const d=deuda(rubro,a.id);return`<div style="border-top:1px dashed var(--bd);padding-top:5px"><small><b>${i+1}. ${E(a.n)}</b> · debe ${S_(d.debe)}</small><div class="ms">${CM.map((m,j)=>{const v=est(rubro,a.id,j);return`<button class="${v}" data-pg="${a.id}:${j}">${v==='N'?'—':m.slice(0,3)}</button>`}).join('')}</div></div>`}).join('')+'</div>';
+ h+=`<div class="c"><b>Ingresos y gastos con comprobante</b>${up('⬆ Subir ingreso','mov:I')}${up('⬆ Subir gasto','mov:G')}<button data-nuevo="I">＋ Ingreso sin archivo</button><button data-nuevo="G">＋ Gasto sin archivo</button><button data-nuevo="F">＋ Gasto de otra actividad (fondo de copias)</button><small>No registre aquí las cuotas ni las multas: ya se suman arriba.</small></div>`;
+ C.mov.forEach(x=>{h+=`<div class="c"><b>${x.tipo==='I'?'Otro ingreso':x.fondo?'Gasto de otra actividad (fondo de copias)':'Gasto'}</b><input type="date" data-m="${x.id}" data-f="fecha" value="${E(x.fecha)}"><input data-m="${x.id}" data-f="concepto" placeholder="${x.tipo==='I'?'Concepto':'Concepto: fotocopiadora, docente de Quechua…'}" value="${E(x.concepto)}"><input data-m="${x.id}" data-f="monto" inputmode="decimal" placeholder="Monto S/" value="${E(x.monto)}">
+  ${x.tipo==='G'?`<div class="f"><label><input type="checkbox" data-pend="${x.id}" ${x.pend?'checked':''}> Pendiente de pago</label></div>`:''}${up('📷 Adjuntar recibo','rec:'+x.id)}${arch(x.files,'mov:'+x.id)}<button data-borrar="${x.id}">🗑 Quitar registro</button></div>`});
+ return h}
+const tot=x=>num(x.b)+num(x.r)+num(x.m);
+function vInv(){let h='<div class="c"><b>Inventario del aula</b><small>Escriba cuántos bienes hay en cada estado.</small></div>';
+ C.inv.forEach(x=>{h+=`<div class="c"><input data-n="${x.id}" data-f="nom" value="${E(x.nom)}" placeholder="Nombre del bien"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${[['b','Bueno'],['r','Regular'],['m','Malo']].map(k=>`<label><small>${k[1]}</small><input data-n="${x.id}" data-f="${k[0]}" inputmode="numeric" value="${E(x[k[0]])}"></label>`).join('')}</div><input data-n="${x.id}" data-f="obs" placeholder="Observación" value="${E(x.obs)}">${up('📷 Subir foto o documento','inv:'+x.id)}${arch(x.files,'inv:'+x.id)}<button data-bien="${x.id}">📄 Informe de este bien</button><button data-qb="${x.id}">🗑 Quitar bien</button></div>`});
+ return h+'<button class="pri" data-nb="1">＋ Agregar otro bien</button>'}
+const totMultas=()=>aportantes().reduce((x,a)=>x+multa(a).total,0);
+const txtSaldo=t=>`<b>Saldo actual: ${S_(t.saldo)}</b><br>Recaudado ${S_(t.ingreso)} · Pagado ${S_(t.gasto)}<br>Por cobrar ${S_(t.porCobrar)}`;
+function refrescar(){const t=resumen(),a=$('k_saldo'),b=$('k_multas');if(a)a.innerHTML=txtSaldo(t);if(b)b.textContent=`Total: ${S_(totMultas())} · Cobrado: ${S_(t.multas)}`}
+function pintar(){const tb=cw.firstChild;let h='<button data-cerrar="1">✖ Cerrar</button>';
+ if(vista==='reu')h+='<button data-inf="reu">📄 Informe de reuniones</button>';
+ else if(vista==='inv')h+='<button data-inf="inv">📄 Informe de inventario</button>';
+ else h+=`<button data-inf="eco">📄 Informe económico</button><button data-inf="ind">👤 Informe individual</button><select id="c_al" style="max-width:100%;padding:7px;border-radius:8px">${aportantes().map(a=>`<option value="${a.id}" ${a.id===abierto.al?'selected':''}>${E(a.n)}</option>`).join('')}</select>`;
+ tb.innerHTML=h+'<button data-resp="1">💾 Guardar copia</button><label class="btn upl">📥 Cargar datos / Restaurar<input type="file" accept=".json" data-up="resp"></label>';
+ const y=cw.scrollTop;$('cbody').innerHTML=vista==='reu'?vReu():vista==='inv'?vInv():vEco();cw.scrollTop=y}
+function abrir(v){vista=v;cw.style.display='block';cw.scrollTop=0;pintar()}
+cw.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;if(!!abierto[k]!==e.target.open){abierto[k]=e.target.open;pintar()}},true);
+cw.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(t.type==='file'||t.type==='checkbox'||t.tagName==='SELECT')return;
+ if(d.d)C.dir[d.d]=t.value;else if(d.c)C[d.c]=t.value;else if(d.p)C.padres[d.p]=t.value;else if(d.r)C.reu.find(r=>r.id===d.r)[d.f]=t.value;else if(d.m)C.mov.find(x=>x.id===d.m)[d.f]=t.value;else if(d.n)C.inv.find(x=>x.id===d.n)[d.f]=t.value;else return;save()});
+cw.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
+ if(d.up){const fs=[...t.files];if(!fs.length)return;const[k,id]=d.up.split(':');
+  if(k==='resp'){await restaurar(fs[0])}else{const l=await leerVarios(fs);if(k==='rec')C.mov.find(x=>x.id===id).files.push(...l);else
+   if(k==='acta')C.reu.find(r=>r.id===id).actas.push(...l);else if(k==='inv')C.inv.find(x=>x.id===id).files.push(...l);else if(k==='mov')l.forEach(f=>C.mov.unshift({id:uid(),tipo:id,fecha:'',concepto:'',monto:'',pend:false,files:[f]}));
+   if(l.length&&k==='mov')alert('Comprobante guardado. Complete fecha, concepto y monto.')}t.value=''}
+ else if(t.id==='c_al'){abierto.al=t.value;return}else if(t.id==='c_rub')rubro=t.value;else if(t.id==='c_mes'){mesPag=+t.value;return}
+ else if(d.r&&d.f==='estado')C.reu.find(r=>r.id===d.r).estado=t.value;
+ else if(d.r&&d.f==='mes'){C.reu.find(r=>r.id===d.r).mes=+t.value;ordenar()}
+ else if(d.as){const[r,a]=d.as.split(':');C.reu.find(x=>x.id===r).as[a]=t.value}
+ else if(d.mp){const[r,a]=d.mp.split(':');C.reu.find(x=>x.id===r).mp[a]=t.checked}
+ else if(d.pend)C.mov.find(x=>x.id===d.pend).pend=t.checked;
+ else{if(d.c||d.m){save();refrescar()}return}
+ save();pintar()});
+cw.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.cerrar){cw.style.display='none';return}if(d.inf){informe(d.inf,$('c_al')&&$('c_al').value);return}if(d.bien){informe('inv',d.bien);return}if(d.resp){respaldo();return}
+ if(d.todos){const r=C.reu.find(x=>x.id===d.todos);alumnos().forEach(a=>{if(!r.as[a.id])r.as[a.id]='A'})}
+ else if(d.pg){const[a,m]=d.pg.split(':'),v=est(rubro,a,+m);(C.pag[rubro][a]=C.pag[rubro][a]||{})[m]=v==='P'?'D':v==='D'?'N':'P'}
+ else if(d.mes){if(!confirm('¿Marcar como pagado '+CM[mesPag]+' para todos?'))return;aportantes().forEach(a=>{if(est(rubro,a.id,mesPag)!=='N')(C.pag[rubro][a.id]=C.pag[rubro][a.id]||{})[mesPag]='P'})}
+ else if(d.nuevo)C.mov.unshift({id:uid(),tipo:d.nuevo==='F'?'G':d.nuevo,fondo:d.nuevo==='F',fecha:'',concepto:'',monto:'',pend:false,files:[]});
+ else if(d.nb)C.inv.push({id:uid(),nom:'',b:'',r:'',m:'',obs:'',files:[]});
+ else if(d.qb){if(!confirm('¿Quitar este bien del inventario?'))return;const x=C.inv.find(y=>y.id===d.qb);for(const f of x.files)await fDel(f.id).catch(()=>{});C.inv=C.inv.filter(y=>y!==x)}
+ else if(d.borrar){if(!confirm('¿Quitar este registro y su comprobante?'))return;const x=C.mov.find(y=>y.id===d.borrar);for(const f of x.files)await fDel(f.id).catch(()=>{});C.mov=C.mov.filter(y=>y!==x)}
+ else if(d.quitar){if(!confirm('¿Quitar este archivo?'))return;const[k,id,fid]=d.quitar.split(':'),o=(k==='acta'?C.reu:k==='inv'?C.inv:C.mov).find(x=>x.id===id),l=k==='acta'?'actas':'files';o[l]=o[l].filter(f=>f.id!==fid);await fDel(fid).catch(()=>{})}
+ else return;
+ save();pintar()});
+/* ---- respaldo ---- */
+const todosArch=()=>C.reu.flatMap(r=>r.actas).concat(C.mov.flatMap(x=>x.files),C.inv.flatMap(x=>x.files));
+async function respaldo(){const files={};for(const f of todosArch())files[f.id]=await fGet(f.id);
+ const u=URL.createObjectURL(new Blob([JSON.stringify({C,files})],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='Comite_5E_respaldo.json';document.body.appendChild(a);a.click();a.remove()}
+async function restaurar(file){try{const o=JSON.parse(await file.text());
+ if(o.datos){if(!confirm('Se cargarán los datos del comité (pagos, gastos, actas y nombres). Su inventario no se borra. ¿Continuar?'))return;
+  for(const id in o.files){const v=o.files[id];v.partes.forEach(p=>{if(p.img&&!/^data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+$/.test(p.img))delete p.img;if(p.html)p.html=limpiar(p.html)});await fPut(id,v)}
+  const d=o.datos;C.padres=d.padres;C.pag=d.pag;C.extra=d.extra;C.orden=d.orden;C.mf=C.mf||d.mf;Object.assign(C.dir,d.dir);
+  C.mov=d.mov.concat(C.mov.filter(x=>!/^s\d$/.test(x.id)&&!d.mov.some(y=>y.id===x.id)));
+  C.reu=C.reu.filter(r=>d.reu.some(y=>y.id===r.id)||r.estado||r.actas.length);
+  d.reu.forEach(f=>{const i=C.reu.findIndex(x=>x.id===f.id),l=C.reu[i];if(!l){C.reu.push(f);return}
+   const n=l.estado?Object.assign({},f,l):Object.assign({},l,f);['fecha','tema','acu','obs'].forEach(k=>n[k]=l[k]||f[k]||'');n.actas=l.actas;n.as=Object.assign({},f.as,l.as);n.mp=Object.assign({},f.mp,l.mp);C.reu[i]=n});
+  ordenar();save();alert('Datos del comité cargados.');return}if(!o.C||!o.C.reu||!o.C.pag)throw 0;if(!confirm('Se reemplazarán los datos del comité por los de la copia. ¿Continuar?'))return;
+ for(const id in o.files){const v=o.files[id];if(!v)continue;v.partes.forEach(p=>{if(p.html)p.html=limpiar(p.html);if(p.img&&!/^data:image\/[a-z]+;base64,[A-Za-z0-9+/=]+$/.test(p.img))delete p.img});await fPut(id,v)}C=o.C;save()}catch(e){alert('El archivo no es una copia válida.')}}
+/* ---- informes ---- */
+const tabla=(h,filas,pie)=>'<table><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+filas.map(f=>'<tr>'+f.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')+(pie?'<tr>'+pie.map(x=>`<th>${x}</th>`).join('')+'</tr>':'')+'</table>';
+const cab=t=>`<p style="text-align:center"><b>I.E. N.° 82019 “LA FLORIDA DEL INCA”</b><br>Comité de aula — Quinto grado “E” · 2026</p><h1 style="text-align:center;font-size:17px">${t}</h1><p style="text-align:center">Docente: Walter Rodrigo Arribasplata Chavarry · Período: marzo a diciembre</p>`;
+const firmas=l=>'<div style="page-break-inside:avoid"><p>&nbsp;</p><table style="border:none"><tr>'+l.map(x=>`<td style="border:none;text-align:center;padding-top:45px">______________________<br>${E(x[0])||'&nbsp;'}<br><b>${x[1]}</b></td>`).join('')+'</tr></table></div>';
+const firmasC=()=>firmas([[C.dir.presidente,'Presidenta'],[C.dir.tesorero,'Tesorera']]);
+const fdm=f=>f?f.split('-').reverse().join('/'):'[COMPLETAR]';
+async function anexos(tit,grupos){let h='';for(const[nom,l]of grupos)for(const f of l){const v=await fGet(f.id).catch(()=>null);h+=`<h4>${E(nom)} — ${E(f.name)}</h4>`;
+ h+=v?v.partes.map(p=>p.img?`<img src="${p.img}" style="max-width:100%;max-height:235mm;display:block;margin:0 auto 8px">`:limpiar(p.html||'')).join(''):'<p>[Archivo no encontrado en este celular]</p>'}
+ return h?`<h3 style="page-break-before:always">${tit}</h3>`+h:''}
+const tMultas=lista=>{let T=0,P=0;const f=lista.map((a,i)=>{const x=multa(a);T+=x.total;P+=x.pag;return[i+1,E(a.n),x.f,x.t,S_(x.total),S_(x.pag),S_(x.total-x.pag)]});
+ return tabla(['N.°','Madre de familia','Faltas','Tardanzas','Multa','Pagado','Debe'],f,['','TOTAL','','',S_(T),S_(P),S_(T-P)])};
+const avisoMulta=()=>`<p>Multa por inasistencia: ${num(C.mf)?S_(num(C.mf)):'[COMPLETAR]'}. Multa por tardanza: ${num(C.mt)?S_(num(C.mt)):'[COMPLETAR] (las actas anotan S/ 5 y S/ 10; mientras no se escriba, se calcula en S/ 0)'}.</p>`;
+const ESTADO={si:'Sí se realizó',no:'No se realizó','':'Por confirmar'};
+async function infReu(){const al=alumnos(),hechas=C.reu.filter(r=>r.estado==='si');
+ let h=cab('INFORME DE REUNIONES')+`<p>De marzo a diciembre se registran ${hechas.length} reunión(es) realizada(s), ${C.reu.filter(r=>r.estado==='no').length} no realizada(s) y ${C.reu.filter(r=>!r.estado).length} por confirmar.</p><h3>I. REUNIONES</h3>`+
+ tabla(['Mes','Fecha','¿Se realizó?','Asistieron','Tarde','Faltaron','Justif.','Sin marcar','Tema u observación'],C.reu.map(r=>{const c=v=>r.estado==='si'?al.filter(a=>(r.as[a.id]||'')===v).length:'—';return[MN(r),r.estado==='no'?'—':fdm(r.fecha),ESTADO[r.estado],c('A'),c('T'),c('F'),c('J'),c(''),E([r.tema,r.obs].filter(Boolean).join('. '))]}));
+ h+='<h3>II. ACTAS (transcripción tal como están escritas)</h3>'+(C.reu.some(r=>r.estado==='si')?C.reu.filter(r=>r.estado==='si').map(r=>`<h4>${MN(r)} (${fdm(r.fecha)})</h4><p>${E(r.acu||'[COMPLETAR]').replace(/\n/g,'<br>')}</p>`).join(''):'<p>[COMPLETAR] Aún no se marca ninguna reunión como realizada.</p>')+firmas([[C.dir.presidente,'Presidenta'],[C.dir.secretaria,'Secretaria']]);
+ return h+await anexos('III. ANEXOS: ACTAS DE REUNIÓN',C.reu.map(r=>['Acta de '+MN(r),r.actas]))}
+const RAYA='______________',monto=x=>num(x.monto)?S_(num(x.monto)):RAYA;
+const MES3=CM.map(m=>m.slice(0,3));
+const egreso=(cat,m)=>C.mov.filter(x=>x.tipo==='G'&&x.cat===cat&&x.mes===m&&!x.pend).reduce((a,x)=>a+num(x.monto),0);
+const n2=v=>v.toFixed(2);
+async function infEco(){const t=resumen(),ap=aportantes();
+ const ing={},egr={},T={};['copias','quechua'].forEach(r=>{ing[r]=CM.map((_,m)=>cuota(r,m).rec);egr[r]=CM.map((_,m)=>egreso(r,m));T[r]=[ing[r].reduce((a,b)=>a+b,0),egr[r].reduce((a,b)=>a+b,0)]});
+ const res=[['Copias (S/ 10 al mes)',S_(T.copias[0]),S_(T.copias[1]),S_(T.copias[0]-T.copias[1])],['Quechua (S/ 3 al mes)',S_(T.quechua[0]),S_(T.quechua[1]),S_(T.quechua[0]-T.quechua[1])]];
+ const oG=C.mov.filter(x=>x.tipo==='G'&&!x.cat&&!x.pend).reduce((a,x)=>a+num(x.monto),0);
+ if(t.ini)res.push(['Saldo inicial',S_(t.ini),'—',S_(t.ini)]);if(t.multas)res.push(['Multas cobradas',S_(t.multas),'—',S_(t.multas)]);if(t.otros)res.push(['Otros ingresos',S_(t.otros),'—',S_(t.otros)]);if(oG)res.push(['Otros gastos','—',S_(oG),'− '+S_(oG)]);
+ let h=cab('INFORME ECONÓMICO')+'<h3>I. RESUMEN</h3>'+tabla(['Fondo','Ingresos','Egresos','Saldo'],res,['TOTAL',S_(t.ini+t.ingreso),S_(t.gasto),S_(t.saldo)]);
+ const pend=(r,m)=>r==='copias'&&C.mov.some(x=>x.cat===r&&x.mes===m&&x.pend&&!num(x.monto));
+ h+='<h3>II. INGRESOS, EGRESOS Y SALDO POR MES</h3>'+tabla(['Mes','Copias ingreso','Copias egreso','Copias saldo','Quechua ingreso','Quechua egreso','Quechua saldo'],CM.map((n,m)=>[n,n2(ing.copias[m]),pend('copias',m)?'______':n2(egr.copias[m]),n2(ing.copias[m]-egr.copias[m]),n2(ing.quechua[m]),n2(egr.quechua[m]),n2(ing.quechua[m]-egr.quechua[m])]),['TOTAL',n2(T.copias[0]),n2(T.copias[1]),n2(T.copias[0]-T.copias[1]),n2(T.quechua[0]),n2(T.quechua[1]),n2(T.quechua[0]-T.quechua[1])]);
+ const celda=(id,m)=>{const c=est('copias',id,m),q=est('quechua',id,m),f=(v,k)=>v==='P'?k:v==='D'?'<b>Debe</b>':'—';return c===q?f(c,'13'):f(c,'10')+'/'+f(q,'3')};
+ const debe=a=>deuda('copias',a.id).debe+deuda('quechua',a.id).debe;
+ h+='<h3>III. APORTES MENSUALES POR MADRE DE FAMILIA</h3><p>13 = pagó S/ 10 de copias y S/ 3 de Quechua. — = no corresponde.</p>'+tabla(['N.°','Madre de familia'].concat(MES3,['Debe']),ap.map((a,i)=>[i+1,E(a.n)].concat(CM.map((_,m)=>celda(a.id,m)),[debe(a)?debe(a).toFixed(0):'0'])));
+ const deb=ap.filter(debe);
+ h+='<h3>IV. APORTES PENDIENTES DE PAGO</h3>'+(deb.length?tabla(['Madre de familia','Meses que debe','Total'],deb.map(a=>{const x=deuda('copias',a.id).meses,y=deuda('quechua',a.id).meses;return[E(a.n),CM.filter(m=>x.includes(m)||y.includes(m)).join(', '),S_(debe(a))]}),['TOTAL','',S_(deb.reduce((s,a)=>s+debe(a),0))]):'<p>No hay aportes pendientes.</p>');
+ h+='<h3>V. PENDIENTE DE PAGO Y DE JUSTIFICAR</h3><ul><li>Copias de diciembre: S/ ______________ (se justificará cuando la fotocopiadora emita el recibo).</li><li>Docente de Quechua, noviembre y diciembre: S/ ______________ (deuda registrada en el acta del 2 de diciembre).</li><li>Los pagos al docente de Quechua se sustentan con declaración jurada (pendiente de adjuntar).</li></ul>';
+ const fondo=C.mov.filter(x=>x.fondo);
+ h+='<h3>VI. GASTOS DE OTRAS ACTIVIDADES CON EL FONDO DE COPIAS</h3><p>Con consentimiento de los padres de familia.</p>'+tabla(['Actividad','Fecha','Monto','Evidencia'],fondo.map(x=>[E(x.concepto)||RAYA,x.fecha?fdm(x.fecha):RAYA,monto(x),x.files.length?'Anexo':RAYA]).concat([1,2,3].map(()=>[RAYA,RAYA,RAYA,RAYA])));
+ const mu=ap.filter(a=>multa(a).total||multa(a).f||multa(a).t);
+ h+='<h3>VII. MULTAS</h3>'+(mu.length?avisoMulta()+tMultas(mu):'<p>No se han registrado multas.</p>');
+ const ap_=C.mov.filter(x=>x.aparte);
+ if(ap_.length)h+='<h3>VIII. OTROS DINEROS ENTREGADOS A LA TESORERA (no suman en este informe)</h3>'+tabla(['Fecha','Concepto','Monto'],ap_.map(x=>[fdm(x.fecha),E(x.concepto),monto(x)]));
+ h+=firmasC();
+ const con=C.mov.filter(x=>x.files.length).sort((a,b)=>(a.mes??99)-(b.mes??99));
+ return h+await anexos('ANEXOS: RECIBOS Y COMPROBANTES',con.map(x=>[x.concepto||'Comprobante',x.files]))}
+function infInd(id){const a=aportantes().find(x=>x.id===id),m=multa(a),c=deuda('copias',id),q=deuda('quechua',id);
+ let h=cab('INFORME INDIVIDUAL DE APORTES')+`<p><b>Madre de familia:</b> ${E(a.n)}</p><h3>I. CUOTAS</h3>`+
+ tabla(['Mes','Copias (S/ 10)','Quechua (S/ 3)'],CM.map((n,j)=>[n,...['copias','quechua'].map(r=>({P:'Pagó',D:'Debe',N:'No corresponde'})[est(r,id,j)])]));
+ const r=C.reu.filter(r=>r.estado==='si'&&r.as[id]);
+ if(r.length)h+='<h3>II. ASISTENCIA A REUNIONES</h3>'+tabla(['Mes','Fecha','Asistencia','Multa'],r.map(r=>[MN(r),fdm(r.fecha),{A:'Asistió',T:'Tarde',F:'Faltó',J:'Justificado'}[r.as[id]],r.as[id]==='F'?S_(num(C.mf)):r.as[id]==='T'?S_(num(C.mt)):'—']));
+ return h+'<h3>RESUMEN</h3>'+tabla(['Concepto','Pagado','Debe'],[['Copias',S_(c.pag),S_(c.debe)],['Quechua',S_(q.pag),S_(q.debe)],['Multas',S_(m.pag),S_(m.total-m.pag)]],['TOTAL',S_(c.pag+q.pag+m.pag),S_(c.debe+q.debe+m.total-m.pag)])+firmasC()}
+async function infInv(id){const l=id?C.inv.filter(x=>x.id===id):C.inv,T=[0,0,0];
+ const f=l.map((x,i)=>{['b','r','m'].forEach((k,j)=>T[j]+=num(x[k]));return[i+1,E(x.nom),num(x.b),num(x.r),num(x.m),tot(x),E(x.obs)]});
+ let h=cab('INFORME DE INVENTARIO DEL AULA')+(l.some(x=>!tot(x))?'<p>[COMPLETAR] Los bienes con total 0 aún no tienen cantidades registradas.</p>':'')+tabla(['N.°','Bien','Bueno','Regular','Malo','Total','Observación'],f,['','TOTAL',T[0],T[1],T[2],T[0]+T[1]+T[2],''])+
+ firmas([[C.dir.presidente,'Presidenta'],['Walter Rodrigo Arribasplata Chavarry','Docente de aula']]);
+ return h+await anexos('ANEXOS',l.map(x=>[x.nom,x.files]))}
+async function informe(tipo,id){$('rnote').textContent='Preparando informe…';$('rep').innerHTML='';$('rw').style.display='block';$('rw').scrollTop=0;
+ $('rep').innerHTML=tipo==='reu'?await infReu():tipo==='eco'?await infEco():tipo==='inv'?await infInv(id):infInd(id);$('rnote').textContent='Puede editar el texto antes de descargar el PDF.'}
+})();
+
+/* ===== Descargar cualquier informe en PDF (A4) ===== */
+(function(){
+const b=document.createElement('button');b.id='rpdf';b.textContent='⬇ Descargar PDF';$('rpr').parentNode.insertBefore(b,$('rpr'));
+function bloques(rep){const out=[];[...rep.children].forEach(el=>{
+  if(el.dataset.usado)return;
+  const sig=el.nextElementSibling;if(/^H[34]$/.test(el.tagName)&&sig){const d=document.createElement('div'),grupo=[el];let n=sig;if(el.tagName==='H3'&&n.tagName==='H4'){grupo.push(n);n=n.nextElementSibling}if(n&&n.tagName==='IMG'){grupo.push(n);grupo.forEach(x=>d.appendChild(x.cloneNode(true)));grupo.slice(1).forEach(x=>x.dataset.usado=1);out.push(d);return}}
+  if(el.tagName==='TABLE'&&el.rows.length>14){const rows=[...el.rows],head=rows[0];for(let i=1;i<rows.length;i+=12){const t=el.cloneNode(false),tb=document.createElement('tbody');tb.appendChild(head.cloneNode(true));rows.slice(i,i+12).forEach(r=>tb.appendChild(r.cloneNode(true)));t.appendChild(tb);out.push(t)}}
+  else if((el.tagName==='UL'||el.tagName==='OL')&&el.children.length>15){const li=[...el.children];for(let i=0;i<li.length;i+=12){const u=el.cloneNode(false);if(el.tagName==='OL')u.start=i+1;li.slice(i,i+12).forEach(x=>u.appendChild(x.cloneNode(true)));out.push(u)}}
+  else if(el.tagName==='DIV'&&el.children.length>6&&!el.querySelector('img'))out.push(...bloques(el));
+  else out.push(el.cloneNode(true))});return out}
+b.onclick=async()=>{if(!window.jspdf||!window.html2canvas){alert('Conéctese a internet y vuelva a abrir la app para descargar el PDF.');return}
+ const nota=$('rnote'),antes=nota.textContent;b.disabled=true;
+ const caja=document.createElement('div');caja.style.cssText='position:absolute;left:-10000px;top:0;width:760px';document.body.appendChild(caja);
+ try{const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'}),M=12,W=210-2*M,H=297-2*M,l=bloques($('rep'));$('rep').querySelectorAll('[data-usado]').forEach(x=>delete x.dataset.usado);let y=0;
+  for(let i=0;i<l.length;i++){const el=l[i];nota.textContent='Creando PDF… '+Math.round(i*100/l.length)+' %';
+   const salto=el.style&&el.style.pageBreakBefore==='always';
+   const d=document.createElement('div');d.id='rep';d.style.cssText='width:760px;max-width:760px;margin:0;padding:1px 4px;display:flow-root';d.appendChild(el);caja.innerHTML='';caja.appendChild(d);
+   if(!d.offsetHeight)continue;
+   await Promise.all([...d.querySelectorAll('img')].map(x=>x.decode().catch(()=>{})));
+   const c=await html2canvas(d,{scale:2,backgroundColor:'#ffffff',logging:false});
+   let w=W,h=c.height*W/c.width;if(h>H){w=W*H/h;h=H}
+   /* un título no debe quedar solo al final de la página */
+   const titulo=/^H[1-4]$/.test(el.tagName)||(el.tagName==='P'&&el.textContent.length<90);
+   if(y>0&&(salto||y+h>H||(titulo&&y+h+30>H))){pdf.addPage();y=0}
+   pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',M+(W-w)/2,M+y,w,h);y+=h}
+  const t=(($('rep').querySelector('h1')||{}).textContent||'Informe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'_').slice(0,60);
+  const al=/INDIVIDUAL/.test(t)&&$('c_al')?'_'+$('c_al').selectedOptions[0].text.replace(/[^A-Za-z0-9]+/g,'_'):'';
+  pdf.save(t+al+'_5E.pdf');nota.textContent='✔ PDF descargado. Búsquelo en Descargas.'}
+ catch(e){alert('No se pudo crear el PDF: '+e.message);nota.textContent=antes}
+ finally{caja.remove();b.disabled=false}};
+})();
 </script><script>
-const BUILD_ID='20261213h';
+const BUILD_ID='20261213l';
 (async function limpiarCacheYRegistrar(){
   /* Una sola vez por versión: borra cachés y service workers anteriores. NO toca las notas guardadas (localStorage). */
   let limpio=false;
@@ -541,7 +761,7 @@ const BUILD_ID='20261213h';
       localStorage.setItem('registroBuild',BUILD_ID);limpio=true}
   }catch(e){}
   if('serviceWorker' in navigator){
-    const reg=()=>navigator.serviceWorker.register('sw-v20261213h.js').catch(()=>{});
+    const reg=()=>navigator.serviceWorker.register('sw-v20261213l.js').catch(()=>{});
     if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}
   /* tras limpiar, recarga una sola vez para cargar la versión nueva (la bandera ya quedó guardada: no hay bucle) */
   if(limpio&&navigator.serviceWorker&&navigator.serviceWorker.controller)setTimeout(()=>location.reload(),400);
