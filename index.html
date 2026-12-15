@@ -706,27 +706,35 @@ const RAYA='______________',monto=x=>num(x.monto)?S_(num(x.monto)):RAYA;
 const MES3=CM.map(m=>m.slice(0,3));
 const egreso=(cat,m)=>C.mov.filter(x=>x.tipo==='G'&&x.cat===cat&&x.mes===m&&!x.pend).reduce((a,x)=>a+num(x.monto),0);
 const n2=v=>v.toFixed(2);
-async function infEco(){const t=resumen(),ap=aportantes();
- const ing={},egr={},T={};['copias','quechua'].forEach(r=>{ing[r]=CM.map((_,m)=>cuota(r,m).rec);egr[r]=CM.map((_,m)=>egreso(r,m));T[r]=[ing[r].reduce((a,b)=>a+b,0),egr[r].reduce((a,b)=>a+b,0)]});
- const res=[['Copias (S/ 10 al mes)',S_(T.copias[0]),S_(T.copias[1]),S_(T.copias[0]-T.copias[1])],['Quechua (S/ 3 al mes)',S_(T.quechua[0]),S_(T.quechua[1]),S_(T.quechua[0]-T.quechua[1])]];
- const oG=C.mov.filter(x=>x.tipo==='G'&&!x.cat&&!x.pend).reduce((a,x)=>a+num(x.monto),0);
- if(t.ini)res.push(['Saldo inicial',S_(t.ini),'—',S_(t.ini)]);if(t.multas)res.push(['Multas cobradas',S_(t.multas),'—',S_(t.multas)]);if(t.otros)res.push(['Otros ingresos',S_(t.otros),'—',S_(t.otros)]);if(oG)res.push(['Otros gastos','—',S_(oG),'− '+S_(oG)]);
- let h=cab('INFORME ECONÓMICO')+'<h3>I. RESUMEN</h3>'+tabla(['Fondo','Ingresos','Egresos','Saldo'],res,['TOTAL',S_(t.ini+t.ingreso),S_(t.gasto),S_(t.saldo)]);
- const pend=(r,m)=>r==='copias'&&C.mov.some(x=>x.cat===r&&x.mes===m&&x.pend&&!num(x.monto));
- h+='<h3>II. INGRESOS, EGRESOS Y SALDO POR MES</h3>'+tabla(['Mes','Copias ingreso','Copias egreso','Copias saldo','Quechua ingreso','Quechua egreso','Quechua saldo'],CM.map((n,m)=>[n,n2(ing.copias[m]),pend('copias',m)?'______':n2(egr.copias[m]),n2(ing.copias[m]-egr.copias[m]),n2(ing.quechua[m]),n2(egr.quechua[m]),n2(ing.quechua[m]-egr.quechua[m])]),['TOTAL',n2(T.copias[0]),n2(T.copias[1]),n2(T.copias[0]-T.copias[1]),n2(T.quechua[0]),n2(T.quechua[1]),n2(T.quechua[0]-T.quechua[1])]);
- const celda=(id,m)=>{const c=est('copias',id,m),q=est('quechua',id,m),f=(v,k)=>v==='P'?k:v==='D'?'<b>Debe</b>':'—';return c===q?f(c,'13'):f(c,'10')+'/'+f(q,'3')};
- const debe=a=>deuda('copias',a.id).debe+deuda('quechua',a.id).debe;
- h+='<h3>III. APORTES MENSUALES POR MADRE DE FAMILIA</h3><p>13 = pagó S/ 10 de copias y S/ 3 de Quechua. — = no corresponde.</p>'+tabla(['N.°','Madre de familia'].concat(MES3,['Debe']),ap.map((a,i)=>[i+1,E(a.n)].concat(CM.map((_,m)=>celda(a.id,m)),[debe(a)?debe(a).toFixed(0):'0'])));
- const deb=ap.filter(debe);
- h+='<h3>IV. APORTES PENDIENTES DE PAGO</h3>'+(deb.length?tabla(['Madre de familia','Meses que debe','Total'],deb.map(a=>{const x=deuda('copias',a.id).meses,y=deuda('quechua',a.id).meses;return[E(a.n),CM.filter(m=>x.includes(m)||y.includes(m)).join(', '),S_(debe(a))]}),['TOTAL','',S_(deb.reduce((s,a)=>s+debe(a),0))]):'<p>No hay aportes pendientes.</p>');
- h+='<h3>V. PENDIENTE DE PAGO Y DE JUSTIFICAR</h3><ul><li>Copias de diciembre: S/ ______________ (se justificará cuando la fotocopiadora emita el recibo).</li><li>Docente de Quechua, noviembre y diciembre: S/ ______________ (deuda registrada en el acta del 2 de diciembre).</li><li>Los pagos al docente de Quechua se sustentan con declaración jurada (pendiente de adjuntar).</li></ul>';
+const OFI={"al": [["ARIAS QUIROZ", "Arias Quiroz, Abner Willam", "PPPPPPPPPP"], ["BAZAN DURAN", "Bazan Duran, Viktor Valerio", "PPPPPPPPPP"], ["CADENILLAS CACHI", "Cadenillas Cachi, Dayana Melany", "PPPPPPPPPP"], ["CALLE ACUNA", "Calle Acuña, Cinthia Liseth", "PPPPPPPPPP"], ["CAMACHO SANCHEZ", "Camacho Sanchez, Helen Alisson", "PPPPPPPPPP"], ["CERQUIN COTRINA", "Cerquin Cotrina, Adriana Lucia", "PPPPPPDDDD"], ["CHAVEZ RUBIO", "Chavez Rubio, Angie Jharen", "PPPPPPPPPP"], ["CORTEZ HUACCHA", "Cortez Huaccha, Deysi Natali", "PPPPPPPPPP"], ["CUSQUISIBAN CHUQUILIN", "Cusquisiban Chuquilin, Yordan Andree", "PPPPPPPPPP"], ["FERNANDEZ MORENO", "Fernandez Moreno, Erika Thamara", "PPPPPPPPPP"], ["HERRERA UTANI", "Herrera Utani, Franco Snayder", "PPPPPPPPPP"], ["HUINGO CUEVA", "Huingo Cueva, Deysi Yhakelin", "PPPPPPPDDD"], ["LARIOS VILLAR", "Larios Villar, Ian", "PPPPPPPPPP"], ["LOPEZ BARBOZA", "Lopez Barboza, Esmeralda Yamileth", "PPPPPPPPPP"], ["LOPEZ CERCADO", "Lopez Cercado, Jimena Saray", "PPPPPPPPPP"], ["MARIN CHUQUIRUNA", "Marin Chuquiruna, Yahaira Nayely", "PPDDDDDDDD"], ["MARIN MARIN", "Marin Marin, Mikel Andre", "PPPPPPPPPP"], ["MEDINA HUAMAN", "Medina Huaman, Caleb Moises", "PPPPPPPPPP"], ["MENDOZA MENDOZA", "Mendoza Mendoza, Logahn Jahilim", "PPPPPPPPPP"], ["ORIHUELA MUNOZ", "Orihuela Muñoz, Illari Alejandra", "PPPPPPPPPP"], ["PORTAL LINARES", "Portal Linares, Raj Nicolas", "PPPPPPPPPP"], ["QUITO LULAYCO", "Quito Lulayco, Edwin Rodrigo", "PPPPPPPPPP"], ["SILVA CALUA", "Silva Calua, Mathias Jamir", "PPPPPPPPPP"], ["SULCA QUISPE", "Sulca Quispe, Maria De Los Angeles", "PPPPPPPPPP"], ["TERRONES INFANTE", "Terrones Infante, Keyla Judith", "PPPPPPPPPP"], ["VASQUEZ AGUILAR", "Vasquez Aguilar, Dayvson Zuriel", "PPPPPPPPPP"], ["VASQUEZ PORTAL", "Vasquez Portal, Dominic Benito", "PPPPPPPPPP"], ["VELASQUEZ BUENO", "Velasquez Bueno, Antoni Neymar", "PPPPPPPPPP"], ["VILLANUEVA JARA", "Villanueva Jara, Thamara Sarai", "PPPPPPPPPP"], ["LOPEZ RAFAEL", "Lopez Rafael, Ruth Jhamely", "NNNNNNPPPP"]], "ec": [189, 169, 202.4, 277.7, 218.9, 156.8, 250.5, 271.7, 533.7, 0], "eq": [84, 84, 84, 84, 84, 84, 84, 87, 0, 0], "multas": 50, "eg": [["1° Compartir", 123.5], ["1°, 2°, 3° refrigerio por el aniversario", 94], ["Compras de materiales para el aula", 17.5], ["Se dio al prof. Walter", 58], ["Compras para los niños el día 17/09", 125], ["Alquiler de vestimenta (concurso)", 30], ["Para imposición de casacas", 168], ["Torta para prof. auxiliar (día del niño)", 17], ["Platos (para pollada)", 13], ["Torta para auxiliar", 18], ["Platos (para pollada)", 13]], "pend": [["Copias del mes de diciembre", 200], ["Prof. de Quechua", 174]]};
+const nk=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z ]/g,' ').replace(/\s+/g,' ').trim();
+const sum_=a=>a.reduce((x,y)=>x+y,0);
+async function infEco(){const ap=aportantes();
+ /* CIFRAS VERIFICADAS (balance final 2026). Cada egreso queda en su mes y el saldo de cada mes pasa al siguiente. Los recibos (anexos) siguen saliendo de los datos guardados. */
+ const filas=OFI.al.map(r=>{const s=STU.find(x=>nk(x.name.split(',')[0])===r[0]);const aster=r[0]==='MARIN CHUQUIRUNA';return{n:E(s?(C.padres[String(s.id)]||'Madre de '+pn(s.name)):r[1])+(aster?' (*)':''),est:r[2],aster}});
+ const pg=m=>filas.filter(x=>x.est[m]==='P').length;
+ const ing={copias:CM.map((_,m)=>pg(m)*10),quechua:CM.map((_,m)=>pg(m)*3)},egr={copias:OFI.ec,quechua:OFI.eq},T={};
+ const acum=(i,e)=>{let s=0;return i.map((v,m)=>{const ant=s;s=ant+v-e[m];return[ant,s]})},ac={copias:acum(ing.copias,egr.copias),quechua:acum(ing.quechua,egr.quechua)};
+ ['copias','quechua'].forEach(r=>{T[r]=[sum_(ing[r]),sum_(egr[r])]});
+ const sc=T.copias[0]-T.copias[1],sq=T.quechua[0]-T.quechua[1],eg1=sum_(OFI.eg.map(x=>x[1])),pen=sum_(OFI.pend.map(x=>x[1])),egT=eg1+pen,ingT=sc+OFI.multas+sq,saldo=ingT-egT;
+ const nD=r=>r.est.split('').filter(c=>c==='D').length,debe=r=>nD(r)*13,mesesD=r=>CM.filter((_,m)=>r.est[m]==='D').join(', '),deb=filas.filter(debe),porCobrar=sum_(filas.map(debe));
+ let h=cab('INFORME ECONÓMICO')+'<h3>I. RESUMEN</h3>'+tabla(['Concepto','Monto'],[['Sobrante de copias (marzo a diciembre)',S_(sc)],['Multas cobradas',S_(OFI.multas)],['Sobrante de Quechua',S_(sq)]],['TOTAL INGRESOS',S_(ingT)])+tabla(['Concepto','Monto'],[['Total de ingresos',S_(ingT)],['Total de egresos (incluye lo pendiente de pago)',S_(egT)]],['SALDO',S_(saldo)])+'<p>Aportes por cobrar: '+S_(porCobrar)+'. Saldo si se cobra todo lo pendiente: '+S_(saldo+porCobrar)+'.</p>';
+ const filasM=r=>CM.map((n,m)=>[n,pg(m),n2(ac[r][m][0]),n2(ing[r][m]),n2(egr[r][m]),n2(ac[r][m][1])]),pieM=r=>['TOTAL / SALDO FINAL','','',n2(T[r][0]),n2(T[r][1]),n2(T[r][0]-T[r][1])],cabM=['Mes','Alumnos que pagan','Saldo anterior','Ingresos','Egresos','Saldo acumulado'];
+ h+='<h3>II. INGRESOS, EGRESOS Y SALDO ACUMULADO POR MES</h3><p>Saldo acumulado = saldo anterior + ingresos − egresos. Cada egreso consta en el mes en que se hizo y el saldo de cada mes pasa al mes siguiente.</p><h4>Copias (S/ 10 al mes)</h4>'+tabla(cabM,filasM('copias'),pieM('copias'))+'<h4>Quechua (S/ 3 al mes)</h4>'+tabla(cabM,filasM('quechua'),pieM('quechua'));
+ const obs=[];['copias','quechua'].forEach(r=>ac[r].forEach((x,m)=>{if(egr[r][m]>ing[r][m])obs.push('<li>'+CM[m]+' ('+(r==='copias'?'copias':'Quechua')+'): el egreso de '+S_(egr[r][m])+' superó el ingreso del mes ('+S_(ing[r][m])+'); se cubrió con el saldo anterior de '+S_(x[0])+' y el saldo acumulado quedó en '+S_(x[1])+'.</li>')}));
+ if(obs.length)h+='<p><b>Observaciones:</b></p><ul>'+obs.join('')+'</ul>';
+ const celda=(r,m)=>{const v=r.est[m];return v==='P'?'13':v==='D'?'<b>Debe</b>':'—'};
+ h+='<h3>III. APORTES MENSUALES POR MADRE DE FAMILIA</h3><p>13 = pagó S/ 10 de copias y S/ 3 de Quechua. — = no corresponde (ingresó después).</p>'+tabla(['N.°','Madre de familia'].concat(MES3,['Debe']),filas.map((r,i)=>[i+1,r.n].concat(CM.map((_,m)=>celda(r,m)),[String(debe(r))])))+(filas.some(r=>r.aster)?'<p>(*) Pagó marzo y abril; no figura en la nómina actual de alumnos.</p>':'');
+ h+='<h3>IV. EGRESOS DEL AÑO Y PAGOS PENDIENTES</h3>'+tabla(['N.°','Concepto','Monto'],OFI.eg.map((x,i)=>[i+1,x[0],S_(x[1])]).concat(OFI.pend.map((x,i)=>[OFI.eg.length+i+1,x[0]+' (pendiente de pago)',S_(x[1])])),['','TOTAL EGRESOS',S_(egT)])+'<p>Los pagos al docente de Quechua se sustentan con declaración jurada (pendiente de adjuntar).</p>';
+ const tr=(rub,q)=>tabla(['N.°','Madre de familia','Meses que debe','Meses adeudados','Monto adeudado'],deb.map((r,i)=>[i+1,r.n,nD(r),mesesD(r),S_(nD(r)*q)]),['','TOTAL '+rub,sum_(deb.map(nD)),'',S_(sum_(deb.map(nD))*q)]);
+ const hDeb='<h3>VIII. RELACIÓN FINAL DE PADRES DE FAMILIA QUE ADEUDAN</h3>'+(deb.length?'<h4>A. Deudores de copias (S/ 10 por mes)</h4>'+tr('COPIAS',10)+'<h4>B. Deudores de Quechua (S/ 3 por mes)</h4>'+tr('QUECHUA',3)+'<h4>C. Total adeudado por madre de familia</h4>'+tabla(['N.°','Madre de familia','Debe copias','Debe Quechua','Deuda total'],deb.map((r,i)=>[i+1,r.n,S_(nD(r)*10),S_(nD(r)*3),S_(debe(r))]),['','TOTAL GENERAL',S_(sum_(deb.map(nD))*10),S_(sum_(deb.map(nD))*3),S_(porCobrar)])+'<p>Total adeudado: '+S_(porCobrar)+' ('+deb.length+' madres de familia).</p>'+(deb.some(r=>r.aster)?'<p>(*) Pagó marzo y abril; no figura en la nómina actual de alumnos. La dirección debe confirmar si se retiró.</p>':''):'<p>No hay aportes pendientes.</p>');
  const fondo=C.mov.filter(x=>x.fondo);
- h+='<h3>VI. GASTOS DE OTRAS ACTIVIDADES CON EL FONDO DE COPIAS</h3><p>Con consentimiento de los padres de familia.</p>'+tabla(['Actividad','Fecha','Monto','Evidencia'],fondo.map(x=>[E(x.concepto)||RAYA,x.fecha?fdm(x.fecha):RAYA,monto(x),x.files.length?'Anexo':RAYA]).concat([1,2,3].map(()=>[RAYA,RAYA,RAYA,RAYA])));
+ h+='<h3>V. GASTOS DE OTRAS ACTIVIDADES CON EL FONDO DE COPIAS</h3><p>Con consentimiento de los padres de familia.</p>'+tabla(['Actividad','Fecha','Monto','Evidencia'],fondo.map(x=>[E(x.concepto)||RAYA,x.fecha?fdm(x.fecha):RAYA,monto(x),x.files.length?'Anexo':RAYA]).concat([1,2,3].map(()=>[RAYA,RAYA,RAYA,RAYA])));
  const mu=ap.filter(a=>multa(a).total||multa(a).f||multa(a).t);
- h+='<h3>VII. MULTAS</h3>'+(mu.length?avisoMulta()+tMultas(mu):'<p>No se han registrado multas.</p>');
+ h+='<h3>VI. MULTAS</h3><p>Total de multas cobradas según el balance: '+S_(OFI.multas)+'.</p>'+(mu.length?avisoMulta()+tMultas(mu):'');
  const ap_=C.mov.filter(x=>x.aparte);
- if(ap_.length)h+='<h3>VIII. OTROS DINEROS ENTREGADOS A LA TESORERA (no suman en este informe)</h3>'+tabla(['Fecha','Concepto','Monto'],ap_.map(x=>[fdm(x.fecha),E(x.concepto),monto(x)]));
- h+=firmasC();
+ if(ap_.length)h+='<h3>VII. OTROS DINEROS ENTREGADOS A LA TESORERA (no suman en este informe)</h3>'+tabla(['Fecha','Concepto','Monto'],ap_.map(x=>[fdm(x.fecha),E(x.concepto),monto(x)]));
+ h+=hDeb+firmasC();
  const con=C.mov.filter(x=>x.files.length).sort((a,b)=>(a.mes??99)-(b.mes??99));
  return h+await anexos('ANEXOS: RECIBOS Y COMPROBANTES',con.map(x=>[x.concepto||'Comprobante',x.files]))}
 function infInd(id){const a=aportantes().find(x=>x.id===id),m=multa(a),c=deuda('copias',id),q=deuda('quechua',id);
@@ -776,7 +784,7 @@ b.onclick=async()=>{if(!window.jspdf||!window.html2canvas){alert('Conéctese a i
  finally{caja.remove();b.disabled=false}};
 })();
 </script><script>
-const BUILD_ID='20261215a';
+const BUILD_ID='20261215c';
 (async function limpiarCacheYRegistrar(){
   /* Una sola vez por versión: borra cachés y service workers anteriores. NO toca las notas guardadas (localStorage). */
   let limpio=false;
@@ -787,7 +795,7 @@ const BUILD_ID='20261215a';
       localStorage.setItem('registroBuild',BUILD_ID);limpio=true}
   }catch(e){}
   if('serviceWorker' in navigator){
-    const reg=()=>navigator.serviceWorker.register('sw-v20261215a.js').catch(()=>{});
+    const reg=()=>navigator.serviceWorker.register('sw-v20261215c.js').catch(()=>{});
     if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}
   /* tras limpiar, recarga una sola vez para cargar la versión nueva (la bandera ya quedó guardada: no hay bucle) */
   if(limpio&&navigator.serviceWorker&&navigator.serviceWorker.controller)setTimeout(()=>location.reload(),400);
