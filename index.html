@@ -603,6 +603,7 @@ function resumen(){const t={copias:0,quechua:0,multas:0,otros:0,gasto:0,porPagar
  t.ingreso=t.copias+t.quechua+t.multas+t.otros;t.saldo=t.ini+t.ingreso-t.gasto;t.final=t.saldo+t.porCobrar-t.porPagar;return t}
 /* ---- pantalla ---- */
 const css=document.createElement('style');css.textContent='#cw{display:none;position:fixed;inset:0;background:var(--bg);z-index:40;overflow:auto}#cw .tb{position:sticky;top:0;background:var(--pri);padding:8px;display:flex;gap:6px;flex-wrap:wrap;z-index:3}#cbody{padding:12px;max-width:760px;margin:0 auto}#cbody input,#cbody select,#cbody textarea{font:inherit;font-size:14px;padding:7px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);width:100%}#cbody .c{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:10px;margin-bottom:10px;display:grid;gap:6px}#cbody .f{display:flex;align-items:center;gap:6px;justify-content:space-between;border-top:1px dashed var(--bd);padding-top:5px}#cbody .f select{width:130px;flex:none}#cbody .f label{white-space:nowrap}#cbody .f input[type=checkbox]{width:auto}#cbody .ms{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}#cbody .ms button{padding:6px 2px;font-size:11px}#cbody .ms .P{background:var(--AD);color:#fff}#cbody .ms .N{opacity:.45}#cbody summary{font-weight:700;cursor:pointer;padding:4px 0}';
+css.textContent+='#c_eco{background:#c62828!important;color:#fff!important;border-color:#c62828!important}';
 document.head.appendChild(css);
 const bar=document.querySelector('.bar'),mk=(t,v)=>{const b=document.createElement('button');b.className='pri';b.id='c_'+v;b.textContent=t;b.onclick=()=>abrir(v);bar.insertBefore(b,$('cl'))};
 mk('🤝 Reuniones','reu');mk('💰 Economía y multas','eco');mk('🪑 Inventario del aula','inv');
@@ -808,7 +809,7 @@ b.onclick=async()=>{if(!window.jspdf||!window.html2canvas){alert('Conéctese a i
  finally{caja.remove();b.disabled=false}};
 })();
 </script><script>
-const BUILD_ID='20261216a';
+const BUILD_ID='20261216b';
 (async function limpiarCacheYRegistrar(){
   /* Una sola vez por versión: borra cachés y service workers anteriores. NO toca las notas guardadas (localStorage). */
   let limpio=false;
