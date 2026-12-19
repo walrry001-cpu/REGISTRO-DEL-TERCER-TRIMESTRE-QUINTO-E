@@ -56,7 +56,13 @@ button.upd{background:var(--B);border-color:var(--B);color:#fff;animation:p 1.4s
 #dbody{padding:12px 14px;max-width:760px;margin:0 auto}.dcat{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:10px;background:var(--card)}
 .bd{background:var(--pri);color:#fff;border-radius:10px;padding:0 8px;font-size:12px}.gd{font-size:12px;color:var(--mut);margin:4px 0 6px}
 .dd{border-top:1px dashed var(--bd);padding-top:6px;margin-top:6px;display:grid;gap:5px}.dd input,.dd textarea,.dd select{font:inherit;padding:6px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);width:100%}
-</style><style>#anio{font:inherit;padding:3px 4px;border-radius:6px}</style><style>
+</style><style>#anio{font:inherit;padding:3px 4px;border-radius:6px}
+.btn.grn{background:#15803d!important;color:#fff!important;border-color:#15803d!important;font-weight:700}
+button.grn2{border:2px solid #15803d!important;color:#166534!important;font-weight:700}
+#ew{display:none;position:fixed;inset:0;background:var(--bg);z-index:66;flex-direction:column}#ew.on{display:flex}
+#ew .tb{background:#15803d;padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:#fff}#ew .tb button{padding:8px 10px;color:var(--fg)}
+#enote{font-size:12px;flex:1;min-width:140px}#ebody{flex:1;overflow:auto;padding:8px 10px}
+#ebody table{border-collapse:collapse;font-size:13px;width:100%}#ebody td,#ebody th{border:1px solid var(--bd);padding:5px 6px;vertical-align:top}#ebody th{background:var(--hd);position:sticky;top:0}</style><style>
 #tw{display:none;position:fixed;inset:0;background:var(--bg);z-index:70;flex-direction:column}
 #tw.on{display:flex}
 #tw .tb{background:var(--pri);padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:#fff}
@@ -71,14 +77,15 @@ button.upd{background:var(--B);border-color:var(--B);color:#fff;animation:p 1.4s
 </style>
 </head><body>
 <header><h1>Registro de Notas — <span id="gsTxt">5.° “E”</span> — TERCER TRIMESTRE <span id="anioTxt">2026</span></h1>
-<div class="sub">I.E. N.° 82019 “La Florida del Inca” · Primaria · Prof. Walter Rodrigo Arribasplata Chavarry · versión 20261218f</div></header>
+<div class="sub">I.E. N.° 82019 “La Florida del Inca” · Primaria · Prof. Walter Rodrigo Arribasplata Chavarry · versión 20261218h</div></header>
 <div class="bar">
 <label class="btn">📅 Año <select id="anio"></select></label>
 <label class="btn">🎓 Grado <select id="grado"></select></label><label class="btn">Sección <select id="sec"></select></label>
-<label class="btn pri">📄 Subir evaluaciones (PDF, Excel o Word)<input id="f" type="file" accept=".pdf,.xlsx,.docx,application/pdf" multiple hidden></label>
+<label class="btn grn">📤 <span id="fltxt">Subir evaluaciones (PDF, Excel o Word)</span><input id="f" type="file" accept=".pdf,.xlsx,.docx,application/pdf" multiple hidden></label>
 <label class="btn pri"><span id="lftxt">👥 Subir lista de estudiantes</span><input id="lf" type="file" accept=".xlsx,.docx,.pdf,.csv,.txt" hidden></label><button id="ld" style="display:none">🗑 Borrar lista</button><button id="lr" style="display:none">↩ Lista original</button>
 
-<label class="btn pri">📎 Subir asistencia SIAGIE (todos los meses)<input id="af" type="file" accept="application/pdf" multiple hidden></label><button id="gr" class="pri">📝 Generar informe técnico pedagógico</button><button id="dc">📋 Ver asistencia SIAGIE (sección VII)</button><button id="tr" class="pri">🎓 Trayectoria educativa (Anexo 3)</button><button id="ex">📊 Exportar / abrir en Excel</button><button id="ax">📒 Registro auxiliar (Excel)</button><button id="cl" class="dng">🗑 Borrar todo</button></div>
+<label class="btn pri">📎 Subir asistencia SIAGIE (todos los meses)<input id="af" type="file" accept="application/pdf" multiple hidden></label><button id="ev" class="grn2">🗂 Evaluaciones subidas (ver / quitar)</button><button id="gr" class="pri">📝 Generar informe técnico pedagógico</button><button id="dc">📋 Ver asistencia SIAGIE (sección VII)</button><button id="tr" class="pri">🎓 Trayectoria educativa (Anexo 3)</button><button id="ex">📊 Exportar / abrir en Excel</button><button id="ax">📒 Registro auxiliar (Excel)</button><button id="cl" class="dng">🗑 Borrar todo</button></div>
+<div id="ew"><div class="tb"><button id="ecl">✖ Cerrar</button><button id="eall" class="dng">🗑 Quitar todas las evaluaciones</button><span id="enote"></span></div><div id="ebody"></div></div>
 <div id="dw"><div class="tb"><button id="dcl">✖ Cerrar</button><span id="dlog"></span></div><div id="dbody"></div></div>
 <div id="tw"><div class="tb"><button id="tcl">✖ Cerrar</button><button id="tf" class="pri on">🎓 Ficha</button><button id="ts">📊 Resumen</button><button id="tcsv">⬇ CSV</button><button id="tjs">⬇ JSON</button><span id="tnote">29 estudiantes de la nómina</span></div><iframe id="tfr" title="Ficha de trayectoria educativa"></iframe><div id="tsm"></div></div>
 <div id="rw"><div class="tb"><button id="rpr">🖨 Imprimir / Guardar PDF</button><button id="rcl">✖ Cerrar</button><span id="rnote"></span></div><div id="rep" contenteditable="true"></div></div>
@@ -163,8 +170,8 @@ function parse(lines){const o={recs:[]};let cr=null;const H=/^(.+?)(?: \[Fila [A
   let t=sn.join(' ').replace(/\$\{NB\}/g,'').trim();r.txt=t.length>=10?t.slice(0,500):DEF[r.nl];const bs=o.base||5;r.sc=r.nl==='AD'?Math.round((bs+1)/bs*1000)/10:r.pct});return o}
 function apply(o,fn){const L=[];const tgt=findComp(o.comp||'',o.area);
  if(!tgt||!o.recs.length){L.push(`<p class="er">✖ ${fn}: no se reconoció la competencia${o.comp?' “'+o.comp+'”':''} o no hay resultados.</p>`);return L}
- if(!isoF(o.fecha))o.fecha='11 de noviembre de 2026';
- const [ai,cc]=tgt,sh=AREAS[ai].sheet,iso=isoF(o.fecha)||'2026-11-11';let up=0,same=0,nf=[];S[sh]=S[sh]||{};
+ if(!isoF(o.fecha))o.fecha='11 de noviembre de '+ANIO;
+ const [ai,cc]=tgt,sh=AREAS[ai].sheet,iso=isoF(o.fecha)||(ANIO+'-11-11');let up=0,same=0,nf=[];S[sh]=S[sh]||{};
  for(const r of o.recs){const si=findStu(r.name);if(si<0){nf.push(r.name);continue}
   const id=String(STU[si].id);S[sh][id]=S[sh][id]||{};let c=S[sh][id][cc];const antes=c?c.nl:'';
   if(!c)c=S[sh][id][cc]={evs:[]};
@@ -206,6 +213,20 @@ $('f').onchange=async e=>{const lg=$('log');lg.style.display='block';lg.innerHTM
    if(extOf(f)==='xlsx'){const sh=await readXlsx(f);const r=applyRegistro(sh,f.name);if(r){out.push(...r);continue}out.push(...applyLines(rowsToLines(sh),f.name));continue}
    out.push(...applyLines(await getLines(f),f.name))}catch(x){out.push(`<p class="er">✖ ${f.name}: ${x.message}</p>`)}}
  lg.innerHTML=out.join('');e.target.value='';render()};
+
+function quitarEv(k){const l=LOG.find(x=>x.k===k);if(!l)return;const ar=S[l.sh]||{};
+ Object.keys(ar).forEach(id=>{const c=ar[id][l.cc];if(!c)return;c.evs=(c.evs||[]).filter(x=>x.iso!==l.iso);if(!c.evs.length&&!c.manual)delete ar[id][l.cc];else recompute(c)});
+ LOG=LOG.filter(x=>x.k!==k);save();saveMeta();bump();render();pintarEv()}
+function pintarEv(){const b=$('ebody');const L=[...LOG].sort((x,y)=>x.iso<y.iso?1:-1);
+ $('enote').textContent=GRADO+'.° “'+SEC+'” · '+ANIO+' · '+L.length+' evaluaciones subidas';
+ if(!L.length){b.innerHTML='<p style="padding:14px">No hay evaluaciones subidas en este grado y sección. Usa el botón verde <b>Subir evaluaciones</b>.</p>';return}
+ b.innerHTML='<table><tr><th>Fecha</th><th>Área</th><th>Competencia</th><th>Tema</th><th>Est.</th><th>AD</th><th>A</th><th>B</th><th>C</th><th></th></tr>'+L.map(l=>{const a=AREAS.find(x=>x.sheet===l.sh)||{name:l.sh,comps:[]};const c=(a.comps.find(x=>x[0]===l.cc)||[l.cc,''])[1];
+  return '<tr><td>'+esc(l.fecha||l.iso)+'</td><td>'+esc(a.name)+'</td><td>'+esc(l.cc+' '+c)+'</td><td>'+esc(l.tema||'')+'</td><td>'+l.n+'</td><td>'+l.AD+'</td><td>'+l.A+'</td><td>'+l.B+'</td><td>'+l.C+'</td><td><button data-q="'+esc(l.k)+'">🗑 Quitar</button></td></tr>'}).join('')+'</table>';
+ b.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{const l=LOG.find(y=>y.k===x.dataset.q);if(l&&confirm('¿Quitar esta evaluación ('+(l.tema||l.fecha||l.iso)+') de todos los estudiantes? Las notas se recalculan con las demás evaluaciones.'))quitarEv(l.k)})}
+$('ev').onclick=()=>{pintarEv();$('ew').classList.add('on')};
+$('ecl').onclick=()=>$('ew').classList.remove('on');
+$('eall').onclick=()=>{if(confirm('¿Quitar TODAS las evaluaciones y notas de '+GRADO+'.° “'+SEC+'” ('+ANIO+')? La lista de estudiantes y la asistencia no se borran. Después podrás subir las evaluaciones nuevas.')){S={};save();LOG=[];saveMeta();bump();render();pintarEv()}};
+$('fltxt').textContent='Subir evaluaciones de '+GRADO+'.° “'+SEC+'” (PDF, Excel o Word)';
 /* ---- Lista de estudiantes (Excel, Word, PDF, CSV) ---- */
 const NOMRE=/([A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ'’.\- ]*[A-ZÁÉÍÓÚÑÜ]),\s*([A-Za-zÁÉÍÓÚÑÜáéíóúñü][A-Za-zÁÉÍÓÚÑÜáéíóúñü'’.\- ]*)/;
 const NOMBAD=/APELLIDO|PATERNO|MATERNO|NOMBRES|ESTUDIANTE|DOCENTE|DIRECTOR|SECCI|GRADO|NIVEL|C[OÓ]DIGO|N[OÓ]MINA|UGEL|INSTITUCI/i;
@@ -216,7 +237,7 @@ function parseLista(filas){const out=[],vistos=new Set();
   if(!nom&&Array.isArray(fila)){const al=cel.filter(c=>ALFA.test(c)&&!NOMBAD.test(c)&&c.length>1);if(al.length>=3&&al.length<=4)nom=al.slice(0,al.length-1).join(' ')+', '+al[al.length-1];else if(al.length===2&&cel.length>=3)nom=al.join(' ')}
   if(!nom)continue;nom=nom.replace(/\s+[HMF]$/,'').replace(/\s+/g,' ').toUpperCase().trim();if(!/ /.test(nom))continue;
   const d=txt.match(/(?<!\d)(\d{8})(?!\d)/)||txt.match(/(?<!\d)\d{6}(\d{8})(?!\d)/);const dni=d?d[1]:'';
-  const k=norm(nom.replace(',',' '));if(vistos.has(k))continue;vistos.add(k);out.push({name:nom,dni})}
+  const k=norm(nom.replace(',',' '))+'|'+dni;if(vistos.has(k))continue;vistos.add(k);out.push({name:nom,dni})}
  return out}
 async function onLista(file){const lg=$('log');lg.style.display='block';lg.innerHTML='<p>Leyendo la lista…</p>';
  try{const e=extOf(file);const filas=e==='xlsx'?(await readXlsx(file)).flatMap(s=>s.rows):await getLines(file);const L=parseLista(filas);
@@ -225,13 +246,14 @@ async function onLista(file){const lg=$('log');lg.style.display='block';lg.inner
   const lista=L.map((x,i)=>{const m=prev.find(p=>(x.dni&&p.cod&&p.cod.slice(-8)===x.dni)||norm(p.name.replace(',',' '))===norm(x.name.replace(',',' ')));
    return m?{id:m.id,cod:m.cod,name:x.name}:{id:x.dni?Number(x.dni):900000+i,cod:x.dni?('000000'+x.dni).slice(-14):'',name:x.name}});
   if(!confirm('Se encontraron '+lista.length+' estudiantes (por ejemplo: '+lista.slice(0,3).map(s=>s.name).join('; ')+').\n\nEsto reemplaza la lista de '+GRADO+'.° “'+SEC+'” del año '+ANIO+'. Las notas ya guardadas se conservan para quienes sigan en la lista. ¿Continuar?')){lg.style.display='none';return}
-  localStorage.setItem(LISTAKEY,JSON.stringify(lista));location.reload()}
+  localStorage.setItem(LISTAKEY,JSON.stringify(lista));localStorage.setItem('reg5e_msg','✔ Lista cargada: '+lista.length+' estudiantes en '+GRADO+'.° “'+SEC+'” ('+ANIO+'). Todo el registro, los informes, la ficha y los Excel se generaron con esos '+lista.length+'.');location.reload()}
  catch(x){lg.innerHTML='<p class="er">✖ '+file.name+': '+x.message+'</p>'}}
 $('lf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)onLista(f)};
-$('lr').onclick=()=>{if(confirm('¿Volver a la lista original de estudiantes? Las notas guardadas no se borran.')){localStorage.removeItem(LISTAKEY);location.reload()}};
-$('ld').onclick=()=>{if(confirm('¿Borrar TODA la lista de estudiantes de '+GRADO+'.° “'+SEC+'” ('+ANIO+')? Se quitarán los '+STU.length+' estudiantes de todo el registro, los informes y la ficha. Las notas ya guardadas no se borran.')){try{if(DEFAULT)localStorage.setItem(LISTAKEY,'[]');else localStorage.removeItem(LISTAKEY)}catch(e){}location.reload()}};
+$('lr').onclick=()=>{if(confirm('¿Volver a la lista original de estudiantes? Las notas guardadas no se borran.')){localStorage.removeItem(LISTAKEY);localStorage.setItem('reg5e_msg','↩ Lista original restaurada.');location.reload()}};
+$('ld').onclick=()=>{if(!STU.length&&!HAYLISTA){alert('No hay lista cargada en '+GRADO+'.° “'+SEC+'” ('+ANIO+'). Primero sube una lista.');return}if(confirm('¿Borrar TODA la lista de estudiantes de '+GRADO+'.° “'+SEC+'” ('+ANIO+')? Se quitarán los '+STU.length+' estudiantes de todo el registro, los informes y la ficha. Las notas ya guardadas no se borran.')){try{if(DEFAULT)localStorage.setItem(LISTAKEY,'[]');else localStorage.removeItem(LISTAKEY);localStorage.setItem('reg5e_msg','🗑 Lista borrada de '+GRADO+'.° “'+SEC+'” ('+ANIO+'). Ya puedes subir la lista correcta.')}catch(e){}location.reload()}};
 if(HAYLISTA&&DEFAULT)$('lr').style.display='';
-if(STU.length)$('ld').style.display='';
+$('ld').style.display='';
+try{const mm=localStorage.getItem('reg5e_msg');if(mm){localStorage.removeItem('reg5e_msg');const lg=$('log');lg.style.display='block';lg.innerHTML='<p class="ok">'+mm+'</p>'}}catch(e){}
 $('lftxt').textContent='👥 Subir lista de '+GRADO+'.° “'+SEC+'” ('+ANIO+')';
 if(!STU.length){const v=document.createElement('div');v.id='vacio';v.style.cssText='margin:12px;padding:16px;border:2px dashed #94a3b8;border-radius:10px;text-align:center;font-size:15px';v.innerHTML='<b>Aún no hay estudiantes en '+GRADO+'.° “'+SEC+'” ('+ANIO+').</b><br>Usa el botón <b>👥 Subir lista de '+GRADO+'.° “'+SEC+'”</b> (Excel, Word, PDF o CSV). Una vez subida, la lista se reproduce en todo el registro, los informes, la ficha y los Excel de este grado y sección.';$('log').parentNode.insertBefore(v,$('log'))}
 /* ---- Año, grado y sección ---- */
@@ -269,10 +291,10 @@ $('ex').onclick=async()=>{try{const wb=new ExcelJS.Workbook(),F='Arial',bd={styl
   a.comps.forEach((c,i)=>{const col=4+i*2;w.mergeCells(1,col,1,col+1)});
   STU.forEach(s=>{const row=[s.id,s.cod,s.name];a.comps.forEach(c=>{const r=(d[s.id]||{})[c[0]];row.push(r?r.nl:'',r?r.txt:'')});w.addRow(row)});
   w.getColumn(1).width=12;w.getColumn(2).width=18;w.getColumn(3).width=40;a.comps.forEach((c,i)=>{w.getColumn(4+i*2).width=7;w.getColumn(5+i*2).width=48});
-  for(let r=1;r<=31;r++){const row=w.getRow(r);if(r>2)row.height=62;for(let c=1;c<=3+n*2;c++){const cell=row.getCell(c);cell.font={name:F,size:10,bold:r<=2};cell.border=B;
+  for(let r=1;r<=2+STU.length;r++){const row=w.getRow(r);if(r>2)row.height=62;for(let c=1;c<=3+n*2;c++){const cell=row.getCell(c);cell.font={name:F,size:10,bold:r<=2};cell.border=B;
     const isC=c>3&&(c-4)%2===1&&r>2;cell.alignment={wrapText:true,vertical:'middle',horizontal:isC?'justify':(c===3&&r>2?'left':'center')};if(r<=2)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFDFE6F2'}}}}
-  w.getRow(34).getCell(2).value='LEYENDA';w.getRow(35).getCell(2).value='NL = Nivel de logro alcanzado';a.comps.forEach((c,i)=>w.getRow(36+i).getCell(2).value=c[0]+' = '+c[1]);
-  for(let r=34;r<36+n;r++)w.getRow(r).getCell(2).font={name:F,size:10,bold:r===34}}
+  const L0=STU.length+5;w.getRow(L0).getCell(2).value='LEYENDA';w.getRow(L0+1).getCell(2).value='NL = Nivel de logro alcanzado';a.comps.forEach((c,i)=>w.getRow(L0+2+i).getCell(2).value=c[0]+' = '+c[1]);
+  for(let r=L0;r<L0+2+n;r++)w.getRow(r).getCell(2).font={name:F,size:10,bold:r===L0}}
  const buf=await wb.xlsx.writeBuffer();
  const MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',NAME='Registro_'+GRADO+SEC+'_Tercer_Trimestre_'+ANIO+'.xlsx';
  const blob=new Blob([buf],{type:MIME});let file=null;try{file=new File([blob],NAME,{type:MIME})}catch(_){}
@@ -996,6 +1018,7 @@ table.r textarea{min-height:72px!important;font-size:15px}
   <select id="sel" aria-label="Estudiante"></select>
   <button id="bPrint">Imprimir / PDF</button>
   <button id="bClear" class="sec">Limpiar ficha</button>
+  <button id="bSync" class="sec" title="Actualiza niveles y conclusiones con las evaluaciones del registro">🔄 Actualizar evaluaciones</button>
 </div>
 
 <main class="sheet" id="sheet">
@@ -1111,7 +1134,7 @@ function printMirror(){document.querySelectorAll('textarea').forEach(t=>{let d=t
 window.addEventListener('beforeprint',printMirror);document.addEventListener('input',printMirror);try{matchMedia('print').addEventListener('change',e=>{if(e.matches)printMirror()})}catch(e){}
 function fill(o){fields().forEach(f=>{const k=f.dataset.k,v=o[k];if(f.type==='checkbox')f.checked=Array.isArray(v)&&v.includes(f.value);else if(f.type==='radio')f.checked=v===f.value;else f.value=v??''});growAll()}
 function save(){try{localStorage.setItem(key(),JSON.stringify(collect()));const t=$('#toast');t.classList.add('on');clearTimeout(save.t);save.t=setTimeout(()=>t.classList.remove('on'),900)}catch(e){}}
-function fromActa(d){
+function fromActa0(d){
   const o={anio:'2026',grado:'5.° grado',nombre:d.n,dni:d.d,edad:d.e+' años',padre:d.p,madre:d.q};
   const map={PRO:'PRO – Promovido de grado',RR:'RR – Requiere recuperación pedagógica',T:'T – Trasladado'};
   o.sfinal=map[d.s]||'';
@@ -1144,6 +1167,8 @@ function asis(d,o){
   o.asiste=L[aus<=2?0:aus<=6?1:2];o.puntual=L[tar===0?0:tar<=3?1:2];
   if(inc>0){const r=(tot.J+tot.U)/inc;o.justif=L[r>=0.75?0:r>=0.25?1:2]}
   o.asiste_obs=txt;o.puntual_obs='';o.justif_obs=''}
+function applyEv(o,d){const e=d&&d.ev;if(!e)return;Object.keys(e).forEach(k=>{if(/_desc$/.test(k)){if(e[k])o[k]=e[k]}else if(e[k]&&(d.nolist||!o[k]))o[k]=e[k]})}
+function fromActa(d){const o=fromActa0(d);applyEv(o,d);return o}
 function load(){let o=null;try{o=JSON.parse(localStorage.getItem(key()))}catch(e){}
   if(!o)o=cur===''?{anio:'2026',grado:'5.° grado'}:fromActa(DATA[cur]);
   fill(o)}
@@ -1152,6 +1177,7 @@ window.addEventListener('beforeprint',growAll);
 sel.onchange=()=>{cur=sel.value;load()};
 $('#bPrint').onclick=()=>{const n=$('[data-k=nombre]').value.trim();if(n)document.title='Ficha de trayectoria - '+n;window.print()};
 $('#bClear').onclick=()=>{if(!confirm('¿Borrar todo lo escrito en esta ficha?'))return;try{localStorage.removeItem(key())}catch(e){}load()};
+$('#bSync').onclick=()=>{if(cur==='')return;const d=DATA[cur];if(!d||!d.ev||!Object.keys(d.ev).length){alert('Este estudiante aún no tiene evaluaciones en el registro de este grado y sección.');return}const o=fromActa(d),c=collect();Object.keys(o).forEach(k=>{if(/^area\d+_c\d+_(nota|desc)$/.test(k))c[k]=o[k]});fill(c);save()};
 load();
 <\/script>
 </body>
@@ -6021,9 +6047,12 @@ function verResumen(){
   R.slice(1).forEach(r=>{h+='<tr'+(r[7]==='T'?' class="tr"':'')+'>'+r.map((x,i)=>'<td'+(i==2?' class="nm"':'')+'>'+E(x)+'</td>').join('')+'</tr>'});
   $('tsm').innerHTML=h+'</tbody></table>';resumen=true}
  $('tfr').style.display='none';$('tsm').style.display='block';$('ts').classList.add('on');$('tf').classList.remove('on')}
+const FMAP=[[['063-MATE','01'],['063-MATE','02'],['063-MATE','03'],['063-MATE','04']],[['0005-COMU','01'],['0005-COMU','02'],['0005-COMU','03']],[['067-PPSS','01'],['067-PPSS','02'],['067-PPSS','03'],['067-PPSS','04'],['067-PPSS','05']],[['0004-CIENC TEC','01'],['0004-CIENC TEC','02'],['0004-CIENC TEC','03']],null,[['0001-ART Y CULT','01'],['0001-ART Y CULT','02']],null,[['035-EREL','01'],['035-EREL','02'],['0006-DESEN TIC','01'],['0007-GEST AUTO','01']]];
+function evalFicha(){const out={};STU.forEach(s=>{const id=String(s.id),o={};FMAP.forEach((a,i)=>{if(!a)return;a.forEach((c,k)=>{const e=S[c[0]]&&S[c[0]][id]&&S[c[0]][id][c[1]];if(e&&e.nl){o['area'+i+'_c'+k+'_nota']=e.nl;o['area'+i+'_c'+k+'_desc']=e.txt||''}})});if(Object.keys(o).length)out[s.id]=o});return out}
 function armarFicha(){let f=txt('fichaSrc');const Y=ANIO;let data;
- if(DEFAULT&&!HAYLISTA)data=txt('datosFicha');
- else data=JSON.stringify(STU.map(s=>({n:s.name,d:String(s.cod||'').replace(/^0+/,''),x:'',e:'',m:'',p:'',q:'',s:'',g:null,o:'',nolist:1})));
+ const EV=evalFicha();
+ if(DEFAULT&&!HAYLISTA){const arr=JSON.parse(txt('datosFicha'));arr.forEach(x=>{const s=STU.find(t=>String(t.cod).slice(-8)===x.d);if(s&&EV[s.id])x.ev=EV[s.id]});data=JSON.stringify(arr)}
+ else data=JSON.stringify(STU.map(s=>({n:s.name,d:String(s.cod||'').replace(/^0+/,''),x:'',e:'',m:'',p:'',q:'',s:'',g:null,o:'',nolist:1,ev:EV[s.id]||null})));
  f=f.split('__DATA__').join(data).split('%%UGEL%%').join(IMG.ugel).split('%%GRADO%%').join(IMG.grado).split('%%FIRMA%%').join(IMG.firma);
  f=f.replace(/Grado 5 · Sección <b>5E<\/b>/,'Grado '+GRADO+' · Sección <b>'+GRADO+SEC+'</b>').replace(/5\.° grado/g,GRADO+'.° grado');
  if(!DEFAULT)f=f.replace(/ \(período 16\/03\/2026 – 18\/12\/2026\)/,'').replace(/Evaluación 2026/g,'Evaluación '+Y).replace(/Acta 2026/g,'Acta '+Y).replace(/value="2026"/g,'value="'+Y+'"').replace(/anio:'2026'/g,"anio:'"+Y+"'").replace(/'ficha3_'/g,"'ficha3_"+Y+GRADO+SEC+"_'");
@@ -6036,7 +6065,7 @@ $('tjs').onclick=()=>bajar('estudiantes_'+GRADO+SEC+'_'+ANIO+'.json','applicatio
 })();
 </script>
 <script>
-const BUILD_ID='20261218f';
+const BUILD_ID='20261218h';
 (async function limpiarCacheYRegistrar(){
   /* Una sola vez por versión: borra cachés y service workers anteriores. NO toca las notas guardadas (localStorage). */
   let limpio=false;
@@ -6047,7 +6076,7 @@ const BUILD_ID='20261218f';
       localStorage.setItem('registroBuild',BUILD_ID);limpio=true}
   }catch(e){}
   if('serviceWorker' in navigator){
-    const reg=()=>navigator.serviceWorker.register('sw-v20261218f.js').catch(()=>{});
+    const reg=()=>navigator.serviceWorker.register('sw-v20261218h.js').catch(()=>{});
     if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}
   /* tras limpiar, recarga una sola vez para cargar la versión nueva (la bandera ya quedó guardada: no hay bucle) */
   if(limpio&&navigator.serviceWorker&&navigator.serviceWorker.controller)setTimeout(()=>location.reload(),400);
