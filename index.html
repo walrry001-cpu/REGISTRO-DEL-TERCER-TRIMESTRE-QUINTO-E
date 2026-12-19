@@ -1,6 +1,8 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Registro 5.° E — Tercer Trimestre</title>
+<title>Fichas y Registro 5.° E 2026 — v2</title>
+<script>/* Limpieza de datos viejos (una sola vez por versión). Corre ANTES de cargar la app. NO toca notas, asistencia ni listas. */
+(function(){var B='v2-20261219';try{if(localStorage.getItem('registroBuild')!==B){var ks=[];for(var i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(function(k){if(k.indexOf('reg5e_efi')===0){localStorage.removeItem(k)}else if(k.indexOf('ficha3_')===0){try{var o=JSON.parse(localStorage.getItem(k));if(o&&typeof o==='object'){Object.keys(o).forEach(function(c){if(/^area[46]_c[0-2]_(nota|desc)$/.test(c)||c==='_sig')delete o[c]});localStorage.setItem(k,JSON.stringify(o))}}catch(e){localStorage.removeItem(k)}}});localStorage.setItem('registroBuild',B);window.__limpiar=true}}catch(e){}})();</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1d4ed8">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -11,7 +13,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Registro 5E">
+<meta name="apple-mobile-web-app-title" content="Fichas 5E v2">
 <style>
 :root{--bg:#fff;--fg:#1f2430;--mut:#667085;--bd:#cfd5df;--card:#f3f5f9;--hd:#dfe6f2;--pri:#1d4ed8;--AD:#1b7f4c;--A:#2563eb;--B:#d97706;--C:#c0392b}
 @media(prefers-color-scheme:dark){:root{--bg:#14171d;--fg:#e8eaf0;--mut:#9aa3b2;--bd:#343a46;--card:#1d212a;--hd:#262c38;--pri:#6b93ff}}
@@ -78,6 +80,20 @@ button.grn2{border:2px solid #15803d!important;color:#166534!important;font-weig
 #tlog{display:none;padding:8px 14px;font-size:13px;max-height:30vh;overflow:auto;background:var(--card);border-bottom:1px solid var(--bd)}#tlog p{margin:3px 0}
 @media print{#tw{display:none!important}}
 </style>
+<style>
+/* v2: barra superior compacta, pestañas visibles, panel Datos plegable */
+#tw .tb{background:var(--pri);padding:6px 8px;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;align-items:center;color:#fff;flex:0 0 auto}
+#tw .tb button{flex:0 0 auto;font-size:13px;padding:7px 10px;color:var(--fg);outline:none;white-space:nowrap}
+#tw .tb #tf,#tw .tb #ts{background:rgba(255,255,255,.16);color:#fff;border:2px solid rgba(255,255,255,.55);font-weight:600}
+#tw .tb #tf.on,#tw .tb #ts.on{background:#fff;color:#1d4ed8;border:2px solid #fff;font-weight:800;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+#tw .tb #tmore{background:#0f2f86;color:#fff;border-color:#0f2f86}
+#tdat{display:none;flex:0 0 auto;flex-wrap:wrap;gap:6px;padding:8px;background:var(--card);border-bottom:1px solid var(--bd)}
+#tdat.on{display:flex}
+#tdat button{flex:1 1 45%;font-size:13px;padding:9px 8px}
+#tdat button.azul{flex:1 1 100%;background:#0a58ca;color:#fff;border:2px solid #084298}
+#tw #tnote{flex:0 0 auto;min-width:0;padding:3px 10px;font-size:11px;color:var(--mut);background:var(--card);border-bottom:1px solid var(--bd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tw #tlog{flex:0 0 auto;max-height:22vh;cursor:pointer}
+</style>
 </head><body>
 <header><h1>Registro de Notas — <span id="gsTxt">5.° “E”</span> — TERCER TRIMESTRE <span id="anioTxt">2026</span></h1>
 <div class="sub">I.E. N.° 82019 “La Florida del Inca” · Primaria · Prof. Walter Rodrigo Arribasplata Chavarry · versión 20261219b</div></header>
@@ -90,7 +106,7 @@ button.grn2{border:2px solid #15803d!important;color:#166534!important;font-weig
 <label class="btn pri">📎 Subir asistencia SIAGIE (todos los meses)<input id="af" type="file" accept="application/pdf" multiple hidden></label><button id="ev" class="grn2">🗂 Evaluaciones subidas (ver / quitar)</button><button id="gr" class="pri">📝 Generar informe técnico pedagógico</button><button id="dc">📋 Ver asistencia SIAGIE (sección VII)</button><button id="tr" class="pri">🎓 Trayectoria educativa (Anexo 3)</button><button id="ex">📊 Exportar / abrir en Excel</button><button id="ax">📒 Registro auxiliar (Excel)</button><button id="cl" class="dng">🗑 Borrar todo</button></div>
 <div id="ew"><div class="tb"><button id="ecl">✖ Cerrar</button><button id="eall" class="dng">🗑 Quitar todas las evaluaciones</button><span id="enote"></span></div><div id="ebody"></div></div>
 <div id="dw"><div class="tb"><button id="dcl">✖ Cerrar</button><span id="dlog"></span></div><div id="dbody"></div></div>
-<div id="tw"><div class="tb"><button id="tcl">✖ Cerrar</button><button id="tf" class="pri on">🎓 Ficha</button><button id="ts">📊 Resumen</button><button id="tcsv">⬇ CSV</button><button id="tjs">⬇ JSON</button><button id="tefi" class="azul">📤 Evaluaciones de Inglés y Educación Física</button><input id="tefif" type="file" accept=".pdf,.xlsx,.docx,.csv,.txt" multiple hidden><button id="tefq" class="dng">🗑 Quitar Inglés y E. Física</button><span id="tnote">29 estudiantes de la nómina</span></div><div id="tlog"></div><iframe id="tfr" title="Ficha de trayectoria educativa"></iframe><div id="tsm"></div></div>
+<div id="tw"><div class="tb"><button id="tcl">✖ Cerrar</button><button id="tf" class="on">🎓 Ficha</button><button id="ts">📊 Resumen</button><button id="tmore" title="Descargar listas y cargar Inglés / Educación Física">⚙ Datos ▾</button></div><div id="tdat"><button id="tcsv" title="Lista de estudiantes en formato CSV (se abre en Excel)">⬇ Descargar CSV (Excel)</button><button id="tjs" title="Copia de respaldo de los estudiantes en formato JSON">⬇ Descargar respaldo (JSON)</button><button id="tefi" class="azul">📤 Evaluaciones de Inglés y Educación Física</button><input id="tefif" type="file" accept=".pdf,.xlsx,.docx,.csv,.txt" multiple hidden><button id="tefq" class="dng">🗑 Quitar Inglés y E. Física</button></div><div id="tnote">29 estudiantes de la nómina</div><div id="tlog"></div><iframe id="tfr" title="Ficha de trayectoria educativa"></iframe><div id="tsm"></div></div>
 <div id="rw"><div class="tb"><button id="rpr">🖨 Imprimir / Guardar PDF</button><button id="rcl">✖ Cerrar</button><span id="rnote"></span></div><div id="rep" contenteditable="true"></div></div>
 <div id="log"></div><div class="th"><b>Nota = promedio de las evaluaciones.</b> C: menos de B <input id="thB" type="number"> % · B: desde ese % · A: desde <input id="thA" type="number"> % hasta 100 % · <b>AD: más de 100 %</b> (5 base + 1 adicional = 120 %; en Matemática 3 base + 1 adicional = 133 %) <button id="thGo">Recalcular</button></div><div class="tabs" id="tabs"></div><div class="wrap" id="tb"></div><div class="leg" id="lg"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -954,6 +970,7 @@ b.onclick=async()=>{if(!window.jspdf||!window.html2canvas){alert('Conéctese a i
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",Arial,sans-serif}
 .bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (max-width:700px){body .bar{position:static;padding:6px 8px;gap:6px}body .bar select{min-width:0;flex:1 1 100%}body .bar button{padding:6px 8px;font-size:13px}}
 .bar select,.bar button{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .bar select{flex:1;min-width:220px}
 .bar button{cursor:pointer;background:var(--acc);color:#fff;border-color:var(--acc)}
@@ -1190,7 +1207,7 @@ function fromActa(d){const o=fromActa0(d);applyEv(o,d);genEFI(o,d);return o}
 function load(){let o=null;try{o=JSON.parse(localStorage.getItem(key()))}catch(e){}
   const d=cur===''?null:DATA[cur];curSig=d&&d.sig||'';
   if(!o)o=cur===''?{anio:'2026',grado:'5.° grado'}:fromActa(d);
-  else if(d&&d.sig&&o._sig!==d.sig){/* llegaron evaluaciones nuevas (registro o Inglés/E. Física): se actualizan solo niveles y conclusiones */
+  else if(d&&d.sig&&(o._sig!==d.sig||(d.efi&&Object.keys(d.efi).some(function(k){return o[k]!==d.efi[k]})))){/* llegaron evaluaciones nuevas (registro o Inglés/E. Física): se actualizan solo niveles y conclusiones */
    const n=fromActa(d);Object.keys(n).forEach(k=>{if(/^area\d+_c\d+_(nota|desc)$/.test(k)&&n[k])o[k]=n[k]});o._sig=d.sig;try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}
   fill(o)}
 document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target);save()});
@@ -6065,10 +6082,12 @@ const E=x=>String(x).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]
 function csvActual(){if(DEFAULT&&!HAYLISTA)return txt('datosCsv');return 'N,DNI,Nombres\r\n'+STU.map((s,i)=>[i+1,String(s.cod||'').replace(/^0+/,''),'"'+s.name.replace(/"/g,'""')+'"'].join(',')).join('\r\n')+'\r\n'}
 function jsonActual(){if(DEFAULT&&!HAYLISTA)return txt('datosJson');return JSON.stringify(STU.map((s,i)=>({orden:i+1,id:s.id,dni:String(s.cod||'').replace(/^0+/,''),nombre:s.name})),null,1)}
 function verFicha(){$('tfr').style.display='block';$('tsm').style.display='none';$('tf').classList.add('on');$('ts').classList.remove('on')}
+function tablaNiv(){const L=(a,k,id)=>{const e=EFI[id]&&EFI[id][a+'_'+k];return e&&e.nl?E(e.nl):'–'};let h='<h3 style="margin:16px 0 6px;font-size:14px">Niveles cargados de Inglés y Educación Física</h3><table><thead><tr><th>N.°</th><th>Estudiante</th><th>Ing. 1</th><th>Ing. 2</th><th>Ing. 3</th><th>E.F. 1</th><th>E.F. 2</th><th>E.F. 3</th></tr></thead><tbody>';STU.forEach((s,i)=>{const id=String(s.id);h+='<tr><td>'+(i+1)+'</td><td class="nm">'+E(s.name)+'</td>'+[4,6].map(a=>[0,1,2].map(k=>'<td>'+L(a,k,id)+'</td>').join('')).join('')+'</tr>'});return h+'</tbody></table>'}
+function cerrarDatos(){const d=$('tdat'),m=$('tmore');if(d)d.classList.remove('on');if(m)m.textContent='⚙ Datos ▾'}
 function verResumen(){
- if(!resumen){const R=parseCsv(csvActual()).filter(r=>r.length>1);let h='<table><thead><tr>'+R[0].map(x=>'<th>'+E(x)+'</th>').join('')+'</tr></thead><tbody>';
+ {const R=parseCsv(csvActual()).filter(r=>r.length>1);let h='<table><thead><tr>'+R[0].map(x=>'<th>'+E(x)+'</th>').join('')+'</tr></thead><tbody>';
   R.slice(1).forEach(r=>{h+='<tr'+(r[7]==='T'?' class="tr"':'')+'>'+r.map((x,i)=>'<td'+(i==2?' class="nm"':'')+'>'+E(x)+'</td>').join('')+'</tr>'});
-  $('tsm').innerHTML=h+'</tbody></table>';resumen=true}
+  $('tsm').innerHTML=h+'</tbody></table>'+tablaNiv();resumen=true}
  $('tfr').style.display='none';$('tsm').style.display='block';$('ts').classList.add('on');$('tf').classList.remove('on')}
 const FMAP=[[['063-MATE','01'],['063-MATE','02'],['063-MATE','03'],['063-MATE','04']],[['0005-COMU','01'],['0005-COMU','02'],['0005-COMU','03']],[['067-PPSS','01'],['067-PPSS','02'],['067-PPSS','03'],['067-PPSS','04'],['067-PPSS','05']],[['0004-CIENC TEC','01'],['0004-CIENC TEC','02'],['0004-CIENC TEC','03']],null,[['0001-ART Y CULT','01'],['0001-ART Y CULT','02']],null,[['035-EREL','01'],['035-EREL','02'],['0006-DESEN TIC','01'],['0007-GEST AUTO','01']]];
 function evalFicha(){const out={};STU.forEach(s=>{const id=String(s.id),o={};FMAP.forEach((a,i)=>{if(!a)return;a.forEach((c,k)=>{const e=S[c[0]]&&S[c[0]][id]&&S[c[0]][id][c[1]];if(e&&e.nl){o['area'+i+'_c'+k+'_nota']=e.nl;o['area'+i+'_c'+k+'_desc']=e.txt||''}})});if(Object.keys(o).length)out[s.id]=o});return out}
@@ -6082,13 +6101,13 @@ function armarFicha(){let f=txt('fichaSrc');const Y=ANIO;let data;
  f=f.replace(/Grado 5 · Sección <b>5E<\/b>/,'Grado '+GRADO+' · Sección <b>'+GRADO+SEC+'</b>').replace(/5\.° grado/g,GRADO+'.° grado');
  if(!DEFAULT)f=f.replace(/ \(período 16\/03\/2026 – 18\/12\/2026\)/,'').replace(/Evaluación 2026/g,'Evaluación '+Y).replace(/Acta 2026/g,'Acta '+Y).replace(/value="2026"/g,'value="'+Y+'"').replace(/anio:'2026'/g,"anio:'"+Y+"'").replace(/'ficha3_'/g,"'ficha3_"+Y+GRADO+SEC+"_'");
  return f}
-const NOMA={4:'Inglés',6:'Educación Física'};
+const NOMA={4:'Inglés',6:'Educación Física'};const TOUCH=new Set();
 const areasEn=t=>{const n=norm(t||''),a=[];if(/ingl|english|\bing\b/.test(n))a.push(4);if(/fisic|\bef\b|motricidad|sociomotr|saludable/.test(n))a.push(6);return a};
 const detArea=t=>{const a=areasEn(t);return a.length===1?a[0]:-1};
 const detComp=(a,t)=>{t=norm(t||'');if(a===4){if(/escrib|escrit|writ/.test(t))return 2;if(/\blee\b|lect|read/.test(t))return 1;if(/oral|comunica|habla|escuch|speak/.test(t))return 0}else{if(/sociomotr|interact/.test(t))return 2;if(/saludable|vida/.test(t))return 1;if(/motricidad|desenvuelve|autonom/.test(t))return 0}return -1};
-function putInforme(st,a,k,r,iso,fecha,rec){const id=String(st.id);EFI[id]=EFI[id]||{};const c=EFI[id][a+'_'+k]=EFI[id][a+'_'+k]||{evs:[]};delete c.manual;
+function putInforme(st,a,k,r,iso,fecha,rec){const id=String(st.id);TOUCH.add(id+'|'+a+'_'+k);EFI[id]=EFI[id]||{};const c=EFI[id][a+'_'+k]=EFI[id][a+'_'+k]||{evs:[]};delete c.manual;
  c.evs=(c.evs||[]).filter(x=>x.iso!==iso);c.evs.push({iso,date:fecha,pct:r.pct,sc:r.sc,nl:r.nl,rec:!!rec});c.evs.sort((x,y)=>x.iso<y.iso?-1:1);recompute(c)}
-function putNivel(st,a,k,nl){const id=String(st.id);EFI[id]=EFI[id]||{};EFI[id][a+'_'+k]={evs:[],manual:true,nl,pct:0}}
+function putNivel(st,a,k,nl){const id=String(st.id);TOUCH.add(id+'|'+a+'_'+k);EFI[id]=EFI[id]||{};EFI[id][a+'_'+k]={evs:[],manual:true,nl,pct:0}}
 const LVL=/^(AD|A|B|C)$/i;
 /* Lee tablas (Excel, Word, PDF): una fila por estudiante; los niveles AD/A/B/C pueden estar en celdas separadas, con columnas de conclusión entre ellas */
 function tablaEfi(hojas,fname){
@@ -6116,7 +6135,7 @@ function tablaEfi(hojas,fname){
    res.forEach(x=>cnt[x.a].add(si))})});
  return{cnt:{4:cnt[4].size,6:cnt[6].size},nf:[...nf],sinArea,supuesto,filasEst,hojas:hojas.map(h=>h.name).filter(Boolean)}}
 window.__tablaEfi=tablaEfi;
-async function subirEfi(files){const lg=$('tlog');lg.style.display='block';lg.innerHTML='<p>Procesando…</p>';const out=[];
+async function subirEfi(files){TOUCH.clear();const lg=$('tlog');lg.style.display='block';lg.innerHTML='<p>Procesando…</p>';const out=[];
  for(const f of files){try{
   const sheets=extOf(f)==='xlsx'?await readXlsx(f):null;const lines=sheets?rowsToLines(sheets):await getLines(f);let hechos=0;
   /* A) informes de evaluación con el mismo formato que usa el registro (Competencia: … / Nombre — Nivel A (n/m, %)) */
@@ -6129,40 +6148,41 @@ async function subirEfi(files){const lg=$('tlog');lg.style.display='block';lg.in
   if(hechos)continue;
   /* B) tabla: una fila por estudiante con su nivel (AD, A, B, C); 3 niveles = las 3 competencias; 1 nivel = nota del área */
   const R=tablaEfi(sheets||[{name:'',rows:lines.map(t=>t.split(' '))}],f.name);
+  /* sobrescribir: lo que no vino en este archivo (de esa área) se elimina, para que no quede ningún nivel viejo */
+  [4,6].forEach(a=>{if(!R.cnt[a])return;Object.keys(EFI).forEach(id=>Object.keys(EFI[id]).forEach(k=>{if(k.split('_')[0]==String(a)&&!TOUCH.has(id+'|'+k))delete EFI[id][k]}))});
   if(R.cnt[4]||R.cnt[6]){hechos++;[4,6].forEach(a=>{if(R.cnt[a])out.push(`<p class="ok">✔ ${f.name} → ${NOMA[a]}: ${R.cnt[a]} estudiantes con nivel cargado.</p>`)});
+   [4,6].forEach(a=>{if(!R.cnt[a])return;const falt=STU.filter(s=>{const e=EFI[String(s.id)];return !(e&&Object.keys(e).some(k=>k.split('_')[0]==String(a)&&e[k]&&e[k].nl))}).map(s=>s.name);if(falt.length)out.push(`<p class="wr">⚠ ${NOMA[a]}: no se leyó nivel de → ${falt.join('; ')}</p>`)});
    if(R.supuesto)out.push(`<p class="wr">⚠ ${f.name}: había 6 niveles por estudiante sin títulos; se asumió el orden del nombre del archivo.</p>`);
    if(R.nf.length)out.push(`<p class="wr">⚠ No encontrados en la lista: ${R.nf.join('; ')}</p>`)}
   if(!hechos)out.push(`<p class="er">✖ ${f.name}: ${R.filasEst?'se encontraron '+R.filasEst+' estudiantes pero no se supo si los niveles son de Inglés o de Educación Física (pon “Inglés” o “Educación Física” en el nombre de la hoja o del archivo).':'no se encontraron estudiantes con su nivel (AD, A, B o C).'}${R.hojas.length?' Hojas leídas: '+R.hojas.join(', ')+'.':''}</p>`)
  }catch(x){out.push(`<p class="er">✖ ${f.name}: ${x.message}</p>`)}}
- saveEfi();lg.innerHTML=out.join('')+'<p><b>Listo.</b> Los niveles y las conclusiones descriptivas ya están en cada ficha (al abrir al estudiante se actualizan solos).</p>';abrirFicha(true);notaTr()}
+ saveEfi();resumen=false;lg.innerHTML=out.join('')+'<p><b>Listo.</b> Los niveles y las conclusiones descriptivas ya están en cada ficha (al abrir al estudiante se actualizan solos). Revisa la pestaña <b>Resumen</b> para ver los niveles cargados.</p><p style="color:var(--mut);font-size:11px">Toca aquí para ocultar este mensaje.</p>';lg.onclick=()=>{lg.style.display='none'};cerrarDatos();abrirFicha(true);notaTr()}
 function notaTr(){const e=Object.keys(efiFicha()).length;$('tnote').textContent=STU.length+' estudiantes · '+GRADO+'.° “'+SEC+'” · '+ANIO+(e?' · Inglés/E. Física: '+e+' con evaluación':'')}
 function abrirFicha(forzar){const f=JSON.stringify(evalFicha())+JSON.stringify(efiFicha());if(!listo||forzar||f!==firma){$('tfr').srcdoc=armarFicha();listo=true;firma=f}}
 $('tefi').onclick=()=>{if(!STU.length){alert('Primero sube la lista de estudiantes.');return}$('tefif').click()};
 $('tefif').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)subirEfi(fs)};
-$('tefq').onclick=()=>{if(!Object.keys(EFI).length){alert('No hay evaluaciones de Inglés ni de Educación Física cargadas.');return}if(confirm('¿Quitar las evaluaciones de Inglés y Educación Física cargadas? (Las fichas vuelven a usar la nota del Acta.)')){EFI={};saveEfi();$('tlog').style.display='none';abrirFicha(true);notaTr()}};
+$('tefq').onclick=()=>{if(!Object.keys(EFI).length){alert('No hay evaluaciones de Inglés ni de Educación Física cargadas.');return}if(confirm('¿Quitar las evaluaciones de Inglés y Educación Física cargadas? (Las fichas vuelven a usar la nota del Acta.)')){EFI={};saveEfi();resumen=false;$('tlog').style.display='none';abrirFicha(true);notaTr()}};
 $('tr').onclick=()=>{if(!STU.length){alert('Primero sube la lista de estudiantes de '+GRADO+'.° “'+SEC+'” con el botón “Subir lista”.');return}abrirFicha(false);$('tw').classList.add('on');notaTr();verFicha()};
 $('tcl').onclick=()=>$('tw').classList.remove('on');
 $('tf').onclick=verFicha;$('ts').onclick=verResumen;
 $('tcsv').onclick=()=>bajar('resumen_'+GRADO+SEC+'_'+ANIO+'.csv','text/csv;charset=utf-8','\uFEFF'+csvActual());
 $('tjs').onclick=()=>bajar('estudiantes_'+GRADO+SEC+'_'+ANIO+'.json','application/json',jsonActual());
+$('tmore').onclick=()=>{const o=$('tdat').classList.toggle('on');$('tmore').textContent=o?'⚙ Datos ▴':'⚙ Datos ▾'};
 })();
 </script>
 <script>
-const BUILD_ID='20261219b';
+const BUILD_ID='v2-20261219';
 (async function limpiarCacheYRegistrar(){
-  /* Una sola vez por versión: borra cachés y service workers anteriores. NO toca las notas guardadas (localStorage). */
-  let limpio=false;
+  /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
-    if(localStorage.getItem('registroBuild')!==BUILD_ID){
+    if(window.__limpiar){
       if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}
       if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}
-      localStorage.setItem('registroBuild',BUILD_ID);limpio=true}
+    }
   }catch(e){}
   if('serviceWorker' in navigator){
-    const reg=()=>navigator.serviceWorker.register('sw-v20261219b.js').catch(()=>{});
+    const reg=()=>navigator.serviceWorker.register('sw.js?v='+BUILD_ID).catch(()=>{});
     if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}
-  /* tras limpiar, recarga una sola vez para cargar la versión nueva (la bandera ya quedó guardada: no hay bucle) */
-  if(limpio&&navigator.serviceWorker&&navigator.serviceWorker.controller)setTimeout(()=>location.reload(),400);
 })();
 </script>
 </body></html>
