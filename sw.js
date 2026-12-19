@@ -1,22 +1,12 @@
-/* Service worker v2: siempre intenta la red primero (así nunca queda una versión vieja). */
-const V='fichas-5e-v2-20261219';
-self.addEventListener('install',()=>self.skipWaiting());
-self.addEventListener('activate',e=>e.waitUntil((async()=>{
-  for(const k of await caches.keys()) if(k!==V) await caches.delete(k);
-  await self.clients.claim();
-})()));
+/* Registro Pedagógico Primaria · Service Worker · v3-20261219
+   Al cambiar V se borran TODAS las cachés anteriores. No toca las notas guardadas (localStorage). */
+const V='registro-primaria-v3-20261219';
+const CORE=['./','./index.html','./manifest.json'];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))))});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==V)await caches.delete(k);await self.clients.claim()})())});
 self.addEventListener('fetch',e=>{
-  const r=e.request;
-  if(r.method!=='GET'||new URL(r.url).origin!==location.origin) return;
-  e.respondWith((async()=>{
-    try{
-      const res=await fetch(r,{cache:'no-store'});
-      if(res&&res.ok){const c=await caches.open(V);c.put(r,res.clone())}
-      return res;
-    }catch(err){
-      const hit=await caches.match(r);
-      if(hit) return hit;
-      throw err;
-    }
-  })());
-});
+  const r=e.request;if(r.method!=='GET')return;
+  const u=new URL(r.url);
+  const html=u.origin===location.origin&&(r.mode==='navigate'||u.pathname.endsWith('.html')||u.pathname.endsWith('/'));
+  if(html){e.respondWith(fetch(r).then(x=>{const c=x.clone();caches.open(V).then(ca=>ca.put(r,c));return x}).catch(()=>caches.match(r).then(m=>m||caches.match('./index.html'))));return}
+  e.respondWith(caches.match(r).then(m=>m||fetch(r).then(x=>{if(x&&(x.ok||x.type==='opaque')){const c=x.clone();caches.open(V).then(ca=>ca.put(r,c))}return x})))});
