@@ -1,7 +1,25 @@
-Registro 5.° E - versión 20261215c
-Subir a GitHub (rama principal de la página):
-1. Reemplazar index.html por el de este ZIP.
-2. Agregar sw-v20261215c.js.
-3. BORRAR del repositorio sw-v20261215a.js, sw-v20261215b.js y cualquier otro sw-*.js anterior.
-No tocar manifest.json ni la carpeta icons.
-Al abrir la página, la app borra sola las cachés y service workers anteriores (una vez). Las notas, pagos y recibos guardados en el celular NO se borran.
+REGISTRO PEDAGÓGICO PRIMARIA · versión 3.1 (build v3.1-20261219)
+Autor: Prof. Walter Rodrigo Arribasplata Chavarry
+
+CONTENIDO DE ESTA CARPETA (todo va a GitHub, tal cual):
+  index.html        el aplicativo
+  sw.js             actualizador y limpiador de caché (NO le cambies el nombre)
+  manifest.json     datos para instalarlo como aplicación
+  favicon.ico y carpeta icons/   los íconos
+  .nojekyll         evita que GitHub Pages altere los archivos
+
+CÓMO SUBIRLO A GITHUB
+  1. Entra a tu repositorio > "Add file" > "Upload files".
+  2. Descomprime este zip y arrastra TODO su contenido (incluida la carpeta icons y el archivo .nojekyll).
+     Los archivos con el mismo nombre se reemplazan.
+  3. Escribe un mensaje (por ejemplo "versión 3.1") y toca "Commit changes".
+  4. Espera 1 a 2 minutos a que GitHub Pages publique.
+
+QUÉ PASA EN LOS CELULARES
+  - Al abrir el enlace, el aplicativo borra solo las cachés y los service workers de versiones anteriores
+    y se actualiza solo. Las notas, listas y fichas NO se borran.
+  - Si alguien lo tiene instalado: ábrelo, ciérralo por completo y vuelve a abrirlo. Arriba debe decir "versión 3.1".
+  - Las claves anteriores ya no sirven: cada colega debe pedir la suya de nuevo (botón "Solicitar permiso").
+
+ARCHIVO PRIVADO (NO VA EN ESTE ZIP NI EN GITHUB)
+  Generador_Claves_PRIVADO.html: se guarda solo en tu celular o computadora. Se abre con su PIN.

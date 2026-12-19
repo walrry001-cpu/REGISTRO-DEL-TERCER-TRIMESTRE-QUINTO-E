@@ -1,24 +1,32 @@
 {
   "name": "Registro Pedagógico Primaria",
   "short_name": "Registro Primaria",
-  "description": "Registro de notas, informes técnico-pedagógicos, fichas de trayectoria y comité de aula para docentes de primaria.",
+  "description": "Registro pedagógico de primaria: notas, fichas, informes y gestión del aula.",
+  "lang": "es-PE",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#ffffff",
   "theme_color": "#1d4ed8",
-  "lang": "es",
   "icons": [
     {
       "src": "icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

@@ -1,6 +1,10 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Registro Pedagógico Primaria</title>
+<meta name="robots" content="noindex,nofollow">
+<style id="gate">body>*:not(#lic):not(#gatemsg){visibility:hidden!important}</style>
+<script>/* Compuerta: la app queda oculta hasta verificar la clave. Si algo falla, no se abre. */
+setTimeout(function(){if(document.getElementById('gate')&&!document.getElementById('lic')){var d=document.createElement('div');d.id='gatemsg';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#111;padding:24px;font:16px Arial,sans-serif';d.innerHTML='<h3>No se pudo verificar la autorización</h3><p>Cierra el aplicativo y ábrelo de nuevo, con internet. Si sigue igual, avisa al autor.</p>';(document.body||document.documentElement).appendChild(d)}},12000);</script>
 <script>/* Limpieza de datos viejos (una sola vez por versión). Corre ANTES de cargar la app. NO toca notas, asistencia ni listas. */
 (function(){var B='v2-20261219';try{if(localStorage.getItem('registroBuild')!==B){var ks=[];for(var i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(function(k){if(k.indexOf('reg5e_efi')===0){localStorage.removeItem(k)}else if(k.indexOf('ficha3_')===0){try{var o=JSON.parse(localStorage.getItem(k));if(o&&typeof o==='object'){Object.keys(o).forEach(function(c){if(/^area[46]_c[0-2]_(nota|desc)$/.test(c)||c==='_sig')delete o[c]});localStorage.setItem(k,JSON.stringify(o))}}catch(e){localStorage.removeItem(k)}}});localStorage.setItem('registroBuild',B);window.__limpiar=true}}catch(e){}})();</script>
 <link rel="manifest" href="manifest.json">
@@ -689,10 +693,11 @@ $('thGo').onclick=()=>{const b=+$('thB').value,a=+$('thA').value;if(!(b>0&&b<a&&
  Object.values(S).forEach(ar=>Object.values(ar).forEach(st=>Object.values(st).forEach(recompute)));save();bump();render()};
 render();
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>\n<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>\n<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script id="sdmod">
 (function(){
-var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.0',build:'v3-20261219',whatsapp:'',owner:false,pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"rdfKAFifhbwYC5QaYeTpHDJ1s9G0ft3icTF92EthHwA","y":"Y5Z7AZE3uHUfHjTFaOYDO6C08iXkOWxbBnBTQynXHoU","crv":"P-256"}};
+var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.1',build:'v3.1-20261219',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
 window.CFG=CFG;
 var q=function(s){return document.querySelector(s)};
 var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -734,28 +739,60 @@ var ini=q('#sd_ini');if(ini)ini.onclick=function(){if(!confirm('Se quitará la c
 q('#sd_del').onclick=async function(){if(!confirm('Se borrarán TODAS las notas, listas, informes, claves y datos de este celular. No se puede deshacer. ¿Continuar?'))return;if(!confirm('¿Seguro? Última confirmación.'))return;try{localStorage.clear()}catch(e){}try{indexedDB.deleteDatabase('reg5e_comite')}catch(e){}try{var ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k)}))}catch(e){}try{var rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(function(r){return r.unregister()}))}catch(e){}location.reload()};
 P.classList.add('on')}
 q('#sdx').onclick=function(){P.classList.remove('on')};
-/* ---- Licencia por colega, grado, sección y año ---- */
+/* ---- Licencia por colega, grado, sección y año (v2: docente / directivo) ---- */
 function u8(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
-async function verif(code){try{var p=String(code).trim().split('.');if(p.length!==2)return null;var k=await crypto.subtle.importKey('jwk',CFG.pub,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);var ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,u8(p[1]),new TextEncoder().encode(p[0]));if(!ok)return null;var o=JSON.parse(new TextDecoder().decode(u8(p[0])));
-if((o.a==='*'||String(o.a)===String(ANIO))&&(o.g==='*'||String(o.g)===String(GRADO))&&(o.s==='*'||o.s===SEC))return o.n||'Autorizado';return null}catch(e){return null}}
+var ROLES={doc:'Docente',dir:'Director',sub:'Subdirector',mae:'Autor'};
+function esAmplia(o){return o.r==='dir'||o.r==='sub'||o.r==='mae'}
+function nombreLic(o){if(o.r==='dir'||o.r==='sub')return (o.c||ROLES[o.r])+' '+(o.n||'');return o.n||'Autorizado'}
+function alcance(o){if(esAmplia(o))return 'todos los grados y secciones · '+(o.a==='*'?'todos los años':o.a);return o.a+' · '+o.g+'.° “'+o.s+'”'}
+async function firma(code){try{var p=String(code).trim().split('.');if(p.length!==2)return null;
+var k=await crypto.subtle.importKey('jwk',CFG.pub,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+var ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,u8(p[1]),new TextEncoder().encode(p[0]));if(!ok)return null;
+var o=JSON.parse(new TextDecoder().decode(u8(p[0])));if(!o||typeof o!=='object'||o.v!==2)return null;
+o.r=o.r||'doc';if(!ROLES[o.r])return null;
+if(esAmplia(o)){if(o.g!=='*'||o.s!=='*'||!(o.a==='*'||/^\d{4}$/.test(String(o.a))))return null}
+else if(!/^\d{4}$/.test(String(o.a))||!/^[1-6]$/.test(String(o.g))||!/^[A-G]$/.test(String(o.s)))return null;
+return o}catch(e){return null}}
+function permite(o,a,g,s){return (o.a==='*'||String(o.a)===String(a))&&(o.g==='*'||String(o.g)===String(g))&&(o.s==='*'||o.s===s)}
+async function verif(code){var o=await firma(code);return o&&permite(o,ANIO,GRADO,SEC)?o:null}
 window.__verif=verif;
-function overlay(msg){var L=q('#lic');if(!L){L=document.createElement('div');L.id='lic';document.body.appendChild(L)}
+function ungate(){var g=document.getElementById('gate');if(g)g.remove()}
+function filtra(sel,fn){var e=q(sel);if(!e)return;Array.prototype.slice.call(e.options).forEach(function(op){if(!fn(op.value))op.remove()})}
+function restringir(val){var pa=function(o,a){return o.a==='*'||String(o.a)===String(a)};
+filtra('#anio',function(v){return val.some(function(o){return pa(o,v)})});
+filtra('#grado',function(v){return val.some(function(o){return pa(o,ANIO)&&(o.g==='*'||String(o.g)===v)})});
+filtra('#sec',function(v){return val.some(function(o){return pa(o,ANIO)&&(o.g==='*'||String(o.g)===String(GRADO))&&(o.s==='*'||o.s===v)})})}
+function enviar(t){if(CFG.whatsapp)window.open('https://wa.me/'+CFG.whatsapp+'?text='+encodeURIComponent(t),'_blank');else if(navigator.share)navigator.share({text:t}).catch(function(){});else{try{navigator.clipboard.writeText(t).catch(function(){})}catch(e){}alert('Solicitud copiada. Envíala al autor:\n\n'+t)}}
+function overlay(msg,val){var L=q('#lic');if(!L){L=document.createElement('div');L.id='lic';document.body.appendChild(L)}
 var opt=function(a,sel){return a.map(function(v){return '<option value="'+v+'"'+(String(v)===String(sel)?' selected':'')+'>'+v+'</option>'}).join('')};
-L.innerHTML='<div class="in"><h2 style="margin:0">'+h(CFG.app)+'</h2><p>Aplicativo de uso autorizado. Autor: Prof. '+h(CFG.autor)+'.</p>'+(msg?'<p class="er">'+msg+'</p>':'')
-+'<p><b>Sección que vas a usar</b></p><div style="display:flex;gap:6px"><select id="l_a">'+opt([2025,2026,2027,2028,2029,2030,2031,2032],ANIO)+'</select><select id="l_g">'+opt([1,2,3,4,5,6],GRADO)+'</select><select id="l_s">'+opt('ABCDEFG'.split(''),SEC)+'</select></div>'
-+'<p><b>1. Pide permiso al autor</b></p><input id="l_n" placeholder="Tu nombre completo"><button class="pri" id="l_p">📨 Solicitar permiso</button>'
+var mias=(val||[]).filter(function(o){return !esAmplia(o)});
+var dirs=CFG.directivos.map(function(d,i){return '<option value="'+i+'">'+h(d.c+' — '+d.n)+'</option>'}).join('');
+var volver=mias.length?'<button class="pri" id="l_back">↩ Ir a mi sección ('+h(alcance(mias[0]))+')</button>':'';
+L.innerHTML='<div class="in"><h2 style="margin:0">'+h(CFG.app)+'</h2><p>Aplicativo de uso autorizado. Autor: Prof. '+h(CFG.autor)+'.</p>'+(msg?'<p class="er">'+msg+'</p>':'')+volver
++'<p><b>Tipo de usuario</b></p><select id="l_t"><option value="doc">Docente de aula</option><option value="dir">Directivo (director o subdirector)</option></select>'
++'<div id="l_bd"><p><b>Sección que vas a usar</b></p><div style="display:flex;gap:6px"><select id="l_a">'+opt([2025,2026,2027,2028,2029,2030,2031,2032],ANIO)+'</select><select id="l_g">'+opt([1,2,3,4,5,6],GRADO)+'</select><select id="l_s">'+opt('ABCDEFG'.split(''),SEC)+'</select></div>'
++'<p><b>1. Pide permiso al autor</b></p><input id="l_n" placeholder="Tu nombre completo"><button class="pri" id="l_p">📨 Solicitar permiso</button></div>'
++'<div id="l_bk" style="display:none"><p><b>1. Pide tu clave de directivo</b></p><select id="l_d">'+dirs+'</select><small>Tu clave servirá para todos los grados y secciones.</small><button class="pri" id="l_pd">📨 Solicitar clave de directivo</button></div>'
 +'<p><b>2. Pega la clave que te envíe</b></p><textarea id="l_c" rows="4" placeholder="Clave de activación" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button id="l_pg">📋 Pegar clave copiada</button><button class="pri" id="l_ok">🔓 Activar</button><p><small>Si no aparece «Pegar»: copia primero la clave completa (en WhatsApp, mantén presionado el mensaje y elige Copiar) y luego usa el botón «Pegar clave copiada».</small></p></div>';
 var ch=function(){LS('reg5e_anio',q('#l_a').value);LS('reg5e_grado',q('#l_g').value);LS('reg5e_sec',q('#l_s').value);location.reload()};
 q('#l_a').onchange=function(){LS('reg5e_grado',String(Math.min(6,Math.max(1,5+(+q('#l_a').value-2026)))));LS('reg5e_anio',q('#l_a').value);location.reload()};q('#l_g').onchange=ch;q('#l_s').onchange=ch;
-q('#l_p').onclick=function(){var n=q('#l_n').value.trim();if(!n){alert('Escribe tu nombre completo.');return}var t='Solicito permiso para usar el aplicativo "'+CFG.app+'".\nDocente: '+n+'\nAño: '+ANIO+' · Grado: '+GRADO+'.° · Sección: '+SEC;
-if(CFG.whatsapp)window.open('https://wa.me/'+CFG.whatsapp+'?text='+encodeURIComponent(t),'_blank');else if(navigator.share)navigator.share({text:t}).catch(function(){});else{try{navigator.clipboard.writeText(t)}catch(e){}alert('Solicitud copiada. Envíala al autor:\n\n'+t)}};
+q('#l_t').onchange=function(){var d=this.value==='dir';q('#l_bd').style.display=d?'none':'';q('#l_bk').style.display=d?'':'none'};
+q('#l_p').onclick=function(){var n=q('#l_n').value.trim();if(!n){alert('Escribe tu nombre completo.');return}enviar('Solicito permiso para usar el aplicativo "'+CFG.app+'".\nTipo: Docente de aula\nDocente: '+n+'\nAño: '+ANIO+' · Grado: '+GRADO+'.° · Sección: '+SEC)};
+q('#l_pd').onclick=function(){var d=CFG.directivos[+q('#l_d').value];enviar('Solicito la clave de acceso de DIRECTIVO para el aplicativo "'+CFG.app+'".\nCargo: '+d.c+'\nNombre: '+d.n+'\nAcceso: todos los grados y secciones')};
+var bk=q('#l_back');if(bk)bk.onclick=function(){var o=mias[0];LS('reg5e_anio',String(o.a));LS('reg5e_grado',String(o.g));LS('reg5e_sec',o.s);location.reload()};
 q('#l_pg').onclick=function(){try{navigator.clipboard.readText().then(function(t){if(t&&t.trim())q('#l_c').value=t.trim();else alert('No hay nada copiado. Copia primero la clave completa.')}).catch(function(){alert('El navegador no permitió leer lo copiado. Mantén presionado dentro del recuadro y elige Pegar.')})}catch(e){alert('Mantén presionado dentro del recuadro y elige Pegar.')}};
-q('#l_ok').onclick=async function(){var c=q('#l_c').value.trim();var n=await verif(c);if(!n){alert('La clave no es válida para '+ANIO+' · '+GRADO+'.° “'+SEC+'”. Revisa que la hayas copiado completa.');return}var l=[];try{l=JSON.parse(LS('reg5e_lic')||'[]')}catch(e){}if(l.indexOf(c)<0)l.push(c);LS('reg5e_lic',JSON.stringify(l));location.reload()}}
-async function init(){if(CFG.owner)return;overlay('');q('#lic .in').innerHTML='<p>Verificando autorización…</p>';
+q('#l_ok').onclick=async function(){var c=q('#l_c').value.trim();var o=await firma(c);if(!o){alert('La clave no es válida o está incompleta. Revisa que la hayas copiado completa.');return}
+var l=[];try{l=JSON.parse(LS('reg5e_lic')||'[]')}catch(e){}if(!Array.isArray(l))l=[];if(l.indexOf(c)<0)l.push(c);LS('reg5e_lic',JSON.stringify(l));
+if(!permite(o,ANIO,GRADO,SEC)){if(o.a!=='*')LS('reg5e_anio',String(o.a));if(o.g!=='*')LS('reg5e_grado',String(o.g));else if(o.a!=='*')LS('reg5e_grado',String(Math.min(6,Math.max(1,5+(+o.a-2026)))));if(o.s!=='*')LS('reg5e_sec',o.s)}
+location.reload()}}
+async function init(){if(CFG.owner){ungate();return}overlay('');q('#lic .in').innerHTML='<p>Verificando autorización…</p>';
 if(!(window.crypto&&crypto.subtle)){overlay('Este navegador no permite verificar la clave. Abre el aplicativo desde Chrome o Safari actualizado, con https.');return}
-var l=[];try{l=JSON.parse(LS('reg5e_lic')||'[]')}catch(e){}
-for(var i=0;i<l.length;i++){var n=await verif(l[i]);if(n){window.LICNAME=n;pintaDoc();var L=q('#lic');if(L)L.remove();return}}
-overlay('')}
+var l=[];try{l=JSON.parse(LS('reg5e_lic')||'[]')}catch(e){}if(!Array.isArray(l))l=[];
+var val=[],cods=[],pase=null;
+for(var i=0;i<l.length;i++){var o=await firma(l[i]);if(o){val.push(o);cods.push(l[i]);if(!pase&&permite(o,ANIO,GRADO,SEC))pase=o}}
+if(cods.length!==l.length)LS('reg5e_lic',cods.length?JSON.stringify(cods):null);
+if(pase){window.LICNAME=nombreLic(pase);window.LICROL=pase.r;pintaDoc();restringir(val);ungate();var L=q('#lic');if(L)L.remove();return}
+overlay(l.length&&!val.length?'Tu clave anterior ya no es válida. Solicita una nueva al autor.':'',val)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
@@ -1398,7 +1435,7 @@ $('tmore').onclick=()=>{const o=$('tdat').classList.toggle('on');$('tmore').text
 })();
 </script>
 <script>
-const BUILD_ID='v3-20261219';
+const BUILD_ID='v3.1-20261219';
 (async function limpiarCacheYRegistrar(){
   /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
@@ -1408,7 +1445,7 @@ const BUILD_ID='v3-20261219';
     }
   }catch(e){}
   if('serviceWorker' in navigator){
-    const reg=()=>navigator.serviceWorker.register('sw.js?v='+BUILD_ID).catch(()=>{});
+    const reg=()=>navigator.serviceWorker.register('sw.js?v='+BUILD_ID,{updateViaCache:'none'}).catch(()=>{});
     if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}
 })();
 </script>
