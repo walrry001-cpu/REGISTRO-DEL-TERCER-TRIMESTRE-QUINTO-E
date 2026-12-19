@@ -73,11 +73,14 @@ button.grn2{border:2px solid #15803d!important;color:#166534!important;font-weig
 #tsm table{border-collapse:collapse;font-size:12px}#tsm th,#tsm td{border:1px solid var(--bd);padding:4px 6px;white-space:nowrap}
 #tsm th{background:var(--hd);position:sticky;top:0}#tsm td.nm{position:sticky;left:0;background:var(--bg);font-weight:700}
 #tsm tr.tr td{color:var(--C)}
+#tr{background:#0a58ca!important;color:#fff!important;border:2px solid #084298!important}
+#tw .tb button.azul{background:#0a58ca;color:#fff;border-color:#084298}
+#tlog{display:none;padding:8px 14px;font-size:13px;max-height:30vh;overflow:auto;background:var(--card);border-bottom:1px solid var(--bd)}#tlog p{margin:3px 0}
 @media print{#tw{display:none!important}}
 </style>
 </head><body>
 <header><h1>Registro de Notas — <span id="gsTxt">5.° “E”</span> — TERCER TRIMESTRE <span id="anioTxt">2026</span></h1>
-<div class="sub">I.E. N.° 82019 “La Florida del Inca” · Primaria · Prof. Walter Rodrigo Arribasplata Chavarry · versión 20261218h</div></header>
+<div class="sub">I.E. N.° 82019 “La Florida del Inca” · Primaria · Prof. Walter Rodrigo Arribasplata Chavarry · versión 20261219a</div></header>
 <div class="bar">
 <label class="btn">📅 Año <select id="anio"></select></label>
 <label class="btn">🎓 Grado <select id="grado"></select></label><label class="btn">Sección <select id="sec"></select></label>
@@ -87,7 +90,7 @@ button.grn2{border:2px solid #15803d!important;color:#166534!important;font-weig
 <label class="btn pri">📎 Subir asistencia SIAGIE (todos los meses)<input id="af" type="file" accept="application/pdf" multiple hidden></label><button id="ev" class="grn2">🗂 Evaluaciones subidas (ver / quitar)</button><button id="gr" class="pri">📝 Generar informe técnico pedagógico</button><button id="dc">📋 Ver asistencia SIAGIE (sección VII)</button><button id="tr" class="pri">🎓 Trayectoria educativa (Anexo 3)</button><button id="ex">📊 Exportar / abrir en Excel</button><button id="ax">📒 Registro auxiliar (Excel)</button><button id="cl" class="dng">🗑 Borrar todo</button></div>
 <div id="ew"><div class="tb"><button id="ecl">✖ Cerrar</button><button id="eall" class="dng">🗑 Quitar todas las evaluaciones</button><span id="enote"></span></div><div id="ebody"></div></div>
 <div id="dw"><div class="tb"><button id="dcl">✖ Cerrar</button><span id="dlog"></span></div><div id="dbody"></div></div>
-<div id="tw"><div class="tb"><button id="tcl">✖ Cerrar</button><button id="tf" class="pri on">🎓 Ficha</button><button id="ts">📊 Resumen</button><button id="tcsv">⬇ CSV</button><button id="tjs">⬇ JSON</button><span id="tnote">29 estudiantes de la nómina</span></div><iframe id="tfr" title="Ficha de trayectoria educativa"></iframe><div id="tsm"></div></div>
+<div id="tw"><div class="tb"><button id="tcl">✖ Cerrar</button><button id="tf" class="pri on">🎓 Ficha</button><button id="ts">📊 Resumen</button><button id="tcsv">⬇ CSV</button><button id="tjs">⬇ JSON</button><button id="tefi" class="azul">📤 Evaluaciones de Inglés y Educación Física</button><input id="tefif" type="file" accept=".pdf,.xlsx,.docx,.csv,.txt" multiple hidden><button id="tefq" class="dng">🗑 Quitar Inglés y E. Física</button><span id="tnote">29 estudiantes de la nómina</span></div><div id="tlog"></div><iframe id="tfr" title="Ficha de trayectoria educativa"></iframe><div id="tsm"></div></div>
 <div id="rw"><div class="tb"><button id="rpr">🖨 Imprimir / Guardar PDF</button><button id="rcl">✖ Cerrar</button><span id="rnote"></span></div><div id="rep" contenteditable="true"></div></div>
 <div id="log"></div><div class="th"><b>Nota = promedio de las evaluaciones.</b> C: menos de B <input id="thB" type="number"> % · B: desde ese % · A: desde <input id="thA" type="number"> % hasta 100 % · <b>AD: más de 100 %</b> (5 base + 1 adicional = 120 %; en Matemática 3 base + 1 adicional = 133 %) <button id="thGo">Recalcular</button></div><div class="tabs" id="tabs"></div><div class="wrap" id="tb"></div><div class="leg" id="lg"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -1059,7 +1062,7 @@ table.r textarea{min-height:72px!important;font-size:15px}
   <div class="blk"><label class="f">Descripción de la relación del estudiante con sus compañeros en el aula, los recreos y otras actividades</label><textarea data-k="relacion"></textarea></div>
 
   <h2>IV. ESTUDIANTE Y APRENDIZAJE</h2>
-  <p class="intro">Avance del estudiante en sus aprendizajes. <span class="note">Calificaciones: Acta 2026. Conclusiones descriptivas: Registro del 3.er trimestre (Inglés y Educación Física solo tienen la nota del acta).</span></p>
+  <p class="intro">Avance del estudiante en sus aprendizajes. <span class="note">Niveles y conclusiones: evaluaciones del Registro (3.er trimestre); donde no hay evaluación se usa la nota del Acta 2026. Inglés y Educación Física: evaluaciones subidas; conclusiones según los desempeños del Programa Curricular de Educación Primaria (MINEDU).</span></p>
   <table class="comp">
     <thead><tr><th>Competencia</th><th style="width:64px">Nivel</th><th>Conclusión descriptiva</th></tr></thead>
     <tbody id="areas"></tbody>
@@ -1133,7 +1136,7 @@ const growAll=()=>{document.querySelectorAll('textarea').forEach(grow);printMirr
 function printMirror(){document.querySelectorAll('textarea').forEach(t=>{let d=t.nextElementSibling;if(!d||!d.classList||!d.classList.contains('pt')){d=document.createElement('div');d.className='pt';t.after(d)}d.textContent=t.value})}
 window.addEventListener('beforeprint',printMirror);document.addEventListener('input',printMirror);try{matchMedia('print').addEventListener('change',e=>{if(e.matches)printMirror()})}catch(e){}
 function fill(o){fields().forEach(f=>{const k=f.dataset.k,v=o[k];if(f.type==='checkbox')f.checked=Array.isArray(v)&&v.includes(f.value);else if(f.type==='radio')f.checked=v===f.value;else f.value=v??''});growAll()}
-function save(){try{localStorage.setItem(key(),JSON.stringify(collect()));const t=$('#toast');t.classList.add('on');clearTimeout(save.t);save.t=setTimeout(()=>t.classList.remove('on'),900)}catch(e){}}
+let curSig='';function save(){try{const c=collect();if(curSig)c._sig=curSig;localStorage.setItem(key(),JSON.stringify(c));const t=$('#toast');t.classList.add('on');clearTimeout(save.t);save.t=setTimeout(()=>t.classList.remove('on'),900)}catch(e){}}
 function fromActa0(d){
   const o={anio:'2026',grado:'5.° grado',nombre:d.n,dni:d.d,edad:d.e+' años',padre:d.p,madre:d.q};
   const map={PRO:'PRO – Promovido de grado',RR:'RR – Requiere recuperación pedagógica',T:'T – Trasladado'};
@@ -1167,17 +1170,35 @@ function asis(d,o){
   o.asiste=L[aus<=2?0:aus<=6?1:2];o.puntual=L[tar===0?0:tar<=3?1:2];
   if(inc>0){const r=(tot.J+tot.U)/inc;o.justif=L[r>=0.75?0:r>=0.25?1:2]}
   o.asiste_obs=txt;o.puntual_obs='';o.justif_obs=''}
-function applyEv(o,d){const e=d&&d.ev;if(!e)return;Object.keys(e).forEach(k=>{if(/_desc$/.test(k)){if(e[k])o[k]=e[k]}else if(e[k]&&(d.nolist||!o[k]))o[k]=e[k]})}
-function fromActa(d){const o=fromActa0(d);applyEv(o,d);return o}
+function applyEv(o,d){const e=d&&d.ev;if(!e)return;Object.keys(e).forEach(k=>{if(e[k])o[k]=e[k]})}
+/* Inglés y Educación Física: la conclusión descriptiva se genera según los desempeños de 5.° grado (V ciclo) del Programa Curricular de Educación Primaria – MINEDU */
+const DESP={
+ '4_0':{des:'obtiene información explícita de textos orales con vocabulario de uso frecuente, infiere características de personas, objetos, lugares y hechos, expresa sus ideas sobre actividades diarias, habilidades, sentimientos y hábitos alimenticios con conectores de adición, contraste y secuencia, e interactúa formulando y respondiendo preguntas con apoyo de recursos no verbales y paraverbales',foco:'la comprensión de mensajes orales sencillos, la pronunciación y la interacción mediante preguntas y respuestas en inglés'},
+ '4_1':{des:'obtiene información explícita de textos escritos en inglés de estructura simple, infiere características, actividades, hábitos y sentimientos a partir de información explícita e implícita, interpreta el sentido global del texto y reflexiona sobre su contenido expresando sus preferencias',foco:'la comprensión de vocabulario de uso frecuente y la identificación de las ideas principales de textos breves en inglés'},
+ '4_2':{des:'escribe textos sencillos en inglés de 30 a 50 palabras adecuados al destinatario y al propósito, organiza sus ideas con conectores de adición, contraste y secuencia, usa las convenciones básicas (punto, coma y mayúscula) y revisa su texto para mejorarlo',foco:'la organización de ideas, el uso de conectores y las convenciones básicas de la escritura en inglés'},
+ '6_0':{des:'anticipa sus acciones motrices en el espacio y el tiempo, alterna sus lados corporales según su preferencia y necesidad, practica habilidades de carrera, salto y lanzamiento en juegos y actividades predeportivas, y crea movimientos rítmicos a partir de la música de su región',foco:'la coordinación, el equilibrio y la ejecución de habilidades motrices básicas (carrera, salto y lanzamiento)'},
+ '6_1':{des:'identifica las condiciones que favorecen su aptitud física según sus características personales, comprende los cambios propios de su edad y su relación con la higiene, reconoce prácticas alimenticias y posturas perjudiciales, y aplica actividades de activación, apoyo y recuperación antes, durante y después de la actividad física',foco:'los hábitos de higiene, alimentación y cuidado corporal durante la práctica de actividad física'},
+ '6_2':{des:'resuelve conflictos con sus pares mediante el diálogo y la reflexión, juega respetando las diferencias, asume y cambia de roles, y propone soluciones estratégicas considerando los aportes de cada integrante en juegos tradicionales, populares, autóctonos y predeportivos',foco:'el trabajo en equipo, el respeto a las reglas y la resolución dialogada de conflictos'}};
+function conclu(a,k,nl){const p=DESP[a+'_'+k];if(!p||!nl)return'';
+ if(nl==='AD')return 'Logro destacado: '+p.des+', con autonomía y seguridad, superando lo esperado para el grado.';
+ if(nl==='A')return 'Logro esperado: '+p.des+', de acuerdo con lo esperado para el grado.';
+ if(nl==='B')return 'En proceso: demuestra avances en '+p.foco+', pero aún requiere acompañamiento del docente para consolidar lo esperado para el grado.';
+ return 'En inicio: se encuentra en la etapa inicial de '+p.foco+'; requiere apoyo constante y actividades de refuerzo para alcanzar lo esperado para el grado.'}
+function genEFI(o,d){if(!d)return;[4,6].forEach(a=>[0,1,2].forEach(k=>{const nk='area'+a+'_c'+k+'_nota',dk='area'+a+'_c'+k+'_desc';
+ const lv=(d.efi&&d.efi[nk])||o[nk];if(['AD','A','B','C'].includes(lv)){o[nk]=lv;o[dk]=conclu(a,k,lv)}}))}
+function fromActa(d){const o=fromActa0(d);applyEv(o,d);genEFI(o,d);return o}
 function load(){let o=null;try{o=JSON.parse(localStorage.getItem(key()))}catch(e){}
-  if(!o)o=cur===''?{anio:'2026',grado:'5.° grado'}:fromActa(DATA[cur]);
+  const d=cur===''?null:DATA[cur];curSig=d&&d.sig||'';
+  if(!o)o=cur===''?{anio:'2026',grado:'5.° grado'}:fromActa(d);
+  else if(d&&d.sig&&o._sig!==d.sig){/* llegaron evaluaciones nuevas (registro o Inglés/E. Física): se actualizan solo niveles y conclusiones */
+   const n=fromActa(d);Object.keys(n).forEach(k=>{if(/^area\d+_c\d+_(nota|desc)$/.test(k)&&n[k])o[k]=n[k]});o._sig=d.sig;try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}
   fill(o)}
 document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target);save()});
 window.addEventListener('beforeprint',growAll);
 sel.onchange=()=>{cur=sel.value;load()};
 $('#bPrint').onclick=()=>{const n=$('[data-k=nombre]').value.trim();if(n)document.title='Ficha de trayectoria - '+n;window.print()};
 $('#bClear').onclick=()=>{if(!confirm('¿Borrar todo lo escrito en esta ficha?'))return;try{localStorage.removeItem(key())}catch(e){}load()};
-$('#bSync').onclick=()=>{if(cur==='')return;const d=DATA[cur];if(!d||!d.ev||!Object.keys(d.ev).length){alert('Este estudiante aún no tiene evaluaciones en el registro de este grado y sección.');return}const o=fromActa(d),c=collect();Object.keys(o).forEach(k=>{if(/^area\d+_c\d+_(nota|desc)$/.test(k))c[k]=o[k]});fill(c);save()};
+$('#bSync').onclick=()=>{if(cur==='')return;const d=DATA[cur];if(!d||!((d.ev&&Object.keys(d.ev).length)||(d.efi&&Object.keys(d.efi).length))){alert('Este estudiante aún no tiene evaluaciones en el registro ni de Inglés / Educación Física.');return}const o=fromActa(d),c=collect();Object.keys(o).forEach(k=>{if(/^area\d+_c\d+_(nota|desc)$/.test(k))c[k]=o[k]});fill(c);save()};
 load();
 <\/script>
 </body>
@@ -6035,7 +6056,9 @@ load();
 (function(){
 const $=id=>document.getElementById(id);
 const txt=id=>$(id).textContent.split('<\\/script').join('</script');
-let listo=false,resumen=false;
+let listo=false,resumen=false,firma='';
+const EFIKEY='reg5e_efi_v1'+SUF;let EFI={};try{EFI=JSON.parse(localStorage.getItem(EFIKEY))||{}}catch(e){}
+const saveEfi=()=>{try{localStorage.setItem(EFIKEY,JSON.stringify(EFI))}catch(e){}};
 function bajar(n,m,t){const b=new Blob([t],{type:m});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function parseCsv(t){const R=[];let r=[],c='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==','){r.push(c);c=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);c='';R.push(r);r=[]}else c+=ch}if(c||r.length){r.push(c);R.push(r)}return R}
 const E=x=>String(x).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
@@ -6049,15 +6072,52 @@ function verResumen(){
  $('tfr').style.display='none';$('tsm').style.display='block';$('ts').classList.add('on');$('tf').classList.remove('on')}
 const FMAP=[[['063-MATE','01'],['063-MATE','02'],['063-MATE','03'],['063-MATE','04']],[['0005-COMU','01'],['0005-COMU','02'],['0005-COMU','03']],[['067-PPSS','01'],['067-PPSS','02'],['067-PPSS','03'],['067-PPSS','04'],['067-PPSS','05']],[['0004-CIENC TEC','01'],['0004-CIENC TEC','02'],['0004-CIENC TEC','03']],null,[['0001-ART Y CULT','01'],['0001-ART Y CULT','02']],null,[['035-EREL','01'],['035-EREL','02'],['0006-DESEN TIC','01'],['0007-GEST AUTO','01']]];
 function evalFicha(){const out={};STU.forEach(s=>{const id=String(s.id),o={};FMAP.forEach((a,i)=>{if(!a)return;a.forEach((c,k)=>{const e=S[c[0]]&&S[c[0]][id]&&S[c[0]][id][c[1]];if(e&&e.nl){o['area'+i+'_c'+k+'_nota']=e.nl;o['area'+i+'_c'+k+'_desc']=e.txt||''}})});if(Object.keys(o).length)out[s.id]=o});return out}
+function efiFicha(){const out={};STU.forEach(s=>{const e=EFI[String(s.id)];if(!e)return;const o={};Object.keys(e).forEach(k=>{const q=k.split('_');if(e[k]&&e[k].nl)o['area'+q[0]+'_c'+q[1]+'_nota']=e[k].nl});if(Object.keys(o).length)out[s.id]=o});return out}
+function sg(a,b){const t=JSON.stringify([a||null,b||null]);let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return 'g2-'+(h>>>0).toString(36)}
 function armarFicha(){let f=txt('fichaSrc');const Y=ANIO;let data;
- const EV=evalFicha();
- if(DEFAULT&&!HAYLISTA){const arr=JSON.parse(txt('datosFicha'));arr.forEach(x=>{const s=STU.find(t=>String(t.cod).slice(-8)===x.d);if(s&&EV[s.id])x.ev=EV[s.id]});data=JSON.stringify(arr)}
- else data=JSON.stringify(STU.map(s=>({n:s.name,d:String(s.cod||'').replace(/^0+/,''),x:'',e:'',m:'',p:'',q:'',s:'',g:null,o:'',nolist:1,ev:EV[s.id]||null})));
+ const EV=evalFicha(),EF=efiFicha();
+ if(DEFAULT&&!HAYLISTA){const arr=JSON.parse(txt('datosFicha'));arr.forEach(x=>{const s=STU.find(t=>String(t.cod).slice(-8)===x.d);if(!s)return;if(EV[s.id])x.ev=EV[s.id];if(EF[s.id])x.efi=EF[s.id];x.sig=sg(EV[s.id],EF[s.id])});data=JSON.stringify(arr)}
+ else data=JSON.stringify(STU.map(s=>({n:s.name,d:String(s.cod||'').replace(/^0+/,''),x:'',e:'',m:'',p:'',q:'',s:'',g:null,o:'',nolist:1,ev:EV[s.id]||null,efi:EF[s.id]||null,sig:sg(EV[s.id],EF[s.id])})));
  f=f.split('__DATA__').join(data).split('%%UGEL%%').join(IMG.ugel).split('%%GRADO%%').join(IMG.grado).split('%%FIRMA%%').join(IMG.firma);
  f=f.replace(/Grado 5 · Sección <b>5E<\/b>/,'Grado '+GRADO+' · Sección <b>'+GRADO+SEC+'</b>').replace(/5\.° grado/g,GRADO+'.° grado');
  if(!DEFAULT)f=f.replace(/ \(período 16\/03\/2026 – 18\/12\/2026\)/,'').replace(/Evaluación 2026/g,'Evaluación '+Y).replace(/Acta 2026/g,'Acta '+Y).replace(/value="2026"/g,'value="'+Y+'"').replace(/anio:'2026'/g,"anio:'"+Y+"'").replace(/'ficha3_'/g,"'ficha3_"+Y+GRADO+SEC+"_'");
  return f}
-$('tr').onclick=()=>{if(!STU.length){alert('Primero sube la lista de estudiantes de '+GRADO+'.° “'+SEC+'” con el botón “Subir lista”.');return}if(!listo){$('tfr').srcdoc=armarFicha();listo=true}$('tw').classList.add('on');$('tnote').textContent=STU.length+' estudiantes · '+GRADO+'.° “'+SEC+'” · '+ANIO;verFicha()};
+const NOMA={4:'Inglés',6:'Educación Física'};
+const detArea=t=>{t=norm(t||'');return /ingles|english/.test(t)?4:/educacion fisica|ed fisica|motricidad|sociomotr|vida saludable/.test(t)?6:-1};
+const detComp=(a,t)=>{t=norm(t||'');if(a===4){if(/escrib|escrit|writ/.test(t))return 2;if(/\blee\b|lect|read/.test(t))return 1;if(/oral|comunica|habla|escuch|speak/.test(t))return 0}else{if(/sociomotr|interact/.test(t))return 2;if(/saludable|vida/.test(t))return 1;if(/motricidad|desenvuelve|autonom/.test(t))return 0}return -1};
+function putInforme(st,a,k,r,iso,fecha,rec){const id=String(st.id);EFI[id]=EFI[id]||{};const c=EFI[id][a+'_'+k]=EFI[id][a+'_'+k]||{evs:[]};delete c.manual;
+ c.evs=(c.evs||[]).filter(x=>x.iso!==iso);c.evs.push({iso,date:fecha,pct:r.pct,sc:r.sc,nl:r.nl,rec:!!rec});c.evs.sort((x,y)=>x.iso<y.iso?-1:1);recompute(c)}
+function putNivel(st,a,k,nl){const id=String(st.id);EFI[id]=EFI[id]||{};EFI[id][a+'_'+k]={evs:[],manual:true,nl,pct:0}}
+async function subirEfi(files){const lg=$('tlog');lg.style.display='block';lg.innerHTML='<p>Procesando…</p>';const out=[];
+ for(const f of files){try{
+  const sheets=extOf(f)==='xlsx'?await readXlsx(f):null;const lines=sheets?rowsToLines(sheets):await getLines(f);let hechos=0;
+  /* A) informes de evaluación con el mismo formato que usa el registro (Competencia: … / Nombre — Nivel A (n/m, %)) */
+  for(const sg0 of splitReports(lines)){const o=parse(sg0);if(!o.recs.length)continue;
+   let a=detArea((o.area||'')+' '+(o.comp||''));if(a<0)a=detArea(f.name);if(a<0)a=detArea(lines.slice(0,12).join(' '));const k=a<0?-1:detComp(a,o.comp);
+   if(a<0||k<0){out.push(`<p class="er">✖ ${f.name}: no se reconoció si es de Inglés o de Educación Física, o la competencia “${o.comp||''}”.</p>`);continue}
+   if(!isoF(o.fecha))o.fecha='11 de noviembre de '+ANIO;const iso=isoF(o.fecha)||(ANIO+'-11-11');const nf=[];let n=0;
+   o.recs.forEach(r=>{const si=findStu(r.name);if(si<0){nf.push(r.name);return}putInforme(STU[si],a,k,r,iso,o.fecha,o.rec);n++});hechos++;
+   out.push(`<p class="ok">✔ ${f.name} → ${NOMA[a]} · ${o.comp||''}: ${n} estudiantes.</p>`);if(nf.length)out.push(`<p class="wr">⚠ No encontrados en la lista: ${nf.join('; ')}</p>`)}
+  if(hechos)continue;
+  /* B) tabla: una fila por estudiante con su nivel (AD, A, B, C); 3 niveles = las 3 competencias; 1 nivel = nota del área */
+  const a0=detArea(f.name+' '+lines.slice(0,15).join(' '));
+  const rows=sheets?sheets.flatMap(sh=>sh.rows.map(r=>({t:r.filter(x=>x!=='').join(' '),a:detArea(sh.name)}))):lines.map(t=>({t,a:-1}));
+  const cnt={4:0,6:0},nf=[];let sinArea=false;
+  rows.forEach(r=>{const tk=r.t.split(' ');const lv=tk.filter(x=>/^(AD|A|B|C)$/.test(x));if(!lv.length)return;
+   const nm=tk.filter(x=>!/^(AD|A|B|C)$/.test(x)&&!/^\d+$/.test(x)).join(' ');if(nm.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g,'').length<6)return;
+   const si=findStu(nm);if(si<0){if(nm.split(' ').length>=3)nf.push(nm);return}
+   const a=r.a>=0?r.a:a0;if(a<0){sinArea=true;return}
+   if(lv.length>=3)[0,1,2].forEach(k=>putNivel(STU[si],a,k,lv[k]));else if(lv.length===1)[0,1,2].forEach(k=>putNivel(STU[si],a,k,lv[0]));else return;cnt[a]++});
+  if(cnt[4]||cnt[6]){hechos++;[4,6].forEach(a=>{if(cnt[a])out.push(`<p class="ok">✔ ${f.name} → ${NOMA[a]}: ${cnt[a]} estudiantes con nivel cargado.</p>`)});if(nf.length)out.push(`<p class="wr">⚠ No encontrados en la lista: ${[...new Set(nf)].join('; ')}</p>`)}
+  if(!hechos)out.push(`<p class="er">✖ ${f.name}: ${sinArea?'no se supo si es de Inglés o de Educación Física (pon la palabra “Inglés” o “Educación Física” en el nombre del archivo o de la hoja).':'no se encontraron estudiantes con su nivel (AD, A, B o C).'}</p>`)
+ }catch(x){out.push(`<p class="er">✖ ${f.name}: ${x.message}</p>`)}}
+ saveEfi();lg.innerHTML=out.join('')+'<p><b>Listo.</b> Los niveles y las conclusiones descriptivas ya están en cada ficha (al abrir al estudiante se actualizan solos).</p>';abrirFicha(true);notaTr()}
+function notaTr(){const e=Object.keys(efiFicha()).length;$('tnote').textContent=STU.length+' estudiantes · '+GRADO+'.° “'+SEC+'” · '+ANIO+(e?' · Inglés/E. Física: '+e+' con evaluación':'')}
+function abrirFicha(forzar){const f=JSON.stringify(evalFicha())+JSON.stringify(efiFicha());if(!listo||forzar||f!==firma){$('tfr').srcdoc=armarFicha();listo=true;firma=f}}
+$('tefi').onclick=()=>{if(!STU.length){alert('Primero sube la lista de estudiantes.');return}$('tefif').click()};
+$('tefif').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)subirEfi(fs)};
+$('tefq').onclick=()=>{if(!Object.keys(EFI).length){alert('No hay evaluaciones de Inglés ni de Educación Física cargadas.');return}if(confirm('¿Quitar las evaluaciones de Inglés y Educación Física cargadas? (Las fichas vuelven a usar la nota del Acta.)')){EFI={};saveEfi();$('tlog').style.display='none';abrirFicha(true);notaTr()}};
+$('tr').onclick=()=>{if(!STU.length){alert('Primero sube la lista de estudiantes de '+GRADO+'.° “'+SEC+'” con el botón “Subir lista”.');return}abrirFicha(false);$('tw').classList.add('on');notaTr();verFicha()};
 $('tcl').onclick=()=>$('tw').classList.remove('on');
 $('tf').onclick=verFicha;$('ts').onclick=verResumen;
 $('tcsv').onclick=()=>bajar('resumen_'+GRADO+SEC+'_'+ANIO+'.csv','text/csv;charset=utf-8','\uFEFF'+csvActual());
@@ -6065,7 +6125,7 @@ $('tjs').onclick=()=>bajar('estudiantes_'+GRADO+SEC+'_'+ANIO+'.json','applicatio
 })();
 </script>
 <script>
-const BUILD_ID='20261218h';
+const BUILD_ID='20261219a';
 (async function limpiarCacheYRegistrar(){
   /* Una sola vez por versión: borra cachés y service workers anteriores. NO toca las notas guardadas (localStorage). */
   let limpio=false;
@@ -6076,7 +6136,7 @@ const BUILD_ID='20261218h';
       localStorage.setItem('registroBuild',BUILD_ID);limpio=true}
   }catch(e){}
   if('serviceWorker' in navigator){
-    const reg=()=>navigator.serviceWorker.register('sw-v20261218h.js').catch(()=>{});
+    const reg=()=>navigator.serviceWorker.register('sw-v20261219a.js').catch(()=>{});
     if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}
   /* tras limpiar, recarga una sola vez para cargar la versión nueva (la bandera ya quedó guardada: no hay bucle) */
   if(limpio&&navigator.serviceWorker&&navigator.serviceWorker.controller)setTimeout(()=>location.reload(),400);
