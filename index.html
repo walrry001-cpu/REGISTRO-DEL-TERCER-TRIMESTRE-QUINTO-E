@@ -77,7 +77,7 @@ button.grn2{border:2px solid #15803d!important;color:#166534!important;font-weig
 #tfr{flex:1;width:100%;border:0;background:#eef1f5}
 #tsm{display:none;flex:1;overflow:auto;padding:10px 14px}
 #tsm table{border-collapse:collapse;font-size:12px}#tsm th,#tsm td{border:1px solid var(--bd);padding:4px 6px;white-space:nowrap}
-#tsm th{background:var(--hd);position:sticky;top:0}#tsm td.nm{position:sticky;left:0;background:var(--bg);font-weight:700}
+#tsm th{background:var(--hd);position:sticky;top:0}#tsm td.nm{position:sticky;left:0;background:var(--bg);font-weight:700}#tsm td.nm,#tsm th.nmh{white-space:normal;width:auto;min-width:150px;max-width:210px;font-size:12px;line-height:1.25;box-shadow:2px 0 0 var(--bd)}
 #tsm tr.tr td{color:var(--C)}
 #tr{background:#0a58ca!important;color:#fff!important;border:2px solid #084298!important}
 #tw .tb button.azul{background:#0a58ca;color:#fff;border-color:#084298}
@@ -96,7 +96,7 @@ button.grn2{border:2px solid #15803d!important;color:#166534!important;font-weig
 #tdat button{flex:1 1 45%;font-size:13px;padding:9px 8px}
 #tdat button.azul{flex:1 1 100%;background:#0a58ca;color:#fff;border:2px solid #084298}
 #tw #tnote{flex:0 0 auto;min-width:0;padding:3px 10px;font-size:11px;color:var(--mut);background:var(--card);border-bottom:1px solid var(--bd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tw #tlog{flex:0 0 auto;max-height:22vh;cursor:pointer}
+#tw #tlog{flex:0 0 auto;max-height:72vh;min-height:0;cursor:pointer;font-size:14px;line-height:1.35;padding:10px 14px}#tw #tlog p{margin:6px 0;overflow-wrap:anywhere}
 </style>
 </head><body>
 <header><h1>Registro de Notas — <span id="gsTxt">5.° “E”</span> — TERCER TRIMESTRE <span id="anioTxt">2026</span></h1>
@@ -1435,7 +1435,7 @@ function tablaEfi(hojas,fname){
    for(const c of short){if(c.split(' ').length>=2){const q=findStu(c);if(q>=0){si=q;break}}}
    if(si<0&&short.length){const q=findStu(short.join(' '));if(q>=0)si=q}
    if(si>=0){if(first<0)first=i;filas.push([si,cells])}
-   else if(cells.some(x=>LVL.test(x))&&short.join(' ').split(' ').length>=3)nf.add(short.join(' ').slice(0,60))});
+   else if(cells.some(x=>LVL.test(x))&&short.join(' ').split(' ').length>=3&&!/\b(area|competencia|total|evaluad|promedio|porcentaje|resumen|nivel de logro|apellidos|estudiante|leyenda|logro)/.test(norm(short.join(' '))))nf.add(short.join(' ').slice(0,60))});
   filasEst+=filas.length;if(!filas.length)return;
   const top=rows.slice(0,first),H=[];top.forEach(r=>r.forEach((x,j)=>{if(x)H[j]=(H[j]||'')+' '+x}));
   let aS=detArea(sh.name);if(aS<0)aS=detArea(top.map(r=>r.join(' ')).join(' '));if(aS<0)aS=aF;
@@ -1480,6 +1480,7 @@ $('tefi').onclick=()=>{if(!STU.length){alert('Primero sube la lista de estudiant
 $('tefif').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)subirEfi(fs)};
 $('tvii').onclick=()=>{if(!STU.length){alert('Primero sube la lista de estudiantes.');return}$('tviif').click()};
 $('tviif').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)subirVII(fs)};
+try{new MutationObserver(()=>{$('tlog').scrollTop=0}).observe($('tlog'),{childList:true,characterData:true,subtree:true})}catch(e){}
 $('tefq').onclick=()=>{if(!Object.keys(EFI).length){alert('No hay evaluaciones de Inglés ni de Educación Física cargadas.');return}if(confirm('¿Quitar las evaluaciones de Inglés y Educación Física cargadas? (Las fichas vuelven a usar la nota del Acta.)')){EFI={};saveEfi();resumen=false;$('tlog').style.display='none';abrirFicha(true);notaTr()}};
 $('tr').onclick=()=>{if(!STU.length){alert('Primero sube la lista de estudiantes de '+GRADO+'.° “'+SEC+'” con el botón “Subir lista”.');return}abrirFicha(false);$('tw').classList.add('on');notaTr();verFicha()};
 $('tcl').onclick=()=>$('tw').classList.remove('on');
@@ -1490,7 +1491,7 @@ $('tmore').onclick=()=>{const o=$('tdat').classList.toggle('on');$('tmore').text
 })();
 </script>
 <script>
-const BUILD_ID='v3.2-20261219';
+const BUILD_ID='v3.4-20261220';
 (async function limpiarCacheYRegistrar(){
   /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
