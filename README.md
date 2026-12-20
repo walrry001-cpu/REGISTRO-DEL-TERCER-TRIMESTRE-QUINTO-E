@@ -3,13 +3,13 @@
 Aplicativo web (PWA) para docentes de primaria: registro de notas, informe técnico-pedagógico, ficha de trayectoria, asistencia SIAGIE y comité de aula.
 
 **Autor:** Prof. Walter Rodrigo Arribasplata Chavarry · I.E. N.° 82019 «La Florida del Inca» · UGEL Cajamarca
-**Versión:** 3.0 (`v3-20261219`) · **Licencia:** todos los derechos reservados (ver `LICENSE`)
+**Versión:** 3.6 (`v3.6-20261220`) · **Licencia:** todos los derechos reservados (ver `LICENSE`)
 
 ## Archivos de este repositorio
 
 | Archivo | Para qué sirve |
 |---|---|
-| `index.html` | El aplicativo completo (sin datos de estudiantes ni de familias). |
+| `index.html` | El aplicativo completo (sin datos de estudiantes ni de familias). Incluye el botón celeste «Subir registro oficial (Excel)». |
 | `sw.js` | Service worker: uso sin internet y limpieza de cachés viejas. |
 | `manifest.json` | Datos para instalar la app en el celular. |
 | `.nojekyll` | Evita que GitHub Pages procese los archivos. |

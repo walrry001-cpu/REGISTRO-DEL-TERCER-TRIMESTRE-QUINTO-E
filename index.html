@@ -63,6 +63,7 @@ button.upd{background:var(--B);border-color:var(--B);color:#fff;animation:p 1.4s
 .bd{background:var(--pri);color:#fff;border-radius:10px;padding:0 8px;font-size:12px}.gd{font-size:12px;color:var(--mut);margin:4px 0 6px}
 .dd{border-top:1px dashed var(--bd);padding-top:6px;margin-top:6px;display:grid;gap:5px}.dd input,.dd textarea,.dd select{font:inherit;padding:6px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg);width:100%}
 </style><style>#anio{font:inherit;padding:3px 4px;border-radius:6px}
+.btn.cel{background:#38bdf8!important;color:#0c4a6e!important;border-color:#0ea5e9!important;font-weight:700}
 .btn.grn{background:#15803d!important;color:#fff!important;border-color:#15803d!important;font-weight:700}
 button.grn2{border:2px solid #15803d!important;color:#166534!important;font-weight:700}
 #ew{display:none;position:fixed;inset:0;background:var(--bg);z-index:66;flex-direction:column}#ew.on{display:flex}
@@ -105,6 +106,7 @@ button.grn2{border:2px solid #15803d!important;color:#166534!important;font-weig
 <label class="btn">📅 Año <select id="anio"></select></label>
 <label class="btn">🎓 Grado <select id="grado"></select></label><label class="btn">Sección <select id="sec"></select></label>
 <label class="btn grn">📤 <span id="fltxt">Subir evaluaciones (PDF, Excel o Word)</span><input id="f" type="file" accept=".pdf,.xlsx,.docx,application/pdf" multiple hidden></label>
+<label class="btn cel">📒 <span id="rftxt">Subir registro oficial (Excel)</span><input id="rf" type="file" accept=".xlsx" hidden></label>
 <label class="btn pri"><span id="lftxt">👥 Subir lista de estudiantes</span><input id="lf" type="file" accept=".xlsx,.docx,.pdf,.csv,.txt" hidden></label><button id="ld" style="display:none">🗑 Borrar lista</button><button id="lr" style="display:none">↩ Lista original</button>
 
 <label class="btn pri">📎 Subir asistencia SIAGIE (todos los meses)<input id="af" type="file" accept="application/pdf" multiple hidden></label><button id="ev" class="grn2">🗂 Evaluaciones subidas (ver / quitar)</button><button id="gr" class="pri">📝 Generar informe técnico pedagógico</button><button id="dc">📋 Ver asistencia SIAGIE (sección VII)</button><button id="tr" class="pri">🎓 Trayectoria educativa (Anexo 3)</button><button id="ex">📊 Exportar / abrir en Excel</button><button id="ax">📒 Registro auxiliar (Excel)</button><button id="cl" class="dng">🗑 Borrar todo</button></div>
@@ -236,6 +238,54 @@ $('f').onchange=async e=>{const lg=$('log');lg.style.display='block';lg.innerHTM
    if(extOf(f)==='xlsx'){const sh=await readXlsx(f);const r=applyRegistro(sh,f.name);if(r){out.push(...r);continue}out.push(...applyLines(rowsToLines(sh),f.name));continue}
    out.push(...applyLines(await getLines(f),f.name))}catch(x){out.push(`<p class="er">✖ ${f.name}: ${x.message}</p>`)}}
  lg.innerHTML=out.join('');e.target.value='';render()};
+
+/* ---- Registro oficial (Excel de SIAGIE): botón celeste ----
+   Solo áreas evaluadas por el docente de aula. Inglés, Educación Física y Quechua no entran por aquí.
+   Conclusiones descriptivas: salen del registro si las trae; si no, de la tabla CONC (desempeños del Programa Curricular de Educación Primaria, MINEDU). */
+const CONC={
+ '0007-GEST AUTO|01':{des:'determina metas de aprendizaje viables según sus necesidades y recursos, organiza estrategias y procedimientos en función del tiempo disponible, revisa la aplicación de sus estrategias según su avance y explica el proceso seguido, las dificultades, los ajustes y los resultados obtenidos',foco:'definir metas de aprendizaje, organizar sus acciones y revisar su avance'}
+};
+function concOf(sh,cc,nl){const p=CONC[sh+'|'+cc];if(!p)return'';
+ if(nl==='AD')return 'Logro destacado: '+p.des+', con autonomía y seguridad, superando lo esperado para el grado.';
+ if(nl==='A')return 'Logro esperado: '+p.des+', de acuerdo con lo esperado para el grado.';
+ if(nl==='B')return 'En proceso: muestra avances en '+p.foco+', pero aún necesita acompañamiento del docente para consolidar lo esperado para el grado.';
+ return 'En inicio: está en la etapa inicial de '+p.foco+'; necesita apoyo constante y actividades de refuerzo para llegar a lo esperado para el grado.'}
+function datoGen(sheets){const g=sheets.find(s=>/^generalidades$/i.test(s.name.trim()));if(!g)return null;const cel=g.rows.flat().map(clean);
+ const sig=re=>{const i=cel.findIndex(c=>re.test(c));if(i<0)return'';for(let j=i+1;j<cel.length;j++)if(cel[j]!=='')return cel[j];return''};
+ return{anio:sig(/^a[nñ]o acad/i),grado:sig(/^grado\s*:/i),sec:sig(/^secci[oó]n\s*:/i),per:sig(/^per[ií]odo de evaluaci/i)}}
+$('rf').onchange=async e=>{const lg=$('log');lg.style.display='block';lg.innerHTML='<p>Leyendo el registro oficial…</p>';const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{if(extOf(f)!=='xlsx')throw new Error('El registro oficial debe ser un archivo Excel (.xlsx).');
+  const sh=await readXlsx(f),G=datoGen(sh),out=[];
+  if(G){const okA=!G.anio||String(G.anio)===String(ANIO),okS=!G.sec||G.sec.toUpperCase().replace(/\s+/g,'')===(GRADO+SEC).toUpperCase();
+   if(!okA||!okS){lg.innerHTML='<p class="er">✖ Este registro es de '+esc(G.grado||'?')+' · sección '+esc(G.sec||'?')+' · año '+esc(G.anio||'?')+', pero arriba tienes '+GRADO+'.° “'+SEC+'” · '+ANIO+'. Cambia año, grado y sección, o sube el archivo que corresponde. No se cargó nada.</p>';return}}
+  const hojas=sh.filter(s=>AREAS.some(a=>a.sheet===s.name.trim()));
+  if(!hojas.length)throw new Error('No encontré hojas de áreas (por ejemplo 063-MATE o 0005-COMU). ¿Es el registro oficial exportado de SIAGIE?');
+  const plan=[],nf=new Set();let nuevas=0,iguales=0,dif=0,nn=0;
+  for(const s of hojas){const a=AREAS.find(x=>x.sheet===s.name.trim());
+   s.rows.forEach(r=>{const id0=clean(r[0]),cod=clean(r[1]),nom=clean(r[2]);if(!nom||/^nombres$/i.test(nom)||!(/^\d+$/.test(id0)||/^\d{6,14}$/.test(cod)))return;
+    let st=STU.find(x=>String(x.id)===id0)||STU.find(x=>cod&&x.cod===cod);if(!st){const k=findStu(nom);if(k>=0)st=STU[k]}
+    if(!st){nf.add(nom);return}
+    a.comps.forEach((c,k)=>{const nl=clean(r[3+2*k]).toUpperCase();if(!['AD','A','B','C'].includes(nl))return;nn++;
+     const cur=(S[a.sheet]||{})[st.id]&&S[a.sheet][st.id][c[0]];
+     if(!cur||!cur.nl){nuevas++;plan.push({a,st,c,nl,tx:clean(r[4+2*k]),mod:'nueva'});return}
+     if(cur.nl===nl){iguales++;if(!cur.oficial)plan.push({a,st,c,nl,tx:clean(r[4+2*k]),mod:'marca'});return}
+     dif++;plan.push({a,st,c,nl,tx:clean(r[4+2*k]),mod:'dif',cur})})}) }
+  let reemplazar=false;
+  if(dif&&confirm('El registro oficial trae '+dif+' nota(s) distintas de las que ya tienes en la app (por ejemplo, calculadas con tus evaluaciones).\n\nAceptar = reemplazarlas por las del registro oficial (se conserva el detalle de tus evaluaciones).\nCancelar = dejarlas como están y cargar solo las que faltan.'))reemplazar=true;
+  let puestas=0,cambiadas=0,quedan=0;
+  plan.forEach(p=>{const sh2=p.a.sheet;S[sh2]=S[sh2]||{};S[sh2][p.st.id]=S[sh2][p.st.id]||{};const cur=S[sh2][p.st.id][p.c[0]];
+   if(p.mod==='dif'&&!reemplazar){quedan++;return}
+   const tx=p.tx||concOf(sh2,p.c[0],p.nl)||(cur&&cur.nl===p.nl?cur.txt:'')||'';
+   if(p.mod==='marca'){cur.oficial=true;if(!cur.txt&&tx)cur.txt=tx;return}
+   S[sh2][p.st.id][p.c[0]]={evs:(cur&&cur.evs)||[],manual:true,oficial:true,nl:p.nl,txt:tx,pct:(cur&&cur.pct)||0};
+   if(p.mod==='dif')cambiadas++;else puestas++});
+  save();bump();
+  out.push('<p class="ok">✔ '+esc(f.name)+': '+hojas.length+' áreas leídas, '+nn+' notas revisadas.</p>');
+  out.push('<p>Nuevas cargadas: <b>'+puestas+'</b> · Ya coincidían: <b>'+iguales+'</b> · Reemplazadas por el oficial: <b>'+cambiadas+'</b> · Distintas y conservadas: <b>'+quedan+'</b>.</p>');
+  const ign=sh.filter(s=>!hojas.includes(s)).map(s=>s.name.trim());if(ign.length)out.push('<p style="font-size:12px;color:#555">Hojas que no se usan: '+esc(ign.join(', '))+'.</p>');
+  if(nf.size)out.push('<p class="wr">⚠ No encontrados en la lista de la sección: '+esc([...nf].join('; '))+'</p>');
+  lg.innerHTML=out.join('');render()}
+ catch(x){lg.innerHTML='<p class="er">✖ '+esc(x.message)+'</p>'}};
 
 function quitarEv(k){const l=LOG.find(x=>x.k===k);if(!l)return;const ar=S[l.sh]||{};
  Object.keys(ar).forEach(id=>{const c=ar[id][l.cc];if(!c)return;c.evs=(c.evs||[]).filter(x=>x.iso!==l.iso);if(!c.evs.length&&!c.manual)delete ar[id][l.cc];else recompute(c)});
@@ -697,7 +747,7 @@ render();
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script id="sdmod">
 (function(){
-var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.1',build:'v3.1-20261219',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
+var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.6',build:'v3.6-20261220',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
 window.CFG=CFG;
 var q=function(s){return document.querySelector(s)};
 var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -1491,7 +1541,7 @@ $('tmore').onclick=()=>{const o=$('tdat').classList.toggle('on');$('tmore').text
 })();
 </script>
 <script>
-const BUILD_ID='v3.5-20261220';
+const BUILD_ID='v3.6-20261220';
 (async function limpiarCacheYRegistrar(){
   /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
