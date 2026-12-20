@@ -1363,12 +1363,17 @@ const saveEfi=()=>{try{localStorage.setItem(EFIKEY,JSON.stringify(EFI))}catch(e)
 const VIIKEY='reg5e_vii_v1'+SUF;let VII={};try{VII=JSON.parse(localStorage.getItem(VIIKEY))||{}}catch(e){}
 const saveVii=()=>{try{localStorage.setItem(VIIKEY,JSON.stringify(VII))}catch(e){}};
 /* VII Barreras y apoyos / VIII Recomendaciones: lectura masiva de un PDF, Word o Excel de toda el aula */
-const HV=/^\s*(?:[\d.\-•*)]+\s*)?(barreras?|apoyos?|recomendaci(?:ó|o)n(?:es)?)\b([^:：\-–]{0,70})([:：\-–]\s*(.*))?$/i;
-function headVII(t){const m=HV.exec(t);if(!m)return null;const w=m[1].toLowerCase(),k=w[0]==='b'?'b':w[0]==='a'?'a':'r';if(m[3])return{k,rest:(m[4]||'').trim()};return t.length<=80?{k,rest:''}:null}
+const HV=/^\s*(?:[IVX]+[.)]\s+|[\d.\-•*)]+\s*)?(barreras?|apoyos?|recomendaci(?:ó|o)n(?:es)?)\b([^:：\-–]{0,70})([:：\-–]\s*(.*))?$/i;
+function headVII(t){const m=HV.exec(t);if(!m)return null;const w=m[1].toLowerCase(),k=w[0]==='b'?'b':w[0]==='a'?'a':'r';if(m[3])return{k,rest:(m[4]||'').trim()};return t.length<=50?{k,rest:''}:null}
+function findStuSub(name){const t=norm(name).split(' ').filter(Boolean);if(t.length<2)return -1;const hit=[];
+ STK.forEach((r,i)=>{const used=new Set();let m=0;for(const w of t){let bj=-1;r.forEach((x,j)=>{if(used.has(j))return;if(x===w||(w.length>3&&lev(x,w)<=1))bj=bj<0||x===w?j:bj});if(bj>=0){used.add(bj);m++}}if(m===t.length)hit.push(i)});
+ return hit.length===1?hit[0]:-1}
+const buscaEst=n=>{const q=findStu(n);return q>=0?q:findStuSub(n)};
+const ES_CAB=t=>/P[aá]gina\s*\d+(\s+de\s+\d+)?\s*$/i.test(t)||/Anexo\s*3\s*,?\s*secciones/i.test(t);
 function bloquesVII(lines){const R={};let si=-1,k=null;
- lines.forEach(raw=>{const t=clean(raw);if(!t)return;const h=headVII(t);
+ lines.forEach(raw=>{const t=clean(raw);if(!t||ES_CAB(t))return;const h=headVII(t);
   if(h){if(si>=0){k=h.k;if(h.rest)R[si][k]=(R[si][k]?R[si][k]+' ':'')+h.rest}return}
-  if(t.length<=90&&!/[.;]$/.test(t)){const q=findStu(t.replace(/^\d+[\s.)-]*/,'').replace(/\b\d{6,}\b/g,''));if(q>=0){si=q;k=null;R[si]=R[si]||{};return}}
+  if(t.length<=90&&!/[.;]$/.test(t)){const q=buscaEst(t.replace(/^\d+[\s.)-]*/,'').replace(/\b\d{6,}\b/g,''));if(q>=0){si=q;k=null;R[si]=R[si]||{};return}}
   if(si>=0&&k)R[si][k]=(R[si][k]?R[si][k]+' ':'')+t});
  return R}
 function tablaVII(hojas){const R={};hojas.forEach(sh=>{const rows=sh.rows.map(r=>r.map(x=>clean(x)));let H=null;

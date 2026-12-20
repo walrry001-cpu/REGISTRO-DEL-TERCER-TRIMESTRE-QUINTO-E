@@ -54,7 +54,7 @@ Los nombres, DNI, notas y datos de las familias **solo se guardan en el celular 
 
 En **🎓 Trayectoria educativa → ⚙ Datos** está el botón **«🧩 Barreras, apoyos y recomendaciones»**. Sube un PDF, Word o Excel de **toda el aula** y llena VII y VIII de todos los estudiantes a la vez.
 
-- PDF o Word: debajo del nombre de cada estudiante deben aparecer los títulos «Barrera», «Apoyo» y «Recomendaciones».
+- PDF o Word: debajo del nombre de cada estudiante (por ejemplo «1. Arias Quiroz, Abner») deben aparecer los títulos «Barrera», «Apoyo» y «Recomendaciones», con o sin «VII.» y «VIII.» delante. Las cabeceras de página («… Página 2») se ignoran.
 - Excel: una fila por estudiante con columnas llamadas Barrera, Apoyo y Recomendaciones.
 - Los PDF escaneados (imágenes) no se pueden leer.
 - Dentro de la ficha, el botón **⚡ Sugerir VII y VIII (todo el aula)** completa con reglas simples (competencias en B o C y asistencia) los campos que sigan vacíos.
