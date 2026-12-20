@@ -49,3 +49,13 @@ Lo que no se haya llenado sale como `[COMPLETAR]` en los informes.
 ## Privacidad
 
 Los nombres, DNI, notas y datos de las familias **solo se guardan en el celular de cada docente**. No subas a GitHub ningún archivo con datos de estudiantes.
+
+## Barreras, apoyos y recomendaciones (secciones VII y VIII de la ficha)
+
+En **🎓 Trayectoria educativa → ⚙ Datos** está el botón **«🧩 Barreras, apoyos y recomendaciones»**. Sube un PDF, Word o Excel de **toda el aula** y llena VII y VIII de todos los estudiantes a la vez.
+
+- PDF o Word: debajo del nombre de cada estudiante deben aparecer los títulos «Barrera», «Apoyo» y «Recomendaciones».
+- Excel: una fila por estudiante con columnas llamadas Barrera, Apoyo y Recomendaciones.
+- Los PDF escaneados (imágenes) no se pueden leer.
+- Dentro de la ficha, el botón **⚡ Sugerir VII y VIII (todo el aula)** completa con reglas simples (competencias en B o C y asistencia) los campos que sigan vacíos.
+- Todo queda como borrador editable en cada ficha.
