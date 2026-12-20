@@ -6,7 +6,7 @@
 <script>/* Compuerta: la app queda oculta hasta verificar la clave. Si algo falla, no se abre. */
 setTimeout(function(){if(document.getElementById('gate')&&!document.getElementById('lic')){var d=document.createElement('div');d.id='gatemsg';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#111;padding:24px;font:16px Arial,sans-serif';d.innerHTML='<h3>No se pudo verificar la autorización</h3><p>Cierra el aplicativo y ábrelo de nuevo, con internet. Si sigue igual, avisa al autor.</p>';(document.body||document.documentElement).appendChild(d)}},12000);</script>
 <script>/* Limpieza de datos viejos (una sola vez por versión). Corre ANTES de cargar la app. NO toca notas, asistencia ni listas. */
-(function(){var B='v2-20261219';try{if(localStorage.getItem('registroBuild')!==B){var ks=[];for(var i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(function(k){if(k.indexOf('reg5e_efi')===0){localStorage.removeItem(k)}else if(k.indexOf('ficha3_')===0){try{var o=JSON.parse(localStorage.getItem(k));if(o&&typeof o==='object'){Object.keys(o).forEach(function(c){if(/^area[46]_c[0-2]_(nota|desc)$/.test(c)||c==='_sig')delete o[c]});localStorage.setItem(k,JSON.stringify(o))}}catch(e){localStorage.removeItem(k)}}});localStorage.setItem('registroBuild',B);window.__limpiar=true}}catch(e){}})();</script>
+(function(){var B='v3-20261220';try{if(localStorage.getItem('registroBuild')!==B){var ks=[];for(var i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(function(k){if(k.indexOf('reg5e_efi')===0){localStorage.removeItem(k)}else if(k.indexOf('ficha3_')===0){try{var o=JSON.parse(localStorage.getItem(k));if(o&&typeof o==='object'){Object.keys(o).forEach(function(c){if(/^area[46]_c[0-2]_(nota|desc)$/.test(c)||c==='_sig')delete o[c]});localStorage.setItem(k,JSON.stringify(o))}}catch(e){localStorage.removeItem(k)}}});localStorage.setItem('registroBuild',B);window.__limpiar=true}}catch(e){}})();</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1d4ed8">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -112,7 +112,7 @@ button.grn2{border:2px solid #15803d!important;color:#166534!important;font-weig
 <label class="btn pri">📎 Subir asistencia SIAGIE (todos los meses)<input id="af" type="file" accept="application/pdf" multiple hidden></label><button id="ev" class="grn2">🗂 Evaluaciones subidas (ver / quitar)</button><button id="gr" class="pri">📝 Generar informe técnico pedagógico</button><button id="dc">📋 Ver asistencia SIAGIE (sección VII)</button><button id="tr" class="pri">🎓 Trayectoria educativa (Anexo 3)</button><button id="ex">📊 Exportar / abrir en Excel</button><button id="ax">📒 Registro auxiliar (Excel)</button><button id="cl" class="dng">🗑 Borrar todo</button></div>
 <div id="ew"><div class="tb"><button id="ecl">✖ Cerrar</button><button id="eall" class="dng">🗑 Quitar todas las evaluaciones</button><span id="enote"></span></div><div id="ebody"></div></div>
 <div id="dw"><div class="tb"><button id="dcl">✖ Cerrar</button><span id="dlog"></span></div><div id="dbody"></div></div>
-<div id="tw"><div class="tb"><button id="tcl">✖ Cerrar</button><button id="tf" class="on">🎓 Ficha</button><button id="ts">📊 Resumen</button><button id="tmore" title="Descargar listas y cargar Inglés / Educación Física">⚙ Datos ▾</button></div><div id="tdat"><button id="tcsv" title="Lista de estudiantes en formato CSV (se abre en Excel)">⬇ Descargar CSV (Excel)</button><button id="tjs" title="Copia de respaldo de los estudiantes en formato JSON">⬇ Descargar respaldo (JSON)</button><button id="tefi" class="azul">📤 Evaluaciones de Inglés y Educación Física</button><input id="tefif" type="file" accept=".pdf,.xlsx,.docx,.csv,.txt" multiple hidden><button id="tefq" class="dng">🗑 Quitar Inglés y E. Física</button><button id="tvii" class="azul">🧩 Barreras, apoyos y recomendaciones (PDF, Excel o Word de todo el aula)</button><input id="tviif" type="file" accept=".pdf,.xlsx,.docx,.csv,.txt" multiple hidden></div><div id="tnote">29 estudiantes de la nómina</div><div id="tlog"></div><iframe id="tfr" title="Ficha de trayectoria educativa"></iframe><div id="tsm"></div></div>
+<div id="tw"><div class="tb"><button id="tcl">✖ Cerrar</button><button id="tf" class="on">🎓 Ficha</button><button id="ts">📊 Resumen</button><button id="tmore" title="Descargar listas y cargar Inglés / Educación Física">⚙ Datos ▾</button></div><div id="tdat"><button id="tcsv" title="Lista de estudiantes en formato CSV (se abre en Excel)">⬇ Descargar CSV (Excel)</button><button id="tjs" title="Copia de respaldo de los estudiantes en formato JSON">⬇ Descargar respaldo (JSON)</button><button id="tefi" class="azul">📤 Evaluaciones de Inglés y Educación Física</button><input id="tefif" type="file" accept=".pdf,.xlsx,.docx,.csv,.txt" multiple hidden><button id="tefq" class="dng">🗑 Quitar Inglés y E. Física</button><button id="tvii" class="azul">🧩 Barreras, apoyos y recomendaciones (PDF, Excel o Word de todo el aula)</button><input id="tviif" type="file" accept=".pdf,.xlsx,.docx,.csv,.txt" multiple hidden><button id="tpad" class="azul" title="Edad, padre y madre de cada estudiante (Excel del SIAGIE). Reemplaza lo anterior.">👨‍👩‍👧 Datos de padres de familia (Excel)</button><input id="tpadf" type="file" accept=".xlsx" hidden></div><div id="tnote">29 estudiantes de la nómina</div><div id="tlog"></div><iframe id="tfr" title="Ficha de trayectoria educativa"></iframe><div id="tsm"></div></div>
 <div id="rw"><div class="tb"><button id="rpr">🖨 Imprimir / Guardar PDF</button><button id="rcl">✖ Cerrar</button><span id="rnote"></span></div><div id="rep" contenteditable="true"></div></div>
 <div id="log"></div><div class="th"><b>Nota = promedio de las evaluaciones.</b> C: menos de B <input id="thB" type="number"> % · B: desde ese % · A: desde <input id="thA" type="number"> % hasta 100 % · <b>AD: más de 100 %</b> (5 base + 1 adicional = 120 %; en Matemática 3 base + 1 adicional = 133 %) <button id="thGo">Recalcular</button></div><div class="tabs" id="tabs"></div><div class="wrap" id="tb"></div><div class="leg" id="lg"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -748,7 +748,7 @@ render();
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script id="sdmod">
 (function(){
-var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.6',build:'v3.6-20261220',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
+var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.8',build:'v3.8-20261220',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
 window.CFG=CFG;
 var q=function(s){return document.querySelector(s)};
 var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -1302,7 +1302,7 @@ $('#areas').innerHTML=COMP.map((a,i)=>`<tr class="ah"><td colspan="3">${a[0]}</t
 $('#asis').innerHTML=ASIS.map(r=>`<tr><td class="q">${r[0]}</td><td>${opts('rad',["Siempre","Ocasionalmente","Casi nunca"],r[1])}</td><td><textarea data-k="${r[1]}_obs" style="min-height:44px"></textarea></td></tr>`).join('');
 
 const sel=$('#sel');
-sel.innerHTML='<option value="">— Selecciona un estudiante —</option>'+DATA.map((d,i)=>`<option value="${i}">${i+1}. ${d.n}${d.s==='T'?' (trasladado)':d.s==='RR'?' (recuperación)':''}</option>`).join('');
+sel.innerHTML='<option value="">— Selecciona un estudiante —</option>'+DATA.map((d,i)=>`<option value="${i}">${i+1}. ${d.n}${d.s==='T'?' (trasladado)':(d.s==='RR'||d.sf==='RR')?' (recuperación)':''}</option>`).join('');
 
 const fields=()=>[...document.querySelectorAll('[data-k]')];
 let cur='';
@@ -1313,12 +1313,14 @@ const growAll=()=>{document.querySelectorAll('textarea').forEach(grow);printMirr
 function printMirror(){document.querySelectorAll('textarea').forEach(t=>{let d=t.nextElementSibling;if(!d||!d.classList||!d.classList.contains('pt')){d=document.createElement('div');d.className='pt';t.after(d)}d.textContent=t.value})}
 window.addEventListener('beforeprint',printMirror);document.addEventListener('input',printMirror);try{matchMedia('print').addEventListener('change',e=>{if(e.matches)printMirror()})}catch(e){}
 function fill(o){fields().forEach(f=>{const k=f.dataset.k,v=o[k];if(f.type==='checkbox')f.checked=Array.isArray(v)&&v.includes(f.value);else if(f.type==='radio')f.checked=v===f.value;else f.value=v??''});growAll()}
-let curSig='';function save(){try{const c=collect();if(curSig)c._sig=curSig;localStorage.setItem(key(),JSON.stringify(c));const t=$('#toast');t.classList.add('on');clearTimeout(save.t);save.t=setTimeout(()=>t.classList.remove('on'),900)}catch(e){}}
+let curSig='',curSfa='';function save(){try{const c=collect();if(curSig)c._sig=curSig;if(curSfa)c._sfa=curSfa;localStorage.setItem(key(),JSON.stringify(c));const t=$('#toast');t.classList.add('on');clearTimeout(save.t);save.t=setTimeout(()=>t.classList.remove('on'),900)}catch(e){}}
+function edadMar(f){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(f||'');if(!m)return'';const y=parseInt(($('#anio')||{}).value,10)||new Date().getFullYear();let e=y-(+m[1]);if(+m[2]>3)e--;return e>=0&&e<30?e+' años':''}
+function lblPad(n,c){return n?(n+(c?' – Cel. '+c:'')):''}
 function fromActa0(d){
   const o={anio:'2026',grado:'5.° grado',nombre:d.n,dni:d.d,edad:d.e+' años',padre:d.p,madre:d.q};
   const map={PRO:'PRO – Promovido de grado',RR:'RR – Requiere recuperación pedagógica',T:'T – Trasladado'};
   o.sfinal=map[d.s]||'';
-  if(d.nolist){o.edad='';o.padre='';o.madre='';o.sfinal='';return o}
+  if(d.nolist){o.edad=edadMar(d.fn);o.padre=lblPad(d.p,d.pc);o.madre=lblPad(d.q,d.qc);o.sfinal=map[d.sf]||'';return o}
   if(!d.g){o.recomendaciones='Estudiante trasladado a otra I.E.'+(d.o?' ('+d.o+')':'')+'. No cuenta con calificaciones en el acta de 5.° E.';return o}
   const refuerzo=[];
   COMP.forEach((a,i)=>{
@@ -1370,6 +1372,12 @@ function load(){let o=null;try{o=JSON.parse(localStorage.getItem(key()))}catch(e
   else if(d&&d.sig&&(o._sig!==d.sig||(d.efi&&Object.keys(d.efi).some(function(k){return o[k]!==d.efi[k]})))){/* llegaron evaluaciones nuevas (registro o Inglés/E. Física): se actualizan solo niveles y conclusiones */
    const n=fromActa(d);Object.keys(n).forEach(k=>{if(/^area\d+_c\d+_(nota|desc)$/.test(k)&&n[k])o[k]=n[k]});o._sig=d.sig;try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}
   if(d&&d.vii&&o._viisig!==d.viisig){[['b','barrera'],['a','apoyo'],['r','recomendaciones']].forEach(p=>{if(d.vii[p[0]])o[p[1]]=d.vii[p[0]]});o._viisig=d.viisig;try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}
+  if(d){const n=fromActa(d),a=n.sfinal||'';let ch=false;
+   ['edad','padre','madre'].forEach(k=>{if(!o[k]&&n[k]){o[k]=n[k];ch=true}});
+   if(a&&(!o.sfinal||o.sfinal===o._sfa)&&o.sfinal!==a){o.sfinal=a;ch=true}
+   if(a&&o._sfa!==a){o._sfa=a;ch=true}
+   if(ch)try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}
+  curSfa=o._sfa||'';
   fill(o)}
 document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target);save()});
 window.addEventListener('beforeprint',growAll);
@@ -1401,6 +1409,7 @@ load();
 </html>
 </script>
 <script type="text/plain" id="datosFicha">[]</script>
+<script type="text/plain" id="datosPadres">{"79423027": {"f": "2015-12-11", "p": "ARIAS ROMERO WILIAM", "pc": "", "q": "QUIROZ VERA YULIN MARILIN", "qc": ""}, "79426120": {"f": "2015-12-13", "p": "BAZAN TORRES ALCIDES VALERIO", "pc": "", "q": "DURAN RASCO RUTH", "qc": "960827596"}, "79157450": {"f": "2015-05-29", "p": "CADENILLAS VIGO HUGO CESAR", "pc": "976660436", "q": "CACHI FAICHIN MARLENY", "qc": "976834675"}, "79577381": {"f": "2016-03-21", "p": "CALLE CAMPOS JESUS", "pc": "", "q": "ACUÑA YACOPAICO MARIA ESPERANZA", "qc": ""}, "79275705": {"f": "2015-09-04", "p": "CAMACHO SALDAÑA WILY TONY", "pc": "", "q": "SANCHEZ ALCANTARA FLOR ALICIA", "qc": ""}, "79468086": {"f": "2016-01-11", "p": "CERQUIN JULCAMORO CESAR ANDRES", "pc": "", "q": "COTRINA ALIAGA RENE ERESVITA", "qc": "981 367 783"}, "79513315": {"f": "2016-02-09", "p": "CHAVEZ ALVARADO ARTURO", "pc": "", "q": "RUBIO CRUZADO DEISY JACKELINE", "qc": ""}, "79458932": {"f": "2016-01-01", "p": "CORTEZ QUIROZ DEMETRIO", "pc": "978865219", "q": "HUACCHA CAHUANA MARIA DOLORES", "qc": "990710331"}, "79419761": {"f": "2015-12-08", "p": "CUSQUISIBAN CHINGAY SEGUNDO MARCIAL", "pc": "", "q": "CHUQUILIN MENDOZA VILMA MARUJA", "qc": "916 272 723 / 935241495"}, "79402773": {"f": "2015-11-26", "p": "FERNANDEZ VASQUEZ ELDER", "pc": "", "q": "MORENO FLORES MAGALI", "qc": ""}, "79431734": {"f": "2015-12-17", "p": "HERRERA BECERRA BENJAMIN FRANCO", "pc": "960975083", "q": "UTANI GUTIÉRREZ GABRIELA MILAGROS", "qc": "902837229"}, "79405857": {"f": "2015-11-28", "p": "HUINGO ROJAS CLEMENTE", "pc": "974664503", "q": "CUEVA CORTEZ ROSA LILIANA", "qc": "928 121 280 / 974005984"}, "79112970": {"f": "2015-05-17", "p": "LARIOS ABANTO JUAN DANIEL", "pc": "951244147", "q": "VILLAR TAPIA FIORELA JACKELINE", "qc": "941 166 620"}, "79199158": {"f": "2015-06-30", "p": "LOPEZ CABRERA RONALD", "pc": "952052285", "q": "BARBOZA LOPEZ MARIA ANGELICA", "qc": "977 372 442"}, "79515552": {"f": "2016-02-10", "p": "LOPEZ JULCA HENRY", "pc": "", "q": "CERCADO YACUPAICO IRMA", "qc": ""}, "79296909": {"f": "2015-09-18", "p": "LOPEZ VASQUEZ SEGUNDO JUAN", "pc": "", "q": "RAFAEL REYES LUCIA GUADALUPE", "qc": ""}, "79104645": {"f": "2015-05-12", "p": "MARIN RODRIGUEZ OSCAR", "pc": "901493061", "q": "MARIN ZELADA CARMEN EDITH", "qc": "931 062 343"}, "79351500": {"f": "2015-10-25", "p": "MEDINA VILLANUEVA MAXIMILIANO", "pc": "993785081", "q": "HUAMAN SALAZAR DE MEDINA ERMILA", "qc": "954202063"}, "79284491": {"f": "2015-09-10", "p": "MENDOZA PEREZ LEYMAN HAYLIM", "pc": "981841927", "q": "MENDOZA URBINA CARMEN DEL ROCIO", "qc": "900467310"}, "79481482": {"f": "2016-01-04", "p": "ORIHUELA ROJAS JOSE ALEJANDRO", "pc": "931893186", "q": "MUÑOZ SANCHEZ ANGELA", "qc": "980778652"}, "79078605": {"f": "2015-04-15", "p": "PORTAL CONTRERAS JAIME HUMBERTO", "pc": "949 337 229", "q": "LINARES ORTIZ DE PORTAL MARIA ELENA", "qc": "965 177 639"}, "79305645": {"f": "2015-09-22", "p": "QUITO VASQUEZ EDWIN WILMAN", "pc": "910101489", "q": "LULAYCO CHUQUIMANGO MARÍA ELVIRA", "qc": "940970421"}, "79154270": {"f": "2015-06-11", "p": "SILVA GALLARDO JORGE", "pc": "", "q": "CALUA RAMIREZ DORIS", "qc": ""}, "30600018": {"f": "2015-11-30", "p": "SULCA MARIÑAS LUIS MARINO", "pc": "", "q": "QUISPE YAÑEZ BEATRIZ MARGARITA", "qc": "934442040"}, "79407841": {"f": "2015-11-30", "p": "SULCA MARIÑAS LUIS MARINO", "pc": "", "q": "QUISPE YAÑEZ BEATRIZ MARGARITA", "qc": "934442040"}, "79481603": {"f": "2016-01-19", "p": "TERRONES TOLEDO LUIS ALBERTO", "pc": "", "q": "INFANTE CARHUANAMBO BLANCA ISABEL", "qc": "938 637 171"}, "79321569": {"f": "2015-10-04", "p": "VASQUEZ SANCHEZ JESUS MANUEL", "pc": "", "q": "AGUILAR CACHAY BADY", "qc": "923187320"}, "79224921": {"f": "2015-08-01", "p": "VASQUEZ VILLANUEVA FRANKLIN JHUNNIOR", "pc": "", "q": "PORTAL LINARES MERCEDES MALORY", "qc": "964365235 965177639"}, "79143572": {"f": "2015-05-31", "p": "VELASQUEZ MALAVER ELMER ALEXANDER", "pc": "960 945 420", "q": "BUENO BRIONES MARIA ERLITA", "qc": ""}, "79549116": {"f": "2016-02-11", "p": "VILLANUEVA VILLENA EMILIO", "pc": "976151592", "q": "JARA CUEVA MARIA ERLITA", "qc": "951003755 / 951003755"}}</script>
 <script type="text/plain" id="datosJson">[]</script>
 <script type="text/plain" id="datosCsv">N,DNI,Nombres
 </script>
@@ -1460,11 +1469,18 @@ const FMAP=[[['063-MATE','01'],['063-MATE','02'],['063-MATE','03'],['063-MATE','
 function evalFicha(){const out={};STU.forEach(s=>{const id=String(s.id),o={};FMAP.forEach((a,i)=>{if(!a)return;a.forEach((c,k)=>{const e=S[c[0]]&&S[c[0]][id]&&S[c[0]][id][c[1]];if(e&&e.nl){o['area'+i+'_c'+k+'_nota']=e.nl;o['area'+i+'_c'+k+'_desc']=e.txt||''}})});if(Object.keys(o).length)out[s.id]=o});return out}
 function efiFicha(){const out={};STU.forEach(s=>{const e=EFI[String(s.id)];if(!e)return;const o={};Object.keys(e).forEach(k=>{const q=k.split('_');if(e[k]&&e[k].nl)o['area'+q[0]+'_c'+q[1]+'_nota']=e[k].nl});if(Object.keys(o).length)out[s.id]=o});return out}
 function sg(a,b){const t=JSON.stringify([a||null,b||null]);let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return 'g2-'+(h>>>0).toString(36)}
+const PADKEY='reg5e_padres';
+function padresDatos(){try{const o=JSON.parse(localStorage.getItem(PADKEY));if(o&&typeof o==='object'&&Object.keys(o).length)return o}catch(e){}try{return JSON.parse(txt('datosPadres'))||{}}catch(e){return{}}}
+/* Situación final: RR si algún área completa (todas sus competencias) está en C; PRO si hay notas y ninguna área completa en C */
+function sitFinal(m){if(!m)return'';const N=[4,3,5,3,3,2,3,2];let any=false,rr=false;N.forEach((c,i)=>{let cnt=0,all=true;for(let k=0;k<c;k++){const v=m['area'+i+'_c'+k+'_nota'];if(v){cnt++;if(v!=='C')all=false}else all=false}if(cnt)any=true;if(cnt===c&&all)rr=true});return rr?'RR':any?'PRO':''}
+function fnorm(v){v=String(v||'').trim();let m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v);if(m)return m[1]+'-'+m[2]+'-'+m[3];m=/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/.exec(v);return m?m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2):''}
+/* Lee el Excel de padres (SIAGIE): columnas fijas ESTUDIANTE / PADRE / MADRE. Se omiten los TRASLADADO. */
+function parsePadres(sh){const out={};sh.forEach(h=>h.rows.forEach(r=>{if(r.length<21)return;if(/TRASLAD|RETIR/i.test(r[11]||''))return;const v={f:fnorm(r[9]),p:r[12]||'',pc:r[19]||'',q:r[20]||'',qc:r[27]||''};[r[4],r[2]].forEach(c=>{const d=String(c||'').replace(/\D/g,'').slice(-8);if(d.length>=7)out[d]=v})}));return out}
 function armarFicha(){let f=txt('fichaSrc');const Y=ANIO;let data;
  const EV=evalFicha(),EF=efiFicha();
  if(DEFAULT&&!HAYLISTA){const arr=JSON.parse(txt('datosFicha'));arr.forEach(x=>{const s=STU.find(t=>String(t.cod).slice(-8)===x.d);if(!s)return;if(EV[s.id])x.ev=EV[s.id];if(EF[s.id])x.efi=EF[s.id];x.sig=sg(EV[s.id],EF[s.id])});data=JSON.stringify(arr)}
  else data=JSON.stringify(STU.map(s=>({n:s.name,d:String(s.cod||'').replace(/^0+/,''),x:'',e:'',m:'',p:'',q:'',s:'',g:null,o:'',nolist:1,ev:EV[s.id]||null,efi:EF[s.id]||null,sig:sg(EV[s.id],EF[s.id])})));
-  try{const A=JSON.parse(data);A.forEach(x=>{const dd=String(x.d||'').slice(-8);const st=STU.find(t=>(dd&&String(t.cod||'').replace(/^0+/,'').slice(-8)===dd)||norm(t.name)===norm(x.n));const v=st&&VII[String(st.id)];if(v){x.vii=v;x.viisig=sg(v,null)}});data=JSON.stringify(A)}catch(e){}
+  try{const A=JSON.parse(data);A.forEach(x=>{const dd=String(x.d||'').slice(-8);const PD=padresDatos()[dd];if(PD){x.fn=PD.f;x.p=PD.p;x.pc=PD.pc;x.q=PD.q;x.qc=PD.qc}x.sf=sitFinal(Object.assign({},x.ev||{},x.efi||{}));const st=STU.find(t=>(dd&&String(t.cod||'').replace(/^0+/,'').slice(-8)===dd)||norm(t.name)===norm(x.n));const v=st&&VII[String(st.id)];if(v){x.vii=v;x.viisig=sg(v,null)}});data=JSON.stringify(A)}catch(e){}
  if(!SD.logo)f=f.replace(/<img src="%%GRADO%%"[^>]*>/,'<span></span>');if(!SD.firma)f=f.replace(/<img class="fi" src="%%FIRMA%%"[^>]*>/,'');f=f.split('__DATA__').join(data).split('%%UGEL%%').join(IMG.ugel).split('%%GRADO%%').join(SD.logo||'').split('%%FIRMA%%').join(SD.firma||'');f=f.replace('ARRIBASPLATA CHAVARRY, Walter Rodrigo',APENOM(SD.docente)).replace('AYALA SALAZAR, Segundo Rogelio',APENOM(DIRNAME()));
  f=f.replace(/Grado 5 · Sección <b>5E<\/b>/,'Grado '+GRADO+' · Sección <b>'+GRADO+SEC+'</b>').replace(/5\.° grado/g,GRADO+'.° grado');
  if(!DEFAULT)f=f.replace(/ \(período 16\/03\/2026 – 18\/12\/2026\)/,'').replace(/Evaluación 2026/g,'Evaluación '+Y).replace(/Acta 2026/g,'Acta '+Y).replace(/value="2026"/g,'value="'+Y+'"').replace(/anio:'2026'/g,"anio:'"+Y+"'").replace(/'ficha3_'/g,"'ficha3_"+Y+GRADO+SEC+"_'");
@@ -1526,7 +1542,7 @@ async function subirEfi(files){TOUCH.clear();const lg=$('tlog');lg.style.display
  }catch(x){out.push(`<p class="er">✖ ${f.name}: ${x.message}</p>`)}}
  saveEfi();resumen=false;lg.innerHTML=out.join('')+'<p><b>Listo.</b> Los niveles y las conclusiones descriptivas ya están en cada ficha (al abrir al estudiante se actualizan solos). Revisa la pestaña <b>Resumen</b> para ver los niveles cargados.</p><p style="color:var(--mut);font-size:11px">Toca aquí para ocultar este mensaje.</p>';lg.onclick=()=>{lg.style.display='none'};cerrarDatos();abrirFicha(true);notaTr()}
 function notaTr(){const e=Object.keys(efiFicha()).length;$('tnote').textContent=STU.length+' estudiantes · '+GRADO+'.° “'+SEC+'” · '+ANIO+(e?' · Inglés/E. Física: '+e+' con evaluación':'')}
-function abrirFicha(forzar){const f=JSON.stringify(evalFicha())+JSON.stringify(efiFicha())+JSON.stringify(VII);if(!listo||forzar||f!==firma){$('tfr').srcdoc=armarFicha();listo=true;firma=f}}
+function abrirFicha(forzar){const f=JSON.stringify(evalFicha())+JSON.stringify(efiFicha())+JSON.stringify(VII)+JSON.stringify(padresDatos());if(!listo||forzar||f!==firma){$('tfr').srcdoc=armarFicha();listo=true;firma=f}}
 $('tefi').onclick=()=>{if(!STU.length){alert('Primero sube la lista de estudiantes.');return}$('tefif').click()};
 $('tefif').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)subirEfi(fs)};
 $('tvii').onclick=()=>{if(!STU.length){alert('Primero sube la lista de estudiantes.');return}$('tviif').click()};
@@ -1534,6 +1550,12 @@ $('tviif').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.len
 try{new MutationObserver(()=>{$('tlog').scrollTop=0}).observe($('tlog'),{childList:true,characterData:true,subtree:true})}catch(e){}
 $('tefq').onclick=()=>{if(!Object.keys(EFI).length){alert('No hay evaluaciones de Inglés ni de Educación Física cargadas.');return}if(confirm('¿Quitar las evaluaciones de Inglés y Educación Física cargadas? (Las fichas vuelven a usar la nota del Acta.)')){EFI={};saveEfi();resumen=false;$('tlog').style.display='none';abrirFicha(true);notaTr()}};
 $('tr').onclick=()=>{if(!STU.length){alert('Primero sube la lista de estudiantes de '+GRADO+'.° “'+SEC+'” con el botón “Subir lista”.');return}abrirFicha(false);$('tw').classList.add('on');notaTr();verFicha()};
+$('tpad').onclick=()=>$('tpadf').click();
+$('tpadf').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;try{const P=parsePadres(await readXlsx(fl)),n=Object.keys(P).length;if(!n)throw new Error('no encontré estudiantes. Usa el Excel de padres de familia del SIAGIE.');
+ if(!confirm('Se cargarán '+n+' estudiantes y se BORRARÁ lo anterior (edad, padre y madre de las fichas). ¿Continuar?'))return;
+ localStorage.setItem(PADKEY,JSON.stringify(P));
+ try{const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(k=>{if(k.indexOf('ficha3_')===0){try{const o=JSON.parse(localStorage.getItem(k));if(o&&typeof o==='object'){delete o.edad;delete o.padre;delete o.madre;localStorage.setItem(k,JSON.stringify(o))}}catch(x){}}})}catch(x){}
+ const lg=$('tlog');lg.style.display='block';lg.innerHTML='<p class="ok">✔ Datos de padres cargados: '+n+' estudiantes. Se reemplazó lo anterior.</p>';cerrarDatos();abrirFicha(true)}catch(err){alert('No se pudo leer el archivo: '+err.message)}};
 $('tcl').onclick=()=>$('tw').classList.remove('on');
 $('tf').onclick=verFicha;$('ts').onclick=verResumen;
 $('tcsv').onclick=()=>bajar('resumen_'+GRADO+SEC+'_'+ANIO+'.csv','text/csv;charset=utf-8','\uFEFF'+csvActual());
@@ -1542,7 +1564,7 @@ $('tmore').onclick=()=>{const o=$('tdat').classList.toggle('on');$('tmore').text
 })();
 </script>
 <script>
-const BUILD_ID='v3.7-20261220b';
+const BUILD_ID='v3.8-20261220';
 (async function limpiarCacheYRegistrar(){
   /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
