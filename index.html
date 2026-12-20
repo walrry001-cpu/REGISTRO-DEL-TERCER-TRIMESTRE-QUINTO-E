@@ -251,8 +251,9 @@ function concOf(sh,cc,nl){const p=CONC[sh+'|'+cc];if(!p)return'';
  if(nl==='B')return 'En proceso: muestra avances en '+p.foco+', pero aún necesita acompañamiento del docente para consolidar lo esperado para el grado.';
  return 'En inicio: está en la etapa inicial de '+p.foco+'; necesita apoyo constante y actividades de refuerzo para llegar a lo esperado para el grado.'}
 function datoGen(sheets){const g=sheets.find(s=>/^generalidades$/i.test(s.name.trim()));if(!g)return null;const cel=g.rows.flat().map(clean);
- const sig=re=>{const i=cel.findIndex(c=>re.test(c));if(i<0)return'';for(let j=i+1;j<cel.length;j++)if(cel[j]!=='')return cel[j];return''};
- return{anio:sig(/^a[nñ]o acad/i),grado:sig(/^grado\s*:/i),sec:sig(/^secci[oó]n\s*:/i),per:sig(/^per[ií]odo de evaluaci/i)}}
+ /* Las celdas combinadas repiten la etiqueta en las celdas contiguas: se saltan las que terminan en ":" o repiten la etiqueta. */
+ const sig=(re,ok)=>{const i=cel.findIndex(c=>re.test(c));if(i<0)return'';for(let j=i+1;j<cel.length&&j<=i+12;j++){const v=cel[j];if(v===''||re.test(v)||/:\s*$/.test(v))continue;if(ok&&!ok.test(v))continue;return v}return''};
+ return{anio:sig(/^a[nñ]o acad/i,/^(19|20)\d{2}$/),grado:sig(/^grado\s*:/i),sec:sig(/^secci[oó]n\s*:/i),per:sig(/^per[ií]odo de evaluaci/i)}}
 $('rf').onchange=async e=>{const lg=$('log');lg.style.display='block';lg.innerHTML='<p>Leyendo el registro oficial…</p>';const f=e.target.files[0];e.target.value='';if(!f)return;
  try{if(extOf(f)!=='xlsx')throw new Error('El registro oficial debe ser un archivo Excel (.xlsx).');
   const sh=await readXlsx(f),G=datoGen(sh),out=[];
@@ -1541,7 +1542,7 @@ $('tmore').onclick=()=>{const o=$('tdat').classList.toggle('on');$('tmore').text
 })();
 </script>
 <script>
-const BUILD_ID='v3.6-20261220';
+const BUILD_ID='v3.7-20261220b';
 (async function limpiarCacheYRegistrar(){
   /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
