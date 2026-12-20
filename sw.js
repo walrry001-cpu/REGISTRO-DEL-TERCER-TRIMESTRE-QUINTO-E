@@ -1,6 +1,6 @@
-/* Registro Pedagógico Primaria · Service Worker · v3.4-20261220
+/* Registro Pedagógico Primaria · Service Worker · v3.5-20261220
    Al cambiar V se borran TODAS las cachés anteriores. No toca las notas guardadas (localStorage). */
-const V='registro-primaria-v3.4-20261220';
+const V='registro-primaria-v3.5-20261220';
 const CORE=['./','./index.html','./manifest.json'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==V)await caches.delete(k);await self.clients.claim()})())});

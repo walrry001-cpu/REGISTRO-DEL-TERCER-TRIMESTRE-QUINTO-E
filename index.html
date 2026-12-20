@@ -1421,7 +1421,7 @@ function armarFicha(){let f=txt('fichaSrc');const Y=ANIO;let data;
 const NOMA={4:'Inglés',6:'Educación Física'};const TOUCH=new Set();
 const areasEn=t=>{const n=norm(t||''),a=[];if(/ingl|english|\bing\b/.test(n))a.push(4);if(/fisic|\bef\b|motricidad|sociomotr|saludable/.test(n))a.push(6);return a};
 const detArea=t=>{const a=areasEn(t);return a.length===1?a[0]:-1};
-const detComp=(a,t)=>{t=norm(t||'');if(a===4){if(/escrib|escrit|writ/.test(t))return 2;if(/\blee\b|lect|read/.test(t))return 1;if(/oral|comunica|habla|escuch|speak/.test(t))return 0}else{if(/sociomotr|interact/.test(t))return 2;if(/saludable|vida/.test(t))return 1;if(/motricidad|desenvuelve|autonom/.test(t))return 0}return -1};
+const detComp=(a,t)=>{t=norm(t||'');if(a===4){if(/\bescribe\b|\bescribir\b|escritura|\bwrit/.test(t)&&!/\blee\b|\bleer\b|lectura/.test(t))return 2;if(/\blee\b|\bleer\b|lect|read|textos escritos/.test(t))return 1;if(/escrib|escrit/.test(t))return 2;if(/oral|comunica|habla|escuch|speak/.test(t))return 0}else{if(/sociomotr|interact/.test(t))return 2;if(/saludable|vida/.test(t))return 1;if(/motricidad|desenvuelve|autonom/.test(t))return 0}return -1};
 function putInforme(st,a,k,r,iso,fecha,rec){const id=String(st.id);TOUCH.add(id+'|'+a+'_'+k);EFI[id]=EFI[id]||{};const c=EFI[id][a+'_'+k]=EFI[id][a+'_'+k]||{evs:[]};delete c.manual;
  c.evs=(c.evs||[]).filter(x=>x.iso!==iso);c.evs.push({iso,date:fecha,pct:r.pct,sc:r.sc,nl:r.nl,rec:!!rec});c.evs.sort((x,y)=>x.iso<y.iso?-1:1);recompute(c)}
 function putNivel(st,a,k,nl){const id=String(st.id);TOUCH.add(id+'|'+a+'_'+k);EFI[id]=EFI[id]||{};EFI[id][a+'_'+k]={evs:[],manual:true,nl,pct:0}}
@@ -1451,7 +1451,7 @@ function tablaEfi(hojas,fname){
    else res.forEach(x=>{if(x.k>=0&&x.k<3)putNivel(STU[si],x.a,x.k,x.nl)});
    res.forEach(x=>cnt[x.a].add(si))})});
  return{cnt:{4:cnt[4].size,6:cnt[6].size},nf:[...nf],sinArea,supuesto,filasEst,hojas:hojas.map(h=>h.name).filter(Boolean)}}
-window.__tablaEfi=tablaEfi;
+window.__tablaEfi=tablaEfi;window.__efi=()=>EFI;
 async function subirEfi(files){TOUCH.clear();const lg=$('tlog');lg.style.display='block';lg.innerHTML='<p>Procesando…</p>';const out=[];
  for(const f of files){try{
   const sheets=extOf(f)==='xlsx'?await readXlsx(f):null;const lines=sheets?rowsToLines(sheets):await getLines(f);let hechos=0;
@@ -1491,7 +1491,7 @@ $('tmore').onclick=()=>{const o=$('tdat').classList.toggle('on');$('tmore').text
 })();
 </script>
 <script>
-const BUILD_ID='v3.4-20261220';
+const BUILD_ID='v3.5-20261220';
 (async function limpiarCacheYRegistrar(){
   /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
