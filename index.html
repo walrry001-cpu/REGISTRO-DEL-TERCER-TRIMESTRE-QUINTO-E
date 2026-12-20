@@ -748,7 +748,7 @@ render();
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script id="sdmod">
 (function(){
-var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.10',build:'v3.10-20261220b',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
+var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.10',build:'v3.10-20261220c',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
 window.CFG=CFG;
 var q=function(s){return document.querySelector(s)};
 var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -1167,6 +1167,8 @@ td.c{text-align:center}
  .sheet{box-shadow:none;margin:0;padding:0;max-width:none}
  textarea{border:1px solid var(--line);min-height:50px;overflow:visible}
  table,tr,.blk{break-inside:avoid}
+ /* El cierre (VIII Recomendaciones + firmas) nunca se parte entre hojas: si no cabe, pasa completo a la siguiente */
+ .fin,.sig{break-inside:avoid;page-break-inside:avoid}.fin{break-before:avoid-page}.sig{margin-bottom:0}
  h2{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
@@ -1261,10 +1263,12 @@ table.r textarea{min-height:72px!important;font-size:15px}
   <div class="blk"><label class="f">Barrera educativa que enfrenta el estudiante <span class="note">(describir)</span></label><textarea data-k="barrera"></textarea></div>
   <div class="blk"><label class="f">Apoyo educativo que requiere el estudiante <span class="note">(describir)</span></label><textarea data-k="apoyo"></textarea></div>
 
+  <div class="fin">
   <h2>VIII. RECOMENDACIONES PARA EL NUEVO GRADO</h2>
   <textarea data-k="recomendaciones" style="min-height:90px"></textarea>
 
   <div class="sig"><div><img class="fi" src="%%FIRMA%%" alt="Firma"><small>ARRIBASPLATA CHAVARRY, Walter Rodrigo</small>Docente de aula</div><div><small>AYALA SALAZAR, Segundo Rogelio</small>Director(a)</div></div>
+  </div>
 </main>
 <div class="toast" id="toast">Guardado</div>
 
@@ -1578,7 +1582,7 @@ $('tmore').onclick=()=>{const o=$('tdat').classList.toggle('on');$('tmore').text
 })();
 </script>
 <script>
-const BUILD_ID='v3.10-20261220b';
+const BUILD_ID='v3.10-20261220c';
 (async function limpiarCacheYRegistrar(){
   /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
