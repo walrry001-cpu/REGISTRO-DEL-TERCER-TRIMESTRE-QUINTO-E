@@ -764,7 +764,7 @@ render();
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script id="sdmod">
 (function(){
-var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.11',build:'v3.11-20261220d',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
+var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.11',build:'v3.11-20261221f',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
 window.CFG=CFG;
 var q=function(s){return document.querySelector(s)};
 var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -1635,8 +1635,105 @@ try{ordenar()}catch(e){}
 window.addEventListener('load',function(){try{ordenar()}catch(e){}});
 })();
 </script>
+<script id="syncmod">
+/* Respaldo (descargar / subir) y envío del aula al colega. No borra datos al instalarse. */
+(function(){
+var A=ANIO+'_'+GRADO+SEC, CFGK='reg5e_sync_'+A, NOM=GRADO+'.° "'+SEC+'"';
+var FIJAS=[LISTAKEY,KEY,KEYL,KEYM,KEYD,'reg5e_efi_v1'+SUF,'reg5e_efi_resp'+SUF,'reg5e_vii_v1'+SUF];
+var FUERA=/^reg5e_(lic|cachebuild|msg|sync|anio|grado|sec)/;
+var g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
+var claves=function(){var r=[];for(var i=0;i<localStorage.length;i++)r.push(localStorage.key(i));return r};
+var cfg=function(){try{return JSON.parse(g(CFGK))||{}}catch(e){return{}}};
+var setCfg=function(c){localStorage.setItem(CFGK,JSON.stringify(c))};
+function esFicha(k){return DEFAULT?/^ficha3_/.test(k)&&!/^ficha3_\d{4}[1-6][A-G]_/.test(k):k.indexOf('ficha3_'+ANIO+GRADO+SEC+'_')===0}
+/* ---- almacenes ---- */
+function abre(n){return new Promise(function(ok,no){var r=indexedDB.open(n,1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}})}
+async function tx(n,modo,fn){var d=await abre(n);return new Promise(function(ok,no){var t=d.transaction('f',modo),q=fn(t.objectStore('f'));t.oncomplete=function(){d.close();ok(q&&q.result)};t.onerror=t.onabort=function(){d.close();no(t.error)}})}
+async function archivos(){var ks=await tx('reg5e_comite','readonly',function(s){return s.getAllKeys()}),o={};for(var i=0;i<ks.length;i++)o[ks[i]]=await tx('reg5e_comite','readonly',function(s){return s.get(ks[i])});return o}
+/* ---- copias ---- */
+async function completo(){var ls={};claves().forEach(function(k){if(/^(reg5e_|ficha3_)/.test(k)&&!FUERA.test(k))ls[k]=g(k)});return{tipo:'completo',v:1,ts:Date.now(),ls:ls,files:await archivos()}}
+function delAula(){var ls={};FIJAS.forEach(function(k){ls[k]=g(k)});claves().filter(esFicha).forEach(function(k){ls[k]=g(k)});
+ if(g('reg5e_v5_th'))ls['reg5e_v5_th']=g('reg5e_v5_th');
+ var P={},T={};try{P=JSON.parse(g('reg5e_padres'))||{}}catch(e){}
+ var cods=STU.map(function(s){return String(s.cod||'').replace(/\D/g,'').slice(-8)});
+ Object.keys(P).forEach(function(k){var r=P[k];if(cods.indexOf(k)>=0||(r&&r.n&&buscaEst(r.n)>=0))T[k]=r});
+ return{tipo:'aula',v:1,aula:A,ts:Date.now(),ls:ls,padres:T,n:STU.length}}
+function bajarJson(n,o){var u=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1000)}
+function escribe(ls){Object.keys(ls).forEach(function(k){if(ls[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,ls[k])})}
+async function aplicar(o){
+ if(!o||o.v!==1||!o.ls||(o.tipo!=='completo'&&o.tipo!=='aula'))throw new Error('El archivo no es un respaldo de esta aplicación.');
+ if(o.tipo==='aula'&&o.aula!==A)throw new Error('Esa información es de otra aula ('+String(o.aula).replace('_',' · ')+'). Elige primero ese año, grado y sección.');
+ var nuevo={};Object.keys(o.ls).forEach(function(k){var v=o.ls[k];if(/^(reg5e_|ficha3_)/.test(k)&&!FUERA.test(k)&&(v===null||typeof v==='string'))nuevo[k]=v});
+ if(o.tipo==='aula'){Object.keys(nuevo).forEach(function(k){if(FIJAS.indexOf(k)<0&&k!=='reg5e_v5_th'&&!esFicha(k))delete nuevo[k]});
+  claves().filter(esFicha).forEach(function(k){if(!(k in nuevo))nuevo[k]=null});
+  if(o.padres&&Object.keys(o.padres).length){var P={};try{P=JSON.parse(g('reg5e_padres'))||{}}catch(e){}nuevo['reg5e_padres']=JSON.stringify(Object.assign(P,o.padres))}}
+ nuevo['reg5e_fechas_20261212a']='1';
+ var antes={};Object.keys(nuevo).forEach(function(k){antes[k]=g(k)});
+ await tx('reg5e_sync','readwrite',function(s){return s.put({ls:antes},'antes_'+A)});
+ try{escribe(nuevo)}catch(e){escribe(antes);throw new Error('No hay espacio en el celular. No se cambió nada.')}
+ for(var id in (o.files||{}))await tx('reg5e_comite','readwrite',function(s){return s.put(o.files[id],id)})}
+async function deshacer(){var x=await tx('reg5e_sync','readonly',function(s){return s.get('antes_'+A)});if(!x){alert('No hay una carga anterior que deshacer.');return}
+ if(!confirm('Se volverá a como estaba antes de la última carga. ¿Continuar?'))return;escribe(x.ls);var c=cfg();if(c.rol==='rec'){c.auto=false;setCfg(c)}location.reload()}
+/* ---- cifrado y envío por internet ---- */
+var b64=function(b){var s='',u=new Uint8Array(b);for(var i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+var de64=function(t){return Uint8Array.from(atob(t),function(c){return c.charCodeAt(0)})};
+async function llave(p,sal){var k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:sal,iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function cifrar(o,p){var sal=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));var c=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},await llave(p,sal),new TextEncoder().encode(JSON.stringify(o)));return{sal:b64(sal),iv:b64(iv),c:b64(c),ts:o.ts}}
+async function descifrar(x,p){try{var d=await crypto.subtle.decrypt({name:'AES-GCM',iv:de64(x.iv)},await llave(p,de64(x.sal)),de64(x.c));return JSON.parse(new TextDecoder().decode(d))}catch(e){throw new Error('La contraseña del aula no coincide.')}}
+var urlOk=function(u){return /^https:\/\/script\.google\.com\/.+\/exec$/.test(u)};
+function pideAutor(){var c=cfg();var u=prompt('Dirección de tu Apps Script (termina en /exec):',c.url||'');if(!u)return null;u=u.trim();if(!urlOk(u)){alert('Esa dirección no es correcta.');return null}
+ var k=prompt('Tu clave de AUTOR (la que pusiste en el código de Google):',c.autor||'');if(!k)return null;
+ var p=prompt('Contraseña del aula '+NOM+' (mínimo 8 caracteres; se la darás a tu colega):',c.pass||'');if(!p||p.length<8){alert('La contraseña necesita al menos 8 caracteres.');return null}
+ return{rol:'pub',url:u,autor:k.trim(),pass:p}}
+var codigo=function(c){return 'AULA-'+b64(new TextEncoder().encode(JSON.stringify({u:c.url,p:c.pass,a:A})))};
+async function publicar(){if(!STU.length){alert('Primero sube la lista de estudiantes de '+NOM+'.');return}
+ var c=cfg();if(c.rol!=='pub'){c=pideAutor();if(!c)return}
+ if(!confirm('Se publicará lo trabajado en '+NOM+' ('+STU.length+' estudiantes). Tu colega verá exactamente esto. ¿Continuar?'))return;
+ estado('⏳ Publicando…');var x=await cifrar(delAula(),c.pass);
+ var r=await(await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({clave:c.autor,aula:A,datos:x})})).json();
+ if(!r.ok)throw new Error(r.error||'Google no aceptó la publicación.');
+ c.ts=x.ts;setCfg(c);estado('✔ Publicado '+NOM+': '+new Date(x.ts).toLocaleString('es-PE'))}
+async function copiarCodigo(){var c=cfg();if(c.rol!=='pub'){alert('Primero toca «Publicar».');return}var t=codigo(c);
+ try{await navigator.clipboard.writeText(t);alert('Código copiado. Envíalo por WhatsApp solo a tu colega: contiene la contraseña del aula.')}catch(e){prompt('Copia este código y envíalo solo a tu colega:',t)}}
+async function recibir(manual){var c=cfg();if(c.rol!=='rec'){if(!manual)return;
+  var t=prompt('Pega el código del aula que te envió tu colega:');if(!t)return;var o;try{o=JSON.parse(new TextDecoder().decode(de64(t.trim().replace(/^AULA-/,''))))}catch(e){throw new Error('El código está incompleto.')}
+  if(!urlOk(o.u))throw new Error('El código no es válido.');if(o.a!==A)throw new Error('El código es del aula '+o.a.replace('_',' · ')+'. Elige primero ese año, grado y sección.');
+  if(c.rol==='pub'&&!confirm('Este celular es el que PUBLICA. ¿Seguro que quieres convertirlo en receptor?'))return;
+  c={rol:'rec',url:o.u,pass:o.p,auto:true,ts:0}}
+ if(manual)estado('⏳ Buscando…');
+ var x=await(await fetch(c.url+'?aula='+A+'&t='+Date.now())).json();
+ if(!x.c){if(manual)alert('Todavía no hay nada publicado para '+NOM+'.');return}
+ if(!manual&&x.ts===c.ts)return;
+ var d=await descifrar(x,c.pass);
+ if(manual&&!confirm('Se reemplazarán las notas y fichas de '+NOM+' de este celular por las publicadas el '+new Date(x.ts).toLocaleString('es-PE')+'. ¿Continuar?'))return;
+ await aplicar(d);c.ts=x.ts;c.auto=true;setCfg(c);localStorage.setItem('reg5e_msg','✔ Recibido lo publicado de '+NOM+' ('+new Date(x.ts).toLocaleString('es-PE')+').');location.reload()}
+/* ---- botones ---- */
+var est;function estado(t){if(est)est.textContent=t}
+function intenta(fn){return async function(){try{await fn()}catch(e){estado('');alert(e.message==='Failed to fetch'?'Sin conexión, o la dirección de Google no permite el acceso.':e.message)}}}
+var bar=document.querySelector('.bar');if(!bar)return;
+var d=document.createElement('details');d.className='grp syn';d.open=true;d.innerHTML='<summary>💾 Respaldo y colega</summary><div class="gb"></div>';
+var box=d.lastChild;
+function boton(id,txt,color,fn){var b=document.createElement('button');b.type='button';b.id=id;b.className='w2';b.textContent=txt;b.style.cssText='grid-column:1/-1;background:'+color+'!important;color:#fff!important;border:1px solid '+color+'!important';b.onclick=intenta(fn);box.appendChild(b);return b}
+var inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.id='sy_file';inp.style.display='none';box.appendChild(inp);
+boton('sy_down','💾 Descargar respaldo completo','#166534',async function(){bajarJson('Respaldo_Registro_'+new Date().toISOString().slice(0,10)+'.json',await completo())});
+boton('sy_up','📥 Subir respaldo','#1e40af',async function(){inp.click()});
+inp.onchange=intenta(async function(){var f=inp.files[0];inp.value='';if(!f)return;var o;try{o=JSON.parse(await f.text())}catch(e){throw new Error('No se pudo leer el archivo.')}
+ if(o&&o.C)throw new Error('Ese es el respaldo del comité: cárgalo desde «Comité de aula».');
+ if(!confirm('Se cargará el respaldo sobre lo que hay en este celular. ¿Continuar?'))return;await aplicar(o);localStorage.setItem('reg5e_msg','✔ Respaldo cargado.');location.reload()});
+boton('sy_pub','📤 Publicar '+NOM+' para mi colega','#b45309',publicar);
+boton('sy_cod','🔑 Copiar código para mi colega','#6d28d9',copiarCodigo);
+boton('sy_rec','🔄 Recibir lo de mi colega','#0f766e',function(){return recibir(true)});
+boton('sy_und','↩ Deshacer última carga','#475569',deshacer);
+est=document.createElement('p');est.style.cssText='grid-column:1/-1;margin:2px 0;font-size:12px';box.appendChild(est);
+var cf=bar.querySelector('details.cfg');bar.insertBefore(d,cf?cf.nextSibling:bar.firstChild);
+var c0=cfg();if(c0.ts)estado((c0.rol==='pub'?'Última publicación: ':'Última recepción: ')+new Date(c0.ts).toLocaleString('es-PE'));
+/* recepción automática al abrir (solo con la clave ya verificada) */
+var n=0;(function espera(){var c=cfg();if(c.rol!=='rec'||!c.auto)return;if(document.getElementById('gate')){if(n++<60)setTimeout(espera,500);return}
+ recibir(false).catch(function(){estado('No se pudo actualizar ahora; se muestra lo último recibido.')})})();
+})();
+</script>
 <script>
-const BUILD_ID='v3.11-20261220d';
+const BUILD_ID='v3.11-20261221f';
 (async function limpiarCacheYRegistrar(){
   /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
