@@ -98,6 +98,22 @@ button.grn2{border:2px solid #15803d!important;color:#166534!important;font-weig
 #tdat button.azul{flex:1 1 100%;background:#0a58ca;color:#fff;border:2px solid #084298}
 #tw #tnote{flex:0 0 auto;min-width:0;padding:3px 10px;font-size:11px;color:var(--mut);background:var(--card);border-bottom:1px solid var(--bd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tw #tlog{flex:0 0 auto;max-height:72vh;min-height:0;cursor:pointer;font-size:14px;line-height:1.35;padding:10px 14px}#tw #tlog p{margin:6px 0;overflow-wrap:anywhere}
+
+/* ===== Pantalla principal ordenada por grupos (v3.11) ===== */
+.bar{display:block!important;padding:8px 12px 18px!important}
+.grp{border:1px solid var(--bd);border-radius:12px;margin:0 0 10px;background:var(--card);overflow:hidden}
+.grp>summary{list-style:none;cursor:pointer;font-weight:800;font-size:15px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;background:var(--hd);color:var(--fg)}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary::after{content:"▾";font-size:14px;color:var(--mut);transition:transform .2s}
+.grp:not([open])>summary::after{transform:rotate(-90deg)}
+.grp .gb{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.grp .gb>*{margin:0!important;box-sizing:border-box;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;font-size:14px;border-radius:10px;width:100%}
+.grp .gb>.w2{grid-column:1/-1}
+.grp .gb>label.cfgsel{justify-content:space-between;gap:6px;background:var(--bg);font-weight:700}
+.grp .gb>label.cfgsel select{font:inherit;padding:6px 4px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);min-width:0}
+.grp.pel{border-color:#b91c1c}.grp.pel>summary{background:#fee2e2;color:#7f1d1d}
+@media(prefers-color-scheme:dark){.grp.pel>summary{background:#450a0a;color:#fecaca}}
+@media(min-width:700px){.grp .gb{grid-template-columns:repeat(4,1fr)}.grp .gb>.w2{grid-column:span 2}}
 </style>
 </head><body>
 <header><h1>Registro de Notas — <span id="gsTxt">5.° “E”</span> — TERCER TRIMESTRE <span id="anioTxt">2026</span></h1>
@@ -748,7 +764,7 @@ render();
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script id="sdmod">
 (function(){
-var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.10',build:'v3.10-20261220c',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
+var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.11',build:'v3.11-20261220d',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
 window.CFG=CFG;
 var q=function(s){return document.querySelector(s)};
 var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -1581,8 +1597,46 @@ $('tjs').onclick=()=>bajar('estudiantes_'+GRADO+SEC+'_'+ANIO+'.json','applicatio
 $('tmore').onclick=()=>{const o=$('tdat').classList.toggle('on');$('tmore').textContent=o?'⚙ Datos ▴':'⚙ Datos ▾'};
 })();
 </script>
+
 <script>
-const BUILD_ID='v3.10-20261220c';
+/* Ordena la pantalla principal en grupos y da un color distinto a cada botón. No cambia lo que hace cada botón. */
+(function(){
+var COL={ld:'#b91c1c',sdb:'#475569',f:'#15803d',rf:'#0284c7',lf:'#4338ca',lr:'#78716c',af:'#c2410c',ev:'#0f766e',dc:'#7e22ce',gr:'#1d4ed8',tr:'#9d174d',ex:'#4d7c0f',ax:'#92400e',c_reu:'#0e7490',c_eco:'#a16207',c_inv:'#a21caf',cl:'#b91c1c'};
+var G=[['⚙️ Configuración','cfg',['anio','grado','sec','sdb']],
+ ['📤 Subir información','sub',['f','rf','lf','ld','lr','af']],
+ ['🔎 Revisar lo subido','rev',['ev','dc']],
+ ['📄 Documentos e informes','doc',['gr','tr','ex','ax']],
+ ['👥 Comité de aula','com',['c_reu','c_eco','c_inv']],
+ ['⚠️ Zona de peligro','pel',['cl']]];
+var WIDE={f:1,rf:1,lf:1,af:1,ev:1,dc:1,gr:1,tr:1,ex:1,ax:1,c_inv:1,cl:1,sdb:0};
+function nodo(id){var e=document.getElementById(id);if(!e)return null;return e.tagName==='INPUT'?e.closest('label'):(e.tagName==='SELECT'?e.closest('label'):e)}
+function pinta(n,id){var c=COL[id];if(!c)return;n.dataset.k=id;
+ var set=function(k,v){n.style.setProperty(k,v,'important')};
+ if(id==='ld'){n.dataset.k=id;set('background','#fff');set('color','#b91c1c');set('border','2px solid #b91c1c');return}
+ if(id==='cl'){set('background',c);set('color','#fff');set('border','2px solid #7f1d1d');return}
+ set('background',c);set('color','#fff');set('border','1px solid '+c)}
+function ordenar(){var bar=document.querySelector('.bar');if(!bar||bar.dataset.ord)return;
+ var cs=[];G.forEach(function(g){cs.push(g[2].map(nodo).filter(Boolean))});
+ if(!cs[1].length)return;bar.dataset.ord='1';
+ var usados=new Set();
+ G.forEach(function(g,i){var d=document.createElement('details');d.className='grp '+g[1];d.open=true;
+  var sm=document.createElement('summary');sm.textContent=g[0];d.appendChild(sm);
+  var b=document.createElement('div');b.className='gb';d.appendChild(b);
+  g[2].forEach(function(id){var n=nodo(id);if(!n)return;usados.add(n);
+   if(['anio','grado','sec'].indexOf(id)>=0){n.classList.add('cfgsel')}
+   else{pinta(n,id);if(WIDE[id])n.classList.add('w2')}
+   b.appendChild(n)});
+  if(i===5){var w=document.createElement('p');w.style.cssText='grid-column:1/-1;margin:0 0 2px;font-size:12px;color:var(--mut)';w.textContent='Borra TODAS las notas guardadas. Úsalo solo si estás seguro.';b.insertBefore(w,b.firstChild)}
+  bar.appendChild(d)});
+ /* cualquier botón nuevo que no esté en la lista se guarda en "Otros" */
+ var otros=[];Array.prototype.slice.call(bar.children).forEach(function(c){if(c.tagName==='BUTTON'||c.tagName==='LABEL')otros.push(c)});
+ if(otros.length){var d=document.createElement('details');d.className='grp';d.open=true;d.innerHTML='<summary>➕ Otros</summary><div class="gb"></div>';otros.forEach(function(o){o.classList.add('w2');d.lastChild.appendChild(o)});bar.appendChild(d)}}
+try{ordenar()}catch(e){}
+window.addEventListener('load',function(){try{ordenar()}catch(e){}});
+})();
+</script>
+<script>
+const BUILD_ID='v3.11-20261220d';
 (async function limpiarCacheYRegistrar(){
   /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
