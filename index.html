@@ -7,7 +7,7 @@
 setTimeout(function(){if(document.getElementById('gate')&&!document.getElementById('lic')){var d=document.createElement('div');d.id='gatemsg';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#111;padding:24px;font:16px Arial,sans-serif';d.innerHTML='<h3>No se pudo verificar la autorización</h3><p>Cierra el aplicativo y ábrelo de nuevo, con internet. Si sigue igual, avisa al autor.</p>';(document.body||document.documentElement).appendChild(d)}},12000);</script>
 <script>/* Limpieza de datos viejos (una sola vez por versión). Corre ANTES de cargar la app. NO toca notas, asistencia ni listas. */
 </script>
-<link rel="manifest" href="manifest-v313.json">
+<link rel="manifest" href="manifest-v314.json">
 <meta name="theme-color" content="#1d4ed8">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -1430,24 +1430,36 @@ $('#bVII').onclick=()=>{if(!confirm('Se completarán Barreras, Apoyos y Recomend
 /* Exportar el Anexo 3 de todos los estudiantes: un PDF por nombre, dentro de un ZIP */
 const lib=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdnjs.cloudflare.com/ajax/libs/'+u;e.onload=ok;e.onerror=()=>{e.remove();no(new Error('Se necesita internet para generar el ZIP.'))};document.head.appendChild(e)});
 const limpio=t=>String(t).replace(/[\\/:*?"<>|,.]+/g,' ').trim().replace(/\s+/g,'_');
+/* casillas y círculos en negro, para imprimir o fotocopiar */
+const marcas=doc=>doc.querySelectorAll('input[type=checkbox],input[type=radio]').forEach(i=>{const m=doc.createElement('span'),r=i.type==='radio';
+ m.style.cssText='display:inline-block;position:relative;flex:none;width:13px;height:13px;border:1.5px solid #000;background:#fff;border-radius:'+(r?'50%':'2px');
+ if(i.checked){const p=doc.createElement('span');p.style.cssText='position:absolute;left:2px;top:2px;width:6px;height:6px;background:#000;border-radius:'+(r?'50%':'0');m.appendChild(p)}i.replaceWith(m)});
+/* lugares donde se puede cambiar de hoja: entre secciones; dentro de una sección solo si no cabe en una hoja, y entre filas */
+function puntos(sh,alto){const t=sh.getBoundingClientRect().top,Y=e=>e.getBoundingClientRect().top-t;
+ const ini=[...sh.querySelectorAll(':scope>h2,:scope>.fin')],out=ini.map(Y);
+ ini.forEach((h,i)=>{const a=Y(h),z=i+1<ini.length?Y(ini[i+1]):sh.offsetHeight;if(z-a<=alto)return;
+  for(let e=h.nextElementSibling;e&&e!==ini[i+1];e=e.nextElementSibling){const f=e.querySelectorAll('tbody tr');
+   if(f.length)f.forEach((r,j)=>{if(j>1&&!f[j-1].classList.contains('ah'))out.push(Y(r))});else if(e.previousElementSibling!==h)out.push(Y(e))}});
+ return out.sort((x,y)=>x-y)}
 $('#bZip').onclick=async()=>{const b=$('#bZip');if(!DATA.length){alert('No hay estudiantes en la lista.');return}
- const t0=b.textContent,c0=cur,sh=$('#sheet'),css=document.createElement('style');b.disabled=sel.disabled=true;
+ const t0=b.textContent,c0=cur,sh=$('#sheet'),css=document.createElement('style'),fr=window.frameElement,est=fr&&fr.getAttribute('style')||'';b.disabled=sel.disabled=true;
  try{if(!window.html2canvas)await lib('html2canvas/1.4.1/html2canvas.min.js');if(!window.jspdf)await lib('jspdf/2.5.1/jspdf.umd.min.js');if(!window.JSZip)await lib('jszip/3.10.1/jszip.min.js');
   /* aplica en pantalla las mismas reglas que se usan al imprimir */
   [...document.styleSheets].forEach(h=>{try{[...h.cssRules].forEach(r=>{if(r.media&&/print/.test(r.media.mediaText))css.textContent+=[...r.cssRules].map(x=>x.cssText).join('')})}catch(e){}});
-  css.textContent+='#sheet{width:760px!important;max-width:none!important;margin:0!important;box-shadow:none!important;background:#fff!important}';document.head.appendChild(css);
+  /* diseño fijo de hoja A4, igual en celular y computadora */
+  css.textContent+='#sheet{width:718px!important;max-width:none!important;margin:0!important;padding:0 4px!important;box-shadow:none!important;background:#fff!important;color:#000}#sheet *{box-shadow:none!important}#sheet th,#sheet td{border-color:#555!important}.bar{display:flex!important}';document.head.appendChild(css);
+  if(fr){fr.style.width='1100px';fr.style.maxWidth='none';fr.style.flex='none'}await new Promise(r=>setTimeout(r,300));
   const zip=new JSZip();
   for(let i=0;i<DATA.length;i++){b.textContent='Generando '+(i+1)+' de '+DATA.length+'…';cur=String(i);sel.value=cur;load();await new Promise(r=>setTimeout(r,60));
-   const cv=await html2canvas(sh,{scale:1.6,backgroundColor:'#ffffff',windowWidth:1000});
-   const k=cv.width/sh.offsetWidth,top=sh.getBoundingClientRect().top,cortes=[...sh.querySelectorAll('tr,h1,h2,h3,p,table,section')].map(e=>(e.getBoundingClientRect().bottom-top)*k).sort((x,y)=>x-y);
-   const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'}),W=190,H=277,alto=Math.floor(cv.width*H/W);
-   for(let y=0,n=0;y<cv.height-4;n++){let fin=Math.min(y+alto,cv.height);if(fin<cv.height){const c=cortes.filter(v=>v>y+alto*0.5&&v<=fin).pop();if(c)fin=Math.floor(c)}
+   const cv=await html2canvas(sh,{scale:2.3,backgroundColor:'#ffffff',windowWidth:1100,onclone:marcas});
+   const k=cv.width/sh.offsetWidth,pdf=new jspdf.jsPDF({unit:'mm',format:'a4'}),W=190,H=273,alto=Math.floor(cv.width*H/W),cortes=puntos(sh,alto/k).map(v=>Math.floor(v*k));
+   for(let y=0,n=0;y<cv.height-4;n++){let fin=Math.min(y+alto,cv.height);if(fin<cv.height){const c=cortes.filter(v=>v>y+20&&v<=fin).pop();if(c)fin=c}
     const pg=document.createElement('canvas');pg.width=cv.width;pg.height=fin-y;pg.getContext('2d').drawImage(cv,0,y,cv.width,fin-y,0,0,cv.width,fin-y);
-    if(n)pdf.addPage();pdf.addImage(pg.toDataURL('image/jpeg',0.9),'JPEG',10,10,W,(fin-y)*W/cv.width);y=fin}
+    if(n)pdf.addPage();pdf.addImage(pg.toDataURL('image/jpeg',0.95),'JPEG',10,12,W,(fin-y)*W/cv.width);y=fin}
    zip.file('Anexo3_'+String(i+1).padStart(2,'0')+'_'+limpio(DATA[i].n)+'.pdf',pdf.output('arraybuffer'))}
   const a=document.createElement('a');a.href=URL.createObjectURL(await zip.generateAsync({type:'blob'}));a.download='Anexo3_%%SECID%%.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
  }catch(e){alert('No se pudo generar el ZIP: '+e.message)}
- finally{css.remove();cur=c0;sel.value=c0;load();b.textContent=t0;b.disabled=sel.disabled=false}};
+ finally{css.remove();if(fr)fr.setAttribute('style',est);cur=c0;sel.value=c0;load();b.textContent=t0;b.disabled=sel.disabled=false}};
 load();
 <\/script>
 </body>
@@ -1783,7 +1795,7 @@ var n=0;(function espera(){var c=cfg();if(c.rol!=='rec'||!c.auto)return;if(docum
 })();
 </script>
 <script>
-const BUILD_ID='v3.13-20261221';
+const BUILD_ID='v3.14-20261221';
 (async function limpiarCacheYRegistrar(){
   /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
@@ -1793,7 +1805,7 @@ const BUILD_ID='v3.13-20261221';
     }
   }catch(e){}
   if('serviceWorker' in navigator){
-    const reg=()=>navigator.serviceWorker.register('sw-v313.js?v='+BUILD_ID,{updateViaCache:'none'}).catch(()=>{});
+    const reg=()=>navigator.serviceWorker.register('sw-v314.js?v='+BUILD_ID,{updateViaCache:'none'}).catch(()=>{});
     if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}
 })();
 </script>

@@ -1,6 +1,6 @@
-SUBIR A GITHUB (v3.13)
-1. Sube index.html, manifest-v313.json y sw-v313.js a la raíz del repositorio (reemplaza index.html).
+SUBIR A GITHUB (v3.14)
+1. Sube index.html, manifest-v314.json y sw-v314.js a la raíz del repositorio (reemplaza index.html).
 2. NO borres la carpeta icons/ ni favicon.ico.
-3. Borra del repositorio los antiguos manifest.json y sw.js.
+3. Borra del repositorio los antiguos manifest.json, sw.js, manifest-v313.json y sw-v313.js (si existen).
 4. Espera unos minutos, abre la app con internet y recarga.
 No borres los "datos del sitio" del navegador: ahí están tus notas.
