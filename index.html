@@ -7,7 +7,7 @@
 setTimeout(function(){if(document.getElementById('gate')&&!document.getElementById('lic')){var d=document.createElement('div');d.id='gatemsg';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#111;padding:24px;font:16px Arial,sans-serif';d.innerHTML='<h3>No se pudo verificar la autorización</h3><p>Cierra el aplicativo y ábrelo de nuevo, con internet. Si sigue igual, avisa al autor.</p>';(document.body||document.documentElement).appendChild(d)}},12000);</script>
 <script>/* Limpieza de datos viejos (una sola vez por versión). Corre ANTES de cargar la app. NO toca notas, asistencia ni listas. */
 </script>
-<link rel="manifest" href="manifest-v314.json">
+<link rel="manifest" href="manifest-v315.json">
 <meta name="theme-color" content="#1d4ed8">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -1214,7 +1214,6 @@ table.r textarea{min-height:72px!important;font-size:15px}
 <div class="bar">
   <select id="sel" aria-label="Estudiante"></select>
   <button id="bPrint">Imprimir / PDF</button>
-  <button id="bZip">⬇ Anexo 3 (ZIP)</button>
   <button id="bClear" class="sec">Limpiar ficha</button>
   <button id="bSync" class="sec" title="Actualiza niveles y conclusiones con las evaluaciones del registro">🔄 Actualizar evaluaciones</button>
   <button id="bVII" class="sec" title="Completa VII y VIII de todos los estudiantes a partir de sus notas">⚡ Sugerir VII y VIII (todo el aula)</button>
@@ -1405,8 +1404,13 @@ function load(){let o=null;try{o=JSON.parse(localStorage.getItem(key()))}catch(e
   fill(o)}
 document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target);save()});
 window.addEventListener('beforeprint',growAll);
-sel.onchange=()=>{cur=sel.value;load()};
-$('#bPrint').onclick=()=>{const n=$('[data-k=nombre]').value.trim();if(n)document.title='Ficha de trayectoria - '+n;window.print()};
+sel.onchange=()=>{cur=sel.value;load();titular()};
+/* al imprimir o guardar como PDF, el archivo se propone con el nombre del estudiante */
+const TITULO=document.title;let TOP=null;try{TOP=window.parent.document.title}catch(e){}
+function titular(){const n=$('[data-k=nombre]').value.replace(/[\\/:*?"<>|.,]+/g,' ').trim().replace(/\s+/g,' ');const t=n?'Anexo 3 - '+n:'';
+ document.title=t||TITULO;try{if(TOP!==null)window.parent.document.title=t||TOP}catch(e){}}
+window.addEventListener('beforeprint',titular);
+$('#bPrint').onclick=()=>{titular();window.print()};
 $('#bClear').onclick=()=>{if(!confirm('¿Borrar todo lo escrito en esta ficha?'))return;try{localStorage.removeItem(key())}catch(e){}load()};
 $('#bSync').onclick=()=>{if(cur==='')return;const d=DATA[cur];if(!d||!((d.ev&&Object.keys(d.ev).length)||(d.efi&&Object.keys(d.efi).length))){alert('Este estudiante aún no tiene evaluaciones en el registro ni de Inglés / Educación Física.');return}const o=fromActa(d),c=collect();Object.keys(o).forEach(k=>{if(/^area\d+_c\d+_(nota|desc)$/.test(k))c[k]=o[k]});fill(c);save()};
 function sugVII(o){const fl=[];COMP.forEach((a,i)=>a[1].forEach((c,k)=>{const n=o['area'+i+'_c'+k+'_nota'];if(n==='B'||n==='C')fl.push(c[0]+' ('+n+')')}));
@@ -1427,39 +1431,6 @@ $('#bVII').onclick=()=>{if(!confirm('Se completarán Barreras, Apoyos y Recomend
   const g=sugVII(o);let ch=false;['barrera','apoyo','recomendaciones'].forEach(k=>{if(!(o[k]||'').trim()&&g[k]){o[k]=g[k];ch=true}});
   if(ch){n++;if(d.sig)o._sig=d.sig;try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}});
  cur=c0;load();alert('Listo: '+n+' fichas completadas.'+(sin.length?'\nSin notas para sugerir ('+sin.length+'): '+sin.join('; '):''))};
-/* Exportar el Anexo 3 de todos los estudiantes: un PDF por nombre, dentro de un ZIP */
-const lib=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdnjs.cloudflare.com/ajax/libs/'+u;e.onload=ok;e.onerror=()=>{e.remove();no(new Error('Se necesita internet para generar el ZIP.'))};document.head.appendChild(e)});
-const limpio=t=>String(t).replace(/[\\/:*?"<>|,.]+/g,' ').trim().replace(/\s+/g,'_');
-/* casillas y círculos en negro, para imprimir o fotocopiar */
-const marcas=doc=>doc.querySelectorAll('input[type=checkbox],input[type=radio]').forEach(i=>{const m=doc.createElement('span'),r=i.type==='radio';
- m.style.cssText='display:inline-block;position:relative;flex:none;width:13px;height:13px;border:1.5px solid #000;background:#fff;border-radius:'+(r?'50%':'2px');
- if(i.checked){const p=doc.createElement('span');p.style.cssText='position:absolute;left:2px;top:2px;width:6px;height:6px;background:#000;border-radius:'+(r?'50%':'0');m.appendChild(p)}i.replaceWith(m)});
-/* lugares donde se puede cambiar de hoja: entre secciones; dentro de una sección solo si no cabe en una hoja, y entre filas */
-function puntos(sh,alto){const t=sh.getBoundingClientRect().top,Y=e=>e.getBoundingClientRect().top-t;
- const ini=[...sh.querySelectorAll(':scope>h2,:scope>.fin')],out=ini.map(Y);
- ini.forEach((h,i)=>{const a=Y(h),z=i+1<ini.length?Y(ini[i+1]):sh.offsetHeight;if(z-a<=alto)return;
-  for(let e=h.nextElementSibling;e&&e!==ini[i+1];e=e.nextElementSibling){const f=e.querySelectorAll('tbody tr');
-   if(f.length)f.forEach((r,j)=>{if(j>1&&!f[j-1].classList.contains('ah'))out.push(Y(r))});else if(e.previousElementSibling!==h)out.push(Y(e))}});
- return out.sort((x,y)=>x-y)}
-$('#bZip').onclick=async()=>{const b=$('#bZip');if(!DATA.length){alert('No hay estudiantes en la lista.');return}
- const t0=b.textContent,c0=cur,sh=$('#sheet'),css=document.createElement('style'),fr=window.frameElement,est=fr&&fr.getAttribute('style')||'';b.disabled=sel.disabled=true;
- try{if(!window.html2canvas)await lib('html2canvas/1.4.1/html2canvas.min.js');if(!window.jspdf)await lib('jspdf/2.5.1/jspdf.umd.min.js');if(!window.JSZip)await lib('jszip/3.10.1/jszip.min.js');
-  /* aplica en pantalla las mismas reglas que se usan al imprimir */
-  [...document.styleSheets].forEach(h=>{try{[...h.cssRules].forEach(r=>{if(r.media&&/print/.test(r.media.mediaText))css.textContent+=[...r.cssRules].map(x=>x.cssText).join('')})}catch(e){}});
-  /* diseño fijo de hoja A4, igual en celular y computadora */
-  css.textContent+='#sheet{width:718px!important;max-width:none!important;margin:0!important;padding:0 4px!important;box-shadow:none!important;background:#fff!important;color:#000}#sheet *{box-shadow:none!important}#sheet th,#sheet td{border-color:#555!important}.bar{display:flex!important}';document.head.appendChild(css);
-  if(fr){fr.style.width='1100px';fr.style.maxWidth='none';fr.style.flex='none'}await new Promise(r=>setTimeout(r,300));
-  const zip=new JSZip();
-  for(let i=0;i<DATA.length;i++){b.textContent='Generando '+(i+1)+' de '+DATA.length+'…';cur=String(i);sel.value=cur;load();await new Promise(r=>setTimeout(r,60));
-   const cv=await html2canvas(sh,{scale:2.3,backgroundColor:'#ffffff',windowWidth:1100,onclone:marcas});
-   const k=cv.width/sh.offsetWidth,pdf=new jspdf.jsPDF({unit:'mm',format:'a4'}),W=190,H=273,alto=Math.floor(cv.width*H/W),cortes=puntos(sh,alto/k).map(v=>Math.floor(v*k));
-   for(let y=0,n=0;y<cv.height-4;n++){let fin=Math.min(y+alto,cv.height);if(fin<cv.height){const c=cortes.filter(v=>v>y+20&&v<=fin).pop();if(c)fin=c}
-    const pg=document.createElement('canvas');pg.width=cv.width;pg.height=fin-y;pg.getContext('2d').drawImage(cv,0,y,cv.width,fin-y,0,0,cv.width,fin-y);
-    if(n)pdf.addPage();pdf.addImage(pg.toDataURL('image/jpeg',0.95),'JPEG',10,12,W,(fin-y)*W/cv.width);y=fin}
-   zip.file('Anexo3_'+String(i+1).padStart(2,'0')+'_'+limpio(DATA[i].n)+'.pdf',pdf.output('arraybuffer'))}
-  const a=document.createElement('a');a.href=URL.createObjectURL(await zip.generateAsync({type:'blob'}));a.download='Anexo3_%%SECID%%.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
- }catch(e){alert('No se pudo generar el ZIP: '+e.message)}
- finally{css.remove();if(fr)fr.setAttribute('style',est);cur=c0;sel.value=c0;load();b.textContent=t0;b.disabled=sel.disabled=false}};
 load();
 <\/script>
 </body>
@@ -1571,7 +1542,7 @@ function armarFicha(){let f=txt('fichaSrc');const Y=ANIO;let data;
  if(!SD.logo)f=f.replace(/<img src="%%GRADO%%"[^>]*>/,'<span></span>');if(!SD.firma)f=f.replace(/<img class="fi" src="%%FIRMA%%"[^>]*>/,'');f=f.split('__DATA__').join(data).split('%%UGEL%%').join(IMG.ugel).split('%%GRADO%%').join(SD.logo||'').split('%%FIRMA%%').join(SD.firma||'');f=f.replace('ARRIBASPLATA CHAVARRY, Walter Rodrigo',APENOM(SD.docente)).replace('AYALA SALAZAR, Segundo Rogelio',APENOM(DIRNAME()));
  f=f.replace(/Grado 5 · Sección <b>5E<\/b>/,'Grado '+GRADO+' · Sección <b>'+GRADO+SEC+'</b>').replace(/5\.° grado/g,GRADO+'.° grado');
  if(!DEFAULT)f=f.replace(/ \(período 16\/03\/2026 – 18\/12\/2026\)/,'').replace(/Evaluación 2026/g,'Evaluación '+Y).replace(/Acta 2026/g,'Acta '+Y).replace(/value="2026"/g,'value="'+Y+'"').replace(/anio:'2026'/g,"anio:'"+Y+"'").replace(/'ficha3_'/g,"'ficha3_"+Y+GRADO+SEC+"_'");
- return f.split('%%SECID%%').join(GRADO+SEC)}
+ return f}
 const NOMA={4:'Inglés',6:'Educación Física'};const TOUCH=new Set();
 const areasEn=t=>{const n=norm(t||''),a=[];if(/ingl|english|\bing\b/.test(n))a.push(4);if(/fisic|\bef\b|motricidad|sociomotr|saludable/.test(n))a.push(6);return a};
 const detArea=t=>{const a=areasEn(t);return a.length===1?a[0]:-1};
@@ -1795,7 +1766,7 @@ var n=0;(function espera(){var c=cfg();if(c.rol!=='rec'||!c.auto)return;if(docum
 })();
 </script>
 <script>
-const BUILD_ID='v3.14-20261221';
+const BUILD_ID='v3.15-20261221';
 (async function limpiarCacheYRegistrar(){
   /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
@@ -1805,8 +1776,9 @@ const BUILD_ID='v3.14-20261221';
     }
   }catch(e){}
   if('serviceWorker' in navigator){
-    const reg=()=>navigator.serviceWorker.register('sw-v314.js?v='+BUILD_ID,{updateViaCache:'none'}).catch(()=>{});
+    const reg=()=>navigator.serviceWorker.register('sw-v315.js?v='+BUILD_ID,{updateViaCache:'none'}).catch(()=>{});
     if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}
 })();
 </script>
+<script>(function(){var t=document.title,b=document.getElementById('tcl');if(b)b.addEventListener('click',function(){document.title=t})})();</script>
 </body></html>
