@@ -1,29 +1,6 @@
-VERSIÓN 20261221f
-
-A) INSTALAR SIN PERDER LO TRABAJADO
-1. En GitHub, reemplaza solo index.html y sw.js, en el mismo repositorio. No borres los demás archivos.
-2. NO desinstales la app, NO borres los datos del navegador y NO toques "Borrar todos los datos".
-3. Cierra la app y ábrela con internet (dos veces si hace falta).
-4. Toca "Descargar respaldo completo" y guarda ese archivo. Contiene datos de menores: no lo compartas.
-
-B) PREPARAR GOOGLE (una sola vez, solo el autor)
-1. Entra a script.google.com > Nuevo proyecto.
-2. Borra lo que aparece y pega todo CODIGO_GOOGLE.gs.
-3. Cambia CAMBIA-ESTA-CLAVE por tu clave de autor. Guarda.
-4. Implementar > Nueva implementación > Aplicación web.
-   Ejecutar como: Yo. Quién tiene acceso: Cualquier persona.
-5. Autoriza y copia la dirección que termina en /exec.
-
-C) PUBLICAR (autor)
-1. Elige 2026, 4.°, sección A.
-2. Toca "Publicar", pega la dirección, tu clave de autor y una contraseña del aula (8 o más).
-3. Toca "Copiar código para mi colega" y envíaselo solo a él.
-
-D) RECIBIR (colega)
-1. Instala esta misma versión y activa su clave de 4.° A.
-2. Toca "Recibir lo de mi colega" y pega el código.
-3. Desde entonces, al abrir la app con internet se actualiza sola.
-   Lo que él cambie en esas notas y fichas se reemplaza con la siguiente publicación.
-
-No viajan: comité de aula, claves de activación ni los datos propios del docente (nombre, firma, logo).
-Sí viajan: lista, evaluaciones, Inglés y Ed. Física, asistencia, fichas y datos de padres de esa aula.
+SUBIR A GITHUB (v3.13)
+1. Sube index.html, manifest-v313.json y sw-v313.js a la raíz del repositorio (reemplaza index.html).
+2. NO borres la carpeta icons/ ni favicon.ico.
+3. Borra del repositorio los antiguos manifest.json y sw.js.
+4. Espera unos minutos, abre la app con internet y recarga.
+No borres los "datos del sitio" del navegador: ahí están tus notas.
