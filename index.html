@@ -769,7 +769,7 @@ render();
 <script src="lib/jspdf.umd.min.js"></script><script>window.jspdf||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>')</script>
 <script id="sdmod">
 (function(){
-var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.18',build:'v3.18-20261226f',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
+var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.19',build:'v3.19-20261226g',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
 window.CFG=CFG;
 var q=function(s){return document.querySelector(s)};
 var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -1590,13 +1590,14 @@ window.__guardaFicha=function(st,barrera,apoyo,rec){
  if(!o)o={_solo:1};o.barrera=barrera;o.apoyo=apoyo;if(o._solo)o._recB=rec;else o.recomendaciones=((r,b)=>[String(r||'').split('Según las barreras identificadas:')[0].trim(),b].filter(Boolean).join('\n'))(o.recomendaciones,rec);
  try{localStorage.setItem(k,JSON.stringify(o))}catch(e){return 'No se pudo guardar en este celular.'}
  listo=false;return '✔ Guardado en la ficha de '+st.name+'.'};
-window.__guardaRasgos=function(st,x){
+window.__guardaRasgos=function(st,x,viejo){
  const m=armarFicha().match(/const DATA=([\s\S]*?);\r?\nconst TEXTS/);if(!m)return 'No se pudo abrir la ficha.';
  const A=JSON.parse(m[1]),dg=v=>String(v||'').replace(/\D/g,'').replace(/^0+/,'').slice(-8),c=dg(st.cod);
  let i=A.findIndex(y=>c&&dg(y.d)===c);if(i<0)i=A.findIndex(y=>norm(y.n)===norm(st.name));
  if(i<0)return 'No encontré la ficha de '+st.name+'.';
  const k=(DEFAULT?'ficha3_':'ficha3_'+ANIO+GRADO+SEC+'_')+i;
  let o=null;try{o=JSON.parse(localStorage.getItem(k))}catch(e){}
+ if(viejo&&!(o&&/Para acompañar su progreso|y, además,|También muestra/.test([o.fortalezas,o.debilidades,o.relacion].join(' '))))return '';
  if(!o)o={_solo:1};o._ext=x;
  try{localStorage.setItem(k,JSON.stringify(o))}catch(e){return 'No se pudo guardar en este celular.'}
  listo=false;return '✔ Guardado en la ficha de '+st.name+'.'};
@@ -1764,26 +1765,30 @@ var F=[[["cumple con responsabilidad las tareas que asume", "confiarle pequeños
 var $=function(i){return document.getElementById(i)},K='reg5e_rasgos'+(typeof SUF==='string'?SUF:''),DB={},cur='';
 try{DB=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 function pinta(){var a=DB[cur]||{};$('r5r').innerHTML='';$('r5q').innerHTML=G.map(function(g){return '<h3>'+g[1]+'</h3><textarea rows="2" data-d="'+g[0]+'" placeholder="Detalle propio (opcional)"></textarea>'+g[2].map(function(q,j){var k=g[0]+j;return '<label class="c"><input type="checkbox" data-k="'+k+'"'+(a[k]?' checked':'')+'> '+q.charAt(0).toUpperCase()+q.slice(1)+'</label>'}).join('')}).join('');[].forEach.call($('r5q').querySelectorAll('textarea'),function(z){z.value=a['d_'+z.dataset.d]||''})}
+function redacta(cur,a){var out={n:0};
+ var si=STU.findIndex(function(x){return String(x.id)===String(cur)}),st0=STU[si],nom=String(st0.name).split(',').pop().trim();
+ var INI=[[nom+' ','Se observa que '+nom+' ','En el día a día, '+nom+' '],['En su proceso, '+nom+' ','Por ahora, '+nom+' ','Se advierte que '+nom+' '],['En la convivencia, '+nom+' ','Al interactuar, '+nom+' ','Dentro del grupo, '+nom+' ']];
+ var CON=['Asimismo, ','A ello se suma que ','Por otro lado, ','De igual modo, ','Igualmente, ','También se aprecia que ','En otros momentos, ','Cabe señalar que ','Junto con ello, '];
+ var FIN=[['Para potenciar estas cualidades, al inicio del año escolar sería favorable ','Al comenzar las clases, se sugiere aprovechar estos talentos: ','El próximo docente puede impulsar estas fortalezas si opta por '],['Como apoyo, desde las primeras semanas conviene ','Para que siga avanzando, será útil ','Una buena ruta al empezar el año es '],['Para cuidar el clima del aula, se propone ','Con miras al nuevo grado, ayudará ','Desde tutoría se puede ']];
+ G.forEach(function(g,gi){var v=F[gi].filter(function(q,j){return a[g[0]+j]}),d=String(a['d_'+g[0]]||'').trim(),p=[];out.n+=v.length+(d?1:0);
+  v.forEach(function(q,j){p.push((j===0?INI[gi][si%3]:CON[(si+gi*3+j-1)%CON.length])+q[0]+'.')});
+  if(d)p.push((d.charAt(0).toUpperCase()+d.slice(1)).replace(/[.\s]*$/,'.'));
+  if(p.length&&gi<2)p.push('[NOTAS '+g[0]+']');
+  if(v.length){var r=v.slice(0,3).map(function(q){return q[1]});p.push(FIN[gi][(si+gi)%3]+(r.length>1?r.slice(0,-1).join('; ')+' y '+r[r.length-1]:r[0])+'.')}
+  out[g[0]]=p.length?'Observado por el docente: '+p.join(' '):''});
+ out.dif=!!(a.relacion5||a.relacion6||a.relacion7);return out}
 function abrir(){var L=typeof STU!=='undefined'?STU:[],s=$('r5s');if(!L.length){alert('Primero suba la lista de estudiantes.');return}
  s.innerHTML='';L.forEach(function(x){var o=document.createElement('option');o.value=x.id;o.textContent=x.name;s.appendChild(o)});if(cur)s.value=cur;cur=s.value;pinta();$('r5').className='on'}
 $('r5s').onchange=function(){cur=this.value;pinta()};$('r5x').onclick=function(){$('r5').className=''};
 $('r5q').oninput=function(e){var z=e.target,a=DB[cur]=DB[cur]||{};if(z.dataset.d)a['d_'+z.dataset.d]=z.value;else a[z.dataset.k]=z.checked;try{localStorage.setItem(K,JSON.stringify(DB))}catch(x){alert('No se pudo guardar en este celular.')}$('r5r').innerHTML=''};
 $('r5go').onclick=function(){var a=DB[cur]||{},n=0;
  $('r5r').innerHTML=G.map(function(g){return '<label>'+g[1]+'<textarea id="r5_'+g[0]+'" rows="10" style="width:100%"></textarea></label>'}).join('')+'<button class="act" id="r5c">Guardar en la ficha</button><p id="r5m" role="status"></p>';
- var si=STU.findIndex(function(x){return String(x.id)===String(cur)}),st0=STU[si],nom=String(st0.name).split(',').pop().trim();
- var INI=[[nom+' ','Se observa que '+nom+' ','En el día a día, '+nom+' '],['En su proceso, '+nom+' ','Por ahora, '+nom+' ','Se advierte que '+nom+' '],['En la convivencia, '+nom+' ','Al interactuar, '+nom+' ','Dentro del grupo, '+nom+' ']];
- var CON=['Asimismo, ','A ello se suma que ','Por otro lado, ','De igual modo, ','Igualmente, ','Se aprecia además que ','En otros momentos, ','Cabe señalar que ','Junto con ello, '];
- var FIN=[['Para potenciar estas cualidades, al inicio del año escolar sería favorable ','Al comenzar las clases, se sugiere aprovechar estos talentos: ','El próximo docente puede impulsar estas fortalezas si opta por '],['Como apoyo, desde las primeras semanas conviene ','Para que siga avanzando, será útil ','Una buena ruta al empezar el año es '],['Para cuidar el clima del aula, se propone ','Con miras al nuevo grado, ayudará ','Desde tutoría se puede ']];
- G.forEach(function(g,gi){var v=F[gi].filter(function(q,j){return a[g[0]+j]}),d=String(a['d_'+g[0]]||'').trim(),p=[];n+=v.length+(d?1:0);
-  v.forEach(function(q,j){p.push((j===0?INI[gi][si%3]:CON[(si+gi*3+j-1)%CON.length])+q[0]+'.')});
-  if(d)p.push((d.charAt(0).toUpperCase()+d.slice(1)).replace(/[.\s]*$/,'.'));
-  if(p.length&&gi<2)p.push('[NOTAS '+g[0]+']');
-  if(v.length){var r=v.map(function(q){return q[1]});p.push(FIN[gi][(si+gi)%3]+(r.length>1?r.slice(0,-1).join('; ')+' y, además, '+r[r.length-1]:r[0])+'.')}
-  $('r5_'+g[0]).value=p.length?'Observado por el docente: '+p.join(' '):''});
+ var T=redacta(cur,a);n=T.n;G.forEach(function(g){$('r5_'+g[0]).value=T[g[0]]});
  $('r5r').insertAdjacentHTML('afterbegin','<p>Donde dice [NOTAS], la ficha pondrá las áreas según sus calificaciones.</p>');
  $('r5c').onclick=function(){if(!n){$('r5m').textContent='Marque al menos una opción.';return}
   var st=STU.filter(function(x){return String(x.id)===String(cur)})[0];
   try{$('r5m').textContent=window.__guardaRasgos(st,{fortalezas:$('r5_fortalezas').value,debilidades:$('r5_debilidades').value,relacion:$('r5_relacion').value,dif:!!(a.relacion5||a.relacion6||a.relacion7)})}catch(e){$('r5m').textContent='No se pudo guardar: '+e.message}}};
+setTimeout(function(){try{(typeof STU!=='undefined'?STU:[]).forEach(function(s){var a=DB[String(s.id)];if(!a)return;var x=redacta(String(s.id),a);if(x.n){delete x.n;window.__guardaRasgos(s,x,1)}})}catch(e){}},1500);
 var b=document.createElement('button');b.id='br5';b.textContent='🌟 Fortalezas, debilidades y convivencia';b.onclick=abrir;document.querySelector('.bar').appendChild(b);
 })();
 </script>
@@ -1828,7 +1833,7 @@ window.addEventListener('load',function(){try{ordenar()}catch(e){}});
 })();
 </script>
 <script>
-const BUILD_ID='v3.18-20261226f';
+const BUILD_ID='v3.19-20261226g';
 (async function limpiarCacheYRegistrar(){
   /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
