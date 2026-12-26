@@ -769,7 +769,7 @@ render();
 <script src="lib/jspdf.umd.min.js"></script><script>window.jspdf||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>')</script>
 <script id="sdmod">
 (function(){
-var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.16',build:'v3.16-20261226d',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
+var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.17',build:'v3.17-20261226e',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
 window.CFG=CFG;
 var q=function(s){return document.querySelector(s)};
 var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -1406,7 +1406,9 @@ function load(){let o=null;try{o=JSON.parse(localStorage.getItem(key()))}catch(e
    if(a&&(!o.sfinal||o.sfinal===o._sfa)&&o.sfinal!==a){o.sfinal=a;ch=true}
    if(a&&o._sfa!==a){o._sfa=a;ch=true}
    if(ch)try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}
-  if(o._ext){const x=o._ext;['fortalezas','debilidades','relacion'].forEach(k=>{let b=String(o[k]||'').split('Observado por el docente:')[0].trim();if(k==='relacion'&&x.dif)b=b.replace('se relaciona de manera adecuada con sus compañeros','se relaciona con sus compañeros, con aspectos de convivencia por acompañar,');o[k]=[b,x[k]].filter(Boolean).join('\n')});delete o._ext;try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}
+  if(o._ext){const x=o._ext;['fortalezas','debilidades','relacion'].forEach(k=>{let b=String(o[k]||'').split('Observado por el docente:')[0].trim();if(k==='relacion'&&x.dif)b=b.replace('se relaciona de manera adecuada con sus compañeros','se relaciona con sus compañeros, con aspectos de convivencia por acompañar,');const na=AREAS.filter((n,i)=>Object.keys(o).some(q=>q.indexOf('area'+i+'_c')===0&&q.slice(-5)==='_nota'&&(k==='fortalezas'?o[q]==='AD':(o[q]==='B'||o[q]==='C'))));
+   const fr=na.length?(k==='fortalezas'?'Según sus calificaciones, destaca con nivel AD en: ':'Según sus calificaciones, requiere reforzar aprendizajes en: ')+na.join(', ')+'.':'';
+   const tx=String(x[k]||'').replace('[NOTAS '+k+']',fr).replace(/  +/g,' ').trim();o[k]=[b,tx].filter(Boolean).join('\n')});delete o._ext;try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}
   curSfa=o._sfa||'';
   fill(o)}
 document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target);save()});
@@ -1758,16 +1760,24 @@ var bar=document.querySelector('.bar'),bt=document.createElement('button');bt.id
 var G=[['fortalezas','Fortalezas e intereses',['muestra responsabilidad','participa en clase','muestra creatividad','persevera ante las dificultades','muestra solidaridad','muestra interés por la lectura','disfruta dibujar o crear','disfruta el deporte','muestra interés por la ciencia','expresa sus ideas con claridad']],
 ['debilidades','Debilidades o necesidades',['necesita apoyo para mantener la atención','necesita ganar confianza para participar','necesita apoyo para terminar sus tareas','necesita organizar mejor su tiempo y sus materiales','necesita reforzar la comprensión de lo que lee','necesita reforzar la resolución de problemas','necesita mejorar su asistencia o puntualidad','necesita apoyo para manejar sus emociones']],
 ['relacion','Relación con sus compañeros',['colabora en los trabajos en equipo','respeta los acuerdos de convivencia','comparte y juega en los recreos','ayuda a sus compañeros','dialoga para resolver desacuerdos','suele quedarse sin compañía','tiene desacuerdos frecuentes','necesita apoyo para integrarse al grupo']]];
+var F=[[["muestra responsabilidad al cumplir las tareas que asume", "darle pequeñas responsabilidades en el aula"], ["participa en clase aportando sus ideas y preguntas", "mantener espacios para que opine y explique"], ["muestra creatividad al proponer formas propias de resolver sus actividades", "ofrecerle retos abiertos"], ["persevera y vuelve a intentarlo cuando una actividad le resulta difícil", "reconocer su esfuerzo además del resultado"], ["muestra solidaridad y está dispuesto(a) a apoyar a quien lo necesita", "encargarle apoyo entre compañeros"], ["muestra interés por la lectura y por conocer nuevas historias e información", "facilitarle textos variados"], ["disfruta dibujar y crear, lo que le permite expresar lo que comprende", "usar el dibujo como apoyo para aprender"], ["disfruta del deporte y de las actividades de movimiento", "aprovechar el juego para reforzar el trabajo en equipo"], ["muestra interés por la ciencia y curiosidad por lo que ocurre a su alrededor", "proponerle experiencias de observación e indagación"], ["expresa sus ideas con claridad cuando conversa o expone", "darle oportunidades para exponer ante el aula"]], [["necesita apoyo para mantener la atención durante las actividades", "dar consignas breves y dividir el trabajo en pasos"], ["necesita ganar confianza para participar y compartir lo que piensa", "invitarle a participar primero en grupos pequeños y valorar sus aportes"], ["necesita apoyo para concluir las tareas que inicia", "fijar metas cortas y revisar sus avances"], ["necesita organizar mejor su tiempo y sus materiales", "establecer con la familia una rutina y una lista de útiles"], ["necesita reforzar la comprensión de lo que lee", "practicar lecturas breves con preguntas guiadas"], ["necesita reforzar la resolución de problemas", "trabajar con material concreto y esquemas"], ["necesita mejorar su asistencia o puntualidad para aprovechar las actividades", "coordinar con la familia y dar seguimiento"], ["necesita acompañamiento para reconocer y manejar sus emociones", "brindarle un espacio de escucha desde tutoría"]], [["colabora en los trabajos en equipo cumpliendo su parte", "asignarle distintos roles"], ["respeta los acuerdos de convivencia establecidos en el aula", "reconocer su ejemplo"], ["comparte y juega con sus compañeros durante los recreos", "mantener actividades de integración"], ["ayuda a sus compañeros cuando lo necesitan", "promover el trabajo en parejas"], ["busca dialogar para resolver los desacuerdos", "darle un papel en los acuerdos del grupo"], ["suele quedarse sin compañía en algunos momentos", "observar los recreos y formar equipos con compañeros afines"], ["presenta desacuerdos frecuentes con sus compañeros", "practicar el diálogo y la solución de conflictos desde tutoría"], ["necesita apoyo para integrarse al grupo", "acompañar su incorporación con un compañero guía"]]];
 var $=function(i){return document.getElementById(i)},K='reg5e_rasgos'+(typeof SUF==='string'?SUF:''),DB={},cur='';
 try{DB=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
-function pinta(){var a=DB[cur]||{};$('r5r').innerHTML='';$('r5q').innerHTML=G.map(function(g){return '<h3>'+g[1]+'</h3>'+g[2].map(function(q,j){var k=g[0]+j;return '<label class="c"><input type="checkbox" data-k="'+k+'"'+(a[k]?' checked':'')+'> '+q.charAt(0).toUpperCase()+q.slice(1)+'</label>'}).join('')}).join('')}
+function pinta(){var a=DB[cur]||{};$('r5r').innerHTML='';$('r5q').innerHTML=G.map(function(g){return '<h3>'+g[1]+'</h3><textarea rows="2" data-d="'+g[0]+'" placeholder="Detalle propio (opcional)"></textarea>'+g[2].map(function(q,j){var k=g[0]+j;return '<label class="c"><input type="checkbox" data-k="'+k+'"'+(a[k]?' checked':'')+'> '+q.charAt(0).toUpperCase()+q.slice(1)+'</label>'}).join('')}).join('');[].forEach.call($('r5q').querySelectorAll('textarea'),function(z){z.value=a['d_'+z.dataset.d]||''})}
 function abrir(){var L=typeof STU!=='undefined'?STU:[],s=$('r5s');if(!L.length){alert('Primero suba la lista de estudiantes.');return}
  s.innerHTML='';L.forEach(function(x){var o=document.createElement('option');o.value=x.id;o.textContent=x.name;s.appendChild(o)});if(cur)s.value=cur;cur=s.value;pinta();$('r5').className='on'}
 $('r5s').onchange=function(){cur=this.value;pinta()};$('r5x').onclick=function(){$('r5').className=''};
-$('r5q').onchange=function(e){(DB[cur]=DB[cur]||{})[e.target.dataset.k]=e.target.checked;try{localStorage.setItem(K,JSON.stringify(DB))}catch(x){alert('No se pudo guardar en este celular.')}$('r5r').innerHTML=''};
+$('r5q').oninput=function(e){var z=e.target,a=DB[cur]=DB[cur]||{};if(z.dataset.d)a['d_'+z.dataset.d]=z.value;else a[z.dataset.k]=z.checked;try{localStorage.setItem(K,JSON.stringify(DB))}catch(x){alert('No se pudo guardar en este celular.')}$('r5r').innerHTML=''};
 $('r5go').onclick=function(){var a=DB[cur]||{},n=0;
- $('r5r').innerHTML=G.map(function(g){return '<label>'+g[1]+'<textarea id="r5_'+g[0]+'" rows="5"></textarea></label>'}).join('')+'<button class="act" id="r5c">Guardar en la ficha</button><p id="r5m" role="status"></p>';
- G.forEach(function(g){var v=g[2].filter(function(q,j){return a[g[0]+j]});n+=v.length;$('r5_'+g[0]).value=v.length?'Observado por el docente: '+v.join('; ')+'.':''});
+ $('r5r').innerHTML=G.map(function(g){return '<label>'+g[1]+'<textarea id="r5_'+g[0]+'" rows="10" style="width:100%"></textarea></label>'}).join('')+'<button class="act" id="r5c">Guardar en la ficha</button><p id="r5m" role="status"></p>';
+ var st0=STU.filter(function(x){return String(x.id)===String(cur)})[0],nom=String(st0.name).split(',').pop().trim();
+ G.forEach(function(g,gi){var v=F[gi].filter(function(q,j){return a[g[0]+j]}),d=String(a['d_'+g[0]]||'').trim(),p=[];n+=v.length+(d?1:0);
+  v.forEach(function(q,j){p.push((j===0?nom+' ':j%2?'Además, ':'También ')+q[0]+'.')});
+  if(d)p.push((d.charAt(0).toUpperCase()+d.slice(1)).replace(/[.\s]*$/,'.'));
+  if(p.length&&gi<2)p.push('[NOTAS '+g[0]+']');
+  if(v.length)p.push('Para acompañar su progreso al inicio del año escolar, se recomienda '+v.map(function(q){return q[1]}).join('; ')+'.');
+  $('r5_'+g[0]).value=p.length?'Observado por el docente: '+p.join(' '):''});
+ $('r5r').insertAdjacentHTML('afterbegin','<p>Donde dice [NOTAS], la ficha pondrá las áreas según sus calificaciones.</p>');
  $('r5c').onclick=function(){if(!n){$('r5m').textContent='Marque al menos una opción.';return}
   var st=STU.filter(function(x){return String(x.id)===String(cur)})[0];
   try{$('r5m').textContent=window.__guardaRasgos(st,{fortalezas:$('r5_fortalezas').value,debilidades:$('r5_debilidades').value,relacion:$('r5_relacion').value,dif:!!(a.relacion5||a.relacion6||a.relacion7)})}catch(e){$('r5m').textContent='No se pudo guardar: '+e.message}}};
@@ -1815,7 +1825,7 @@ window.addEventListener('load',function(){try{ordenar()}catch(e){}});
 })();
 </script>
 <script>
-const BUILD_ID='v3.16-20261226d';
+const BUILD_ID='v3.17-20261226e';
 (async function limpiarCacheYRegistrar(){
   /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
