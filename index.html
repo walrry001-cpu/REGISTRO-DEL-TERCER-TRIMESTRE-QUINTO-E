@@ -769,7 +769,7 @@ render();
 <script src="lib/jspdf.umd.min.js"></script><script>window.jspdf||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>')</script>
 <script id="sdmod">
 (function(){
-var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.14',build:'v3.14-20261226b',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
+var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.15',build:'v3.15-20261226c',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
 window.CFG=CFG;
 var q=function(s){return document.querySelector(s)};
 var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -1394,7 +1394,7 @@ function fromActa(d){const o=fromActa0(d);applyEv(o,d);genEFI(o,d);return o}
 function load(){let o=null;try{o=JSON.parse(localStorage.getItem(key()))}catch(e){}
   const d=cur===''?null:DATA[cur];curSig=d&&d.sig||'';
   const REAU=/^area\d+_c\d+_(nota|desc)$/,VK=['fortalezas','debilidades','relacion','barrera','apoyo','recomendaciones'];
-  if(!o||o._solo){const s0=o;if(s0)delete s0._solo;o=cur===''?{anio:'2026',grado:'5.° grado'}:fromActa(d);o._auto={};Object.keys(o).forEach(k=>{if((REAU.test(k)||VK.indexOf(k)>=0)&&o[k])o._auto[k]=o[k]});if(s0){Object.assign(o,s0);try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}}
+  if(!o||o._solo){const s0=o;if(s0)delete s0._solo;o=cur===''?{anio:'2026',grado:'5.° grado'}:fromActa(d);o._auto={};Object.keys(o).forEach(k=>{if((REAU.test(k)||VK.indexOf(k)>=0)&&o[k])o._auto[k]=o[k]});if(s0){Object.assign(o,s0);if(o._recB){o.recomendaciones=((r,b)=>[String(r||'').split('Según las barreras identificadas:')[0].trim(),b].filter(Boolean).join('\n'))(o.recomendaciones,o._recB);delete o._recB}try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}}
   else if(!o._auto){/* ficha guardada con una versión anterior: lo que hay ahora se toma como automático; desde aquí lo que edites a mano queda protegido */
    o._auto={};Object.keys(o).forEach(k=>{if((REAU.test(k)||VK.indexOf(k)>=0)&&typeof o[k]==='string'&&o[k])o._auto[k]=o[k]});try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}
   const au=o._auto;curAuto=au;
@@ -1427,7 +1427,7 @@ function sugVII(o){const fl=[];COMP.forEach((a,i)=>a[1].forEach((c,k)=>{const n=
  return{barrera:b.join(' '),apoyo:a.join(' '),recomendaciones:r.join(' ')}}
 $('#bVII').onclick=()=>{if(!confirm('Se completarán Barreras, Apoyos y Recomendaciones de TODOS los estudiantes a partir de sus notas. Solo se llenan los campos que estén vacíos. ¿Continuar?'))return;
  const c0=cur;let n=0;const sin=[];
- DATA.forEach((d,i)=>{cur=String(i);let o=null;try{o=JSON.parse(localStorage.getItem(key()))}catch(e){}if(!o||o._solo){const s0=o;o=fromActa(d);if(s0){delete s0._solo;Object.assign(o,s0)}}
+ DATA.forEach((d,i)=>{cur=String(i);let o=null;try{o=JSON.parse(localStorage.getItem(key()))}catch(e){}if(!o||o._solo){const s0=o;o=fromActa(d);if(s0){delete s0._solo;Object.assign(o,s0);if(o._recB){o.recomendaciones=((r,b)=>[String(r||'').split('Según las barreras identificadas:')[0].trim(),b].filter(Boolean).join('\n'))(o.recomendaciones,o._recB);delete o._recB}}}
   if(!COMP.some((a,ai)=>a[1].some((c,k)=>o['area'+ai+'_c'+k+'_nota']))){sin.push(d.n);return}
   const g=sugVII(o);let ch=false;['barrera','apoyo','recomendaciones'].forEach(k=>{if(!(o[k]||'').trim()&&g[k]){o[k]=g[k];ch=true}});
   if(ch){n++;if(d.sig)o._sig=d.sig;try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}});
@@ -1576,7 +1576,7 @@ async function subirEfi(files){TOUCH.clear();const lg=$('tlog');lg.style.display
  }catch(x){out.push(`<p class="er">✖ ${f.name}: ${x.message}</p>`)}}
  saveEfi();resumen=false;lg.innerHTML=out.join('')+'<p class="ok"><b>💾 Guardado.</b> Quedó grabado en este celular y no se borra al actualizar la app.</p><p><b>Listo.</b> Los niveles y las conclusiones descriptivas ya están en cada ficha (al abrir al estudiante se actualizan solos). Revisa la pestaña <b>Resumen</b> para ver los niveles cargados.</p><p style="color:var(--mut);font-size:11px">Toca aquí para ocultar este mensaje.</p>';lg.onclick=()=>{lg.style.display='none'};cerrarDatos();abrirFicha(true);notaTr()}
 function notaTr(){const e=Object.keys(efiFicha()).length;$('tnote').textContent=STU.length+' estudiantes · '+GRADO+'.° “'+SEC+'” · '+ANIO+(e?' · Inglés/E. Física: '+e+' con evaluación':'')}
-window.__guardaFicha=function(st,barrera,apoyo){
+window.__guardaFicha=function(st,barrera,apoyo,rec){
  const m=armarFicha().match(/const DATA=([\s\S]*?);\r?\nconst TEXTS/);if(!m)return 'No se pudo abrir la ficha.';
  const A=JSON.parse(m[1]),dg=v=>String(v||'').replace(/\D/g,'').replace(/^0+/,'').slice(-8),c=dg(st.cod);
  let i=A.findIndex(x=>c&&dg(x.d)===c);if(i<0)i=A.findIndex(x=>norm(x.n)===norm(st.name));
@@ -1584,7 +1584,7 @@ window.__guardaFicha=function(st,barrera,apoyo){
  const k=(DEFAULT?'ficha3_':'ficha3_'+ANIO+GRADO+SEC+'_')+i;
  let o=null;try{o=JSON.parse(localStorage.getItem(k))}catch(e){}
  if(o&&((o.barrera||'').trim()||(o.apoyo||'').trim())&&!confirm('La ficha de '+st.name+' ya tiene texto en barrera o apoyo. ¿Reemplazarlo?'))return 'No se cambió la ficha.';
- if(!o)o={_solo:1};o.barrera=barrera;o.apoyo=apoyo;
+ if(!o)o={_solo:1};o.barrera=barrera;o.apoyo=apoyo;if(o._solo)o._recB=rec;else o.recomendaciones=((r,b)=>[String(r||'').split('Según las barreras identificadas:')[0].trim(),b].filter(Boolean).join('\n'))(o.recomendaciones,rec);
  try{localStorage.setItem(k,JSON.stringify(o))}catch(e){return 'No se pudo guardar en este celular.'}
  listo=false;return '✔ Guardado en la ficha de '+st.name+'.'};
 function abrirFicha(forzar){const f=JSON.stringify(evalFicha())+JSON.stringify(efiFicha())+JSON.stringify(VII)+JSON.stringify(padresDatos());if(!listo||forzar||f!==firma){$('tfr').srcdoc=armarFicha();listo=true;firma=f}}
@@ -1700,6 +1700,7 @@ var B=[['Accesibilidad',[
 ['¿Los docentes del aula coordinan poco sobre su caso?','poca coordinación entre docentes','acordar apoyos comunes e informar al docente del próximo grado'],
 ['¿Las interrupciones o el desorden afectan su concentración?','organización del aula que dispersa la atención','usar rutinas visibles y un espacio ordenado de trabajo'],
 ['¿Pierde clases sin un plan para recuperarlas?','falta de un plan de recuperación','preparar fichas de recuperación y registrar avances']]]];
+var R=[["ubicarlo desde el inicio del año donde vea y escuche bien", "verificar al iniciar el año que cuente con útiles y textos", "entregar lecturas adaptadas y aumentar su extensión poco a poco", "acordar con la familia un horario y lugar de estudio posibles", "hacer seguimiento de su asistencia desde marzo"], ["reforzar acuerdos de buen trato y observar sus relaciones en el aula", "plantearle metas claras y reconocer cada avance", "darle un rol en los equipos y rotarlo", "encargarle tareas que pueda resolver por sí mismo", "reunirse con la familia al inicio del año y acordar compromisos"], ["planificar actividades por pasos, respetando su ritmo", "enseñar con material concreto, imágenes y ejemplos", "diseñar actividades con distintos niveles de reto", "evaluar de forma oral, gráfica, práctica y escrita", "darle retroalimentación frecuente y personal"], ["programar un refuerzo semanal desde el primer bimestre", "organizar parejas de apoyo y grupos flexibles", "compartir esta ficha con los docentes que lo atiendan", "establecer rutinas visibles y un espacio ordenado", "definir cómo recuperará las clases que pierda"]];
 var $=function(i){return document.getElementById(i)},suf=(typeof SUF==='string'?SUF:''),K='reg5e_barreras'+suf,DB={},cur='';
 try{DB=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
 function rec(){return DB[cur]||(DB[cur]={n:'',a:{}})}
@@ -1718,17 +1719,18 @@ $('b4q').onclick=function(e){var b=e.target.closest('button');if(!b)return;rec()
 $('b4x').onclick=function(){$('b4').className=''};
 $('b4go').onclick=function(){var a=(DB[cur]||{a:{}}).a,n=Object.keys(a).length;
  if(n<20){$('b4r').innerHTML='<p><b>Faltan '+(20-n)+' preguntas por responder.</b></p>';return}
- var h='<h3>Resultado</h3>',txt=[],apo=[];
- B.forEach(function(g,i){var p=0,bs=[],as=[];g[1].forEach(function(q,j){var v=a[i+'_'+j];p+=v;if(v){bs.push(q[1]+(v===1?' (a veces)':''));as.push(q[2])}});
+ var h='<h3>Resultado</h3>',txt=[],apo=[],reco=[];
+ B.forEach(function(g,i){var p=0,bs=[],as=[],rs=[];g[1].forEach(function(q,j){var v=a[i+'_'+j];p+=v;if(v){bs.push(q[1]+(v===1?' (a veces)':''));as.push(q[2]);rs.push(R[i][j])}});
   var niv=p>=5?'Alta':p>=2?'Media':p?'Leve':'No se observa';
   h+='<div>'+g[0]+': <b>'+niv+'</b> ('+p+' de 10)<progress max="10" value="'+p+'" style="width:100%"></progress></div>';
-  if(p){txt.push([p,'Barreras '+g[0].toLowerCase()+': '+bs.join('; ')+'.']);apo.push([p,as.join('; ')+'.'])}});
+  if(p){txt.push([p,'Barreras '+g[0].toLowerCase()+': '+bs.join('; ')+'.']);apo.push([p,as.join('; ')+'.']);reco.push([p,rs.join('; ')+'.'])}});
  var s=function(L,v){L.sort(function(x,y){return y[0]-x[0]});return L.length?L.map(function(x){return x[1]}).join('\n'):v};
- $('b4r').innerHTML=h+'<p><b>Revise antes de guardar</b></p><label>Barrera educativa<textarea id="b4t" rows="8"></textarea></label><label>Apoyo educativo<textarea id="b4a" rows="8"></textarea></label><button class="act" id="b4c">Guardar en la ficha</button><p id="b4m" role="status"></p>';
+ $('b4r').innerHTML=h+'<p><b>Revise antes de guardar</b></p><label>Barrera educativa<textarea id="b4t" rows="8"></textarea></label><label>Apoyo educativo<textarea id="b4a" rows="8"></textarea></label><label>Recomendaciones para el nuevo grado<textarea id="b4e" rows="8"></textarea></label><button class="act" id="b4c">Guardar en la ficha</button><p id="b4m" role="status"></p>';
  $('b4t').value=s(txt,'No se observan barreras con la información registrada.');
  $('b4a').value=s(apo,'Mantener el acompañamiento y observar su progreso.');
+ $('b4e').value='Según las barreras identificadas: '+s(reco,'continuar el acompañamiento y observar su progreso.');
  $('b4c').onclick=function(){var st=STU.filter(function(x){return String(x.id)===String(cur)})[0];
-  try{$('b4m').textContent=window.__guardaFicha(st,$('b4t').value,$('b4a').value)}catch(e){$('b4m').textContent='No se pudo guardar: '+e.message}}};
+  try{$('b4m').textContent=window.__guardaFicha(st,$('b4t').value,$('b4a').value,$('b4e').value)}catch(e){$('b4m').textContent='No se pudo guardar: '+e.message}}};
 var bar=document.querySelector('.bar'),bt=document.createElement('button');bt.id='bb4';bt.textContent='🧩 Identificar barreras';bt.onclick=abrir;bar.appendChild(bt);
 })();
 </script>
@@ -1773,7 +1775,7 @@ window.addEventListener('load',function(){try{ordenar()}catch(e){}});
 })();
 </script>
 <script>
-const BUILD_ID='v3.14-20261226b';
+const BUILD_ID='v3.15-20261226c';
 (async function limpiarCacheYRegistrar(){
   /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
