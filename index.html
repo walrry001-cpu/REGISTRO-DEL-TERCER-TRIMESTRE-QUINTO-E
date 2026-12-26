@@ -7,7 +7,7 @@
 setTimeout(function(){if(document.getElementById('gate')&&!document.getElementById('lic')){var d=document.createElement('div');d.id='gatemsg';d.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#111;padding:24px;font:16px Arial,sans-serif';d.innerHTML='<h3>No se pudo verificar la autorización</h3><p>Cierra el aplicativo y ábrelo de nuevo, con internet. Si sigue igual, avisa al autor.</p>';(document.body||document.documentElement).appendChild(d)}},12000);</script>
 <script>/* Limpieza de datos viejos (una sola vez por versión). Corre ANTES de cargar la app. NO toca notas, asistencia ni listas. */
 </script>
-<link rel="manifest" href="manifest-v315.json">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1d4ed8">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -125,15 +125,15 @@ button.grn2{border:2px solid #15803d!important;color:#166534!important;font-weig
 <label class="btn cel">📒 <span id="rftxt">Subir registro oficial (Excel)</span><input id="rf" type="file" accept=".xlsx" hidden></label>
 <label class="btn pri"><span id="lftxt">👥 Subir lista de estudiantes</span><input id="lf" type="file" accept=".xlsx,.docx,.pdf,.csv,.txt" hidden></label><button id="ld" style="display:none">🗑 Borrar lista</button><button id="lr" style="display:none">↩ Lista original</button>
 
-<label class="btn pri">📎 Subir asistencia SIAGIE (todos los meses)<input id="af" type="file" accept="application/pdf" multiple hidden></label><button id="ev" class="grn2">🗂 Evaluaciones subidas (ver / quitar)</button><button id="gr" class="pri">📝 Generar informe técnico pedagógico</button><button id="dc">📋 Ver asistencia SIAGIE (sección VII)</button><button id="tr" class="pri">🎓 Trayectoria educativa (Anexo 3)</button><button id="ex">📊 Exportar / abrir en Excel</button><button id="ax">📒 Registro auxiliar (Excel)</button><button id="cl" class="dng">🗑 Borrar todo</button></div>
+<label class="btn pri">📎 Subir asistencia SIAGIE (todos los meses)<input id="af" type="file" accept="application/pdf" multiple hidden></label><button id="ev" class="grn2">🗂 Evaluaciones subidas (ver / quitar)</button><button id="gr" class="pri">📝 Generar informe técnico pedagógico</button><button id="dc">📋 Ver asistencia SIAGIE (sección VII)</button><button id="tr" class="pri">🎓 Trayectoria educativa (Anexo 3)</button><button id="ex">📊 Exportar / abrir en Excel</button><button id="ax">📒 Registro auxiliar (Excel)</button><button id="bkd">💾 Descargar respaldo COMPLETO</button><label class="btn" id="bkrl">📥 Restaurar respaldo<input id="bkr" type="file" accept=".json,application/json" hidden></label><button id="cl" class="dng">🗑 Borrar todo</button></div>
 <div id="ew"><div class="tb"><button id="ecl">✖ Cerrar</button><button id="eall" class="dng">🗑 Quitar todas las evaluaciones</button><span id="enote"></span></div><div id="ebody"></div></div>
 <div id="dw"><div class="tb"><button id="dcl">✖ Cerrar</button><span id="dlog"></span></div><div id="dbody"></div></div>
-<div id="tw"><div class="tb"><button id="tcl">✖ Cerrar</button><button id="tf" class="on">🎓 Ficha</button><button id="ts">📊 Resumen</button><button id="tmore" title="Descargar listas y cargar Inglés / Educación Física">⚙ Datos ▾</button></div><div id="tdat"><button id="tcsv" title="Lista de estudiantes en formato CSV (se abre en Excel)">⬇ Descargar CSV (Excel)</button><button id="tjs" title="Copia de respaldo de los estudiantes en formato JSON">⬇ Descargar respaldo (JSON)</button><button id="tefi" class="azul">📤 Evaluaciones de Inglés y Educación Física</button><input id="tefif" type="file" accept=".pdf,.xlsx,.docx,.csv,.txt" multiple hidden><button id="tgu" class="azul" style="background:#157347;border-color:#0f5132">💾 GUARDAR todo lo subido (Inglés, Ed. Física y demás)</button><button id="tefqi" class="dng">🗑 Borrar Inglés</button><button id="tefqf" class="dng">🗑 Borrar Ed. Física</button><button id="tefq" class="dng">🗑 Borrar ambas</button><button id="tvii" class="azul">🧩 Fortalezas, dificultades, relación, barreras, apoyos y recomendaciones (PDF, Excel o Word de todo el aula)</button><button type="button" onclick="a3Plantilla()">⬇ Descargar plantilla Anexo 3</button><button type="button" onclick="a3Borrar()" style="color:#c0392b">🗑 Borrar marcas (II y V)</button><input id="tviif" type="file" accept=".pdf,.xlsx,.docx,.csv,.txt" multiple hidden><button id="tpad" class="azul" title="Edad, padre y madre de cada estudiante (Excel del SIAGIE). Reemplaza lo anterior.">👨‍👩‍👧 Datos de padres de familia (Excel)</button><input id="tpadf" type="file" accept=".xlsx" hidden></div><div id="tnote">29 estudiantes de la nómina</div><div id="tlog"></div><iframe id="tfr" title="Ficha de trayectoria educativa"></iframe><div id="tsm"></div></div>
+<div id="tw"><div class="tb"><button id="tcl">✖ Cerrar</button><button id="tf" class="on">🎓 Ficha</button><button id="ts">📊 Resumen</button><button id="tmore" title="Descargar listas y cargar Inglés / Educación Física">⚙ Datos ▾</button></div><div id="tdat"><button id="tcsv" title="Lista de estudiantes en formato CSV (se abre en Excel)">⬇ Descargar CSV (Excel)</button><button id="tjs" title="Copia de respaldo de los estudiantes en formato JSON">⬇ Descargar respaldo (JSON)</button><button id="tefi" class="azul">📤 Evaluaciones de Inglés y Educación Física</button><input id="tefif" type="file" accept=".pdf,.xlsx,.docx,.csv,.txt" multiple hidden><button id="tgu" class="azul" style="background:#157347;border-color:#0f5132">💾 GUARDAR todo lo subido (Inglés, Ed. Física y demás)</button><button id="tefqi" class="dng">🗑 Borrar Inglés</button><button id="tefqf" class="dng">🗑 Borrar Ed. Física</button><button id="tefq" class="dng">🗑 Borrar ambas</button><button id="tvii" class="azul">🧩 Fortalezas, dificultades, relación, barreras, apoyos y recomendaciones (PDF, Excel o Word de todo el aula)</button><input id="tviif" type="file" accept=".pdf,.xlsx,.docx,.csv,.txt" multiple hidden><button id="tpad" class="azul" title="Edad, padre y madre de cada estudiante (Excel del SIAGIE o el archivo privado .json). Reemplaza lo anterior.">👨‍👩‍👧 Datos de padres de familia (Excel o archivo .json)</button><input id="tpadf" type="file" accept=".xlsx,.json" hidden></div><div id="tnote">29 estudiantes de la nómina</div><div id="tlog"></div><iframe id="tfr" title="Ficha de trayectoria educativa"></iframe><div id="tsm"></div></div>
 <div id="rw"><div class="tb"><button id="rpr">🖨 Imprimir / Guardar PDF</button><button id="rcl">✖ Cerrar</button><span id="rnote"></span></div><div id="rep" contenteditable="true"></div></div>
 <div id="log"></div><div class="th"><b>Nota = promedio de las evaluaciones.</b> C: menos de B <input id="thB" type="number"> % · B: desde ese % · A: desde <input id="thA" type="number"> % hasta 100 % · <b>AD: más de 100 %</b> (5 base + 1 adicional = 120 %; en Matemática 3 base + 1 adicional = 133 %) <button id="thGo">Recalcular</button></div><div class="tabs" id="tabs"></div><div class="wrap" id="tb"></div><div class="leg" id="lg"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="lib/pdf.min.js"></script><script>window.pdfjsLib||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"><\/script>')</script>
+<script src="lib/exceljs.min.js"></script><script>window.ExcelJS||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"><\/script>')</script>
+<script src="lib/mammoth.browser.min.js"></script><script>window.mammoth||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"><\/script>')</script>
 <script>
 const D={"areas": [{"sheet": "0001-ART Y CULT", "name": "ARTE Y CULTURA", "comps": [["01", "Aprecia de manera crítica manifestaciones artístico-culturales"], ["02", "Crea proyectos desde los lenguajes artísticos"]]}, {"sheet": "0004-CIENC TEC", "name": "CIENCIA Y TECNOLOGÍA", "comps": [["01", "Indaga mediante métodos científicos para construir sus conocimientos"], ["02", "Explica el mundo físico basándose en conocimientos sobre los seres vivos; materia y energía; biodiversidad, Tierra y Universo"], ["03", "Diseña y construye soluciones tecnológicas para resolver problemas de su entorno"]]}, {"sheet": "0005-COMU", "name": "COMUNICACIÓN", "comps": [["01", "Se comunica oralmente en su lengua materna"], ["02", "Lee diversos tipos de textos escritos en su lengua materna"], ["03", "Escribe diversos tipos de textos en su lengua materna"]]}, {"sheet": "035-EREL", "name": "EDUCACIÓN RELIGIOSA", "comps": [["01", "Construye su identidad como persona humana, amada por Dios, digna, libre y trascendente, comprendiendo la doctrina de su propia religión, abierto al diálogo con las que le son cercanas"], ["02", "Asume la experiencia del encuentro personal y comunitario con Dios en su proyecto de vida en coherencia con su creencia religiosa"]]}, {"sheet": "063-MATE", "name": "MATEMÁTICA", "comps": [["01", "Resuelve problemas de cantidad"], ["02", "Resuelve problemas de regularidad, equivalencia y cambio"], ["03", "Resuelve problemas de forma, movimiento y localización"], ["04", "Resuelve problemas de gestión de datos e incertidumbre"]]}, {"sheet": "067-PPSS", "name": "PERSONAL SOCIAL", "comps": [["01", "Construye su identidad"], ["02", "Convive y participa democráticamente en la búsqueda del bien común"], ["03", "Construye interpretaciones históricas"], ["04", "Gestiona responsablemente el espacio y el ambiente"], ["05", "Gestiona responsablemente los recursos económicos"]]}, {"sheet": "0006-DESEN TIC", "name": "SE DESENVUELVE EN ENTORNOS VIRTUALES GENERADOS POR LAS TIC", "comps": [["01", "Se desenvuelve en entornos virtuales generados por las TIC"]]}, {"sheet": "0007-GEST AUTO", "name": "GESTIONA SU APRENDIZAJE DE MANERA AUTÓNOMA", "comps": [["01", "Gestiona su Aprendizaje de manera autónoma"]]}], "studs": [], "pre": {}};const AREAS=D.areas,ANIO=(()=>{try{return localStorage.getItem('reg5e_anio')||'2026'}catch(e){return'2026'}})(),GRADO=(()=>{try{return localStorage.getItem('reg5e_grado')||'5'}catch(e){return'5'}})(),SEC=(()=>{try{return localStorage.getItem('reg5e_sec')||'E'}catch(e){return'E'}})(),
 ORD=['primer','segundo','tercer','cuarto','quinto','sexto'][+GRADO-1]||'quinto',ORDC=ORD[0].toUpperCase()+ORD.slice(1),CICLO=+GRADO<=2?'III':+GRADO<=4?'IV':'V',
@@ -185,9 +185,12 @@ const $=id=>document.getElementById(id);
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];}for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
 const STK=STU.map(s=>norm(s.name.replace(',',' ')).split(' '));
-function findStu(name){const t=norm(name).split(' ');let best=-1,bs=0;
- STK.forEach((r,i)=>{const used=new Set();let m=0;for(const w of t){let bj=-1;r.forEach((x,j)=>{if(used.has(j))return;if(x===w||(w.length>3&&lev(x,w)<=1))bj=bj<0||x===w?j:bj});if(bj>=0){used.add(bj);m++}}
-  const sc=m/Math.max(t.length,r.length);if(sc>bs){bs=sc;best=i}});
+function findStu(name){const t=norm(name).split(' ');let best=-1,bs=0,emp=false;
+ STK.forEach((r,i)=>{const used=new Set();let m=0,fz=0;for(const w of t){let bj=-1;r.forEach((x,j)=>{if(used.has(j))return;if(x===w||(w.length>3&&lev(x,w)<=1))bj=bj<0||x===w?j:bj});if(bj>=0){used.add(bj);m++;if(r[bj]!==w)fz++}}
+  let sc=m/Math.max(t.length,r.length);if(fz>0)sc=Math.min(sc,0.99);/* con letras distintas nunca cuenta como exacta */
+  if(sc>bs){bs=sc;best=i;emp=false}else if(sc===bs&&sc>0)emp=true});
+ findStu.sc=bs;/* 1 = coincidencia exacta; menos de 1 = aproximada */
+ if(emp&&bs<1)return -1;/* dos estudiantes igual de parecidos: no se adivina, se avisa como no encontrado */
  return bs>=0.75?best:-1}
 function findComp(comp,area){const t=norm(comp);let hits=[];
  AREAS.forEach((a,ai)=>a.comps.forEach(c=>{const n=norm(c[1]);if(n===t||n.includes(t)||t.includes(n))hits.push([ai,c[0]])}));
@@ -212,8 +215,9 @@ function parse(lines){const o={recs:[]};let cr=null;const H=/^(.+?)(?: \[Fila [A
 function apply(o,fn){const L=[];const tgt=findComp(o.comp||'',o.area);
  if(!tgt||!o.recs.length){L.push(`<p class="er">✖ ${fn}: no se reconoció la competencia${o.comp?' “'+o.comp+'”':''} o no hay resultados.</p>`);return L}
  if(!isoF(o.fecha))o.fecha='11 de noviembre de '+ANIO;
- const [ai,cc]=tgt,sh=AREAS[ai].sheet,iso=isoF(o.fecha)||(ANIO+'-11-11');let up=0,same=0,nf=[];S[sh]=S[sh]||{};
+ const [ai,cc]=tgt,sh=AREAS[ai].sheet,iso=isoF(o.fecha)||(ANIO+'-11-11');let up=0,same=0,nf=[],dud=[];S[sh]=S[sh]||{};
  for(const r of o.recs){const si=findStu(r.name);if(si<0){nf.push(r.name);continue}
+  if(findStu.sc<1)dud.push(r.name+' → '+STU[si].name);
   const id=String(STU[si].id);S[sh][id]=S[sh][id]||{};let c=S[sh][id][cc];const antes=c?c.nl:'';
   if(!c)c=S[sh][id][cc]={evs:[]};
   c.evs=(c.evs||[]).filter(x=>x.iso!==iso);c.evs.push({iso,date:o.fecha||'',pct:r.pct,sc:r.sc,nl:r.nl,txt:r.txt,rec:!!o.rec});
@@ -221,7 +225,8 @@ function apply(o,fn){const L=[];const tgt=findComp(o.comp||'',o.area);
   if(c.nl!==antes)up++;else same++}
  save();cur=ai;addLog(o,sh,cc);if(up)bump();
  L.push(`<p class="ok">✔ ${fn} → ${AREAS[ai].name} · ${cc} ${AREAS[ai].comps.find(c=>c[0]===cc)[1]} (${o.fecha||''}): ${up} actualizados, ${same} sin cambio.</p>`);
- if(nf.length)L.push(`<p class="wr">⚠ No encontrados en la lista: ${nf.join('; ')}</p>`);return L}
+ if(nf.length)L.push(`<p class="wr">⚠ No encontrados en la lista: ${nf.join('; ')}</p>`);
+ if(dud.length)L.push(`<p class="wr">⚠ Coincidencia aproximada, revísala (nombre del archivo → estudiante): ${dud.join('; ')}</p>`);return L}
 const extOf=f=>((f.name.split('.').pop())||'').toLowerCase();
 const clean=t=>String(t==null?'':t).replace(/\s+/g,' ').trim();
 function cellTxt(cell){let v=cell.value;if(v==null)return'';if(typeof v==='object'){if(v instanceof Date)return v.toISOString().slice(0,10);if(v.richText)v=v.richText.map(t=>t.text).join('');else if(v.result!=null)v=v.result;else if(v.text!=null)v=v.text;else v=''}return clean(v)}
@@ -570,7 +575,7 @@ async function genAux(){try{
 }catch(e){alert('No se pudo generar el registro auxiliar: '+e.message+'. Verifica tu conexión a internet.')}}
 $('ax').onclick=genAux;
 
-(async()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(await(await fetch('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js')).blob())}catch(e){try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}catch(_){}}})();
+(async()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(await(await fetch('lib/pdf.worker.min.js').then(r=>{if(!r.ok)throw 0;return r}).catch(()=>fetch('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'))).blob())}catch(e){try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}catch(_){}}})();
 DOCS=DOCS.filter(x=>x&&typeof x.mes==='string');
 const MS=[['m03','Marzo',/\bmarzo\b/],['m04','Abril',/\babril\b/],['m05','Mayo',/\bmayo\b/],['m06','Junio',/\bjunio\b/],['m07','Julio',/\bjulio\b/],['m08','Agosto',/\bagosto\b/],['m09','Setiembre',/\bse[pt]+iembre\b/],['m10','Octubre',/\boctubre\b/],['m11','Noviembre',/\bnoviembre\b/],['m12','Diciembre',/\bdiciembre\b/]];
 const nrm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -760,11 +765,11 @@ $('thGo').onclick=()=>{const b=+$('thB').value,a=+$('thA').value;if(!(b>0&&b<a&&
  Object.values(S).forEach(ar=>Object.values(ar).forEach(st=>Object.values(st).forEach(recompute)));save();bump();render()};
 render();
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="lib/html2canvas.min.js"></script><script>window.html2canvas||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>')</script>
+<script src="lib/jspdf.umd.min.js"></script><script>window.jspdf||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>')</script>
 <script id="sdmod">
 (function(){
-var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.12',build:'v3.12-20261221g',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
+var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.13',build:'v3.13-20261226a',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
 window.CFG=CFG;
 var q=function(s){return document.querySelector(s)};
 var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -1333,7 +1338,7 @@ const growAll=()=>{document.querySelectorAll('textarea').forEach(grow);printMirr
 function printMirror(){document.querySelectorAll('textarea').forEach(t=>{let d=t.nextElementSibling;if(!d||!d.classList||!d.classList.contains('pt')){d=document.createElement('div');d.className='pt';t.after(d)}d.textContent=t.value})}
 window.addEventListener('beforeprint',printMirror);document.addEventListener('input',printMirror);try{matchMedia('print').addEventListener('change',e=>{if(e.matches)printMirror()})}catch(e){}
 function fill(o){fields().forEach(f=>{const k=f.dataset.k,v=o[k];if(f.type==='checkbox')f.checked=Array.isArray(v)&&v.includes(f.value);else if(f.type==='radio')f.checked=v===f.value;else f.value=v??''});growAll()}
-let curSig='',curSfa='';function save(){try{const c=collect();if(curSig)c._sig=curSig;if(curSfa)c._sfa=curSfa;localStorage.setItem(key(),JSON.stringify(c));const t=$('#toast');t.classList.add('on');clearTimeout(save.t);save.t=setTimeout(()=>t.classList.remove('on'),900)}catch(e){}}
+let curSig='',curSfa='',curAuto={};function save(){try{const c=collect();if(curSig)c._sig=curSig;if(curSfa)c._sfa=curSfa;if(Object.keys(curAuto).length)c._auto=curAuto;localStorage.setItem(key(),JSON.stringify(c));const t=$('#toast');t.classList.add('on');clearTimeout(save.t);save.t=setTimeout(()=>t.classList.remove('on'),900)}catch(e){}}
 function edadMar(f){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(f||'');if(!m)return'';const y=parseInt(($('#anio')||{}).value,10)||new Date().getFullYear();let e=y-(+m[1]);if(+m[2]>3)e--;return e>=0&&e<30?e+' años':''}
 function lblPad(n,c){return n?(n+(c?' – Cel. '+c:'')):''}
 function fromActa0(d){
@@ -1388,31 +1393,27 @@ function genEFI(o,d){if(!d)return;[4,6].forEach(a=>[0,1,2].forEach(k=>{const nk=
 function fromActa(d){const o=fromActa0(d);applyEv(o,d);genEFI(o,d);return o}
 function load(){let o=null;try{o=JSON.parse(localStorage.getItem(key()))}catch(e){}
   const d=cur===''?null:DATA[cur];curSig=d&&d.sig||'';
-  if(!o)o=cur===''?{anio:'2026',grado:'5.° grado'}:fromActa(d);
-  else if(d&&d.sig&&(o._sig!==d.sig||(d.efi&&Object.keys(d.efi).some(function(k){return o[k]!==d.efi[k]})))){/* llegaron evaluaciones nuevas (registro o Inglés/E. Física): se actualizan solo niveles y conclusiones */
-   const n=fromActa(d);Object.keys(n).forEach(k=>{if(/^area\d+_c\d+_(nota|desc)$/.test(k)&&n[k])o[k]=n[k]});o._sig=d.sig;try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}
-  if(d&&d.vii&&o._viisig!==d.viisig){[['f','fortalezas'],['d','debilidades'],['c','relacion'],['b','barrera'],['a','apoyo'],['r','recomendaciones']].forEach(p=>{if(d.vii[p[0]])o[p[1]]=d.vii[p[0]]});{const m=d.vii.m||{},au=fromActa(d),vac=v=>!v||(Array.isArray(v)&&!v.length);Object.keys(m).forEach(k=>{if(k.endsWith('_obs'))return;const ob=k+'_obs';
-   if(vac(o[k])||(['asiste','puntual','justif'].includes(k)&&o[k]===au[k])){o[k]=m[k];o[ob]=m[ob]}else if(String(o[k])===String(m[k])&&!o[ob])o[ob]=m[ob]})}o._viisig=d.viisig;try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}
+  const REAU=/^area\d+_c\d+_(nota|desc)$/,VK=['fortalezas','debilidades','relacion','barrera','apoyo','recomendaciones'];
+  if(!o){o=cur===''?{anio:'2026',grado:'5.° grado'}:fromActa(d);o._auto={};Object.keys(o).forEach(k=>{if((REAU.test(k)||VK.indexOf(k)>=0)&&o[k])o._auto[k]=o[k]})}
+  else if(!o._auto){/* ficha guardada con una versión anterior: lo que hay ahora se toma como automático; desde aquí lo que edites a mano queda protegido */
+   o._auto={};Object.keys(o).forEach(k=>{if((REAU.test(k)||VK.indexOf(k)>=0)&&typeof o[k]==='string'&&o[k])o._auto[k]=o[k]});try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}
+  const au=o._auto;curAuto=au;
+  if(o&&d&&d.sig&&(o._sig!==d.sig||(d.efi&&Object.keys(d.efi).some(function(k){return o[k]!==d.efi[k]})))){/* llegaron evaluaciones nuevas (registro o Inglés/E. Física): se actualizan niveles y conclusiones, salvo lo que editaste a mano */
+   const n=fromActa(d);Object.keys(n).forEach(k=>{if(REAU.test(k)&&n[k]){const c0=o[k];if(!c0||c0===au[k]||c0===n[k]){o[k]=n[k];au[k]=n[k]}}});o._sig=d.sig;try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}
+  if(d&&d.vii&&o._viisig!==d.viisig){[['f','fortalezas'],['d','debilidades'],['c','relacion'],['b','barrera'],['a','apoyo'],['r','recomendaciones']].forEach(p=>{const v=d.vii[p[0]],k=p[1];if(v){const c0=o[k];if(!c0||c0===au[k]||c0===v){o[k]=v;au[k]=v}}});o._viisig=d.viisig;try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}
   if(d){const n=fromActa(d),a=n.sfinal||'';let ch=false;
    ['edad','padre','madre','dni'].forEach(k=>{if(!o[k]&&n[k]){o[k]=n[k];ch=true}});
    if(a&&(!o.sfinal||o.sfinal===o._sfa)&&o.sfinal!==a){o.sfinal=a;ch=true}
    if(a&&o._sfa!==a){o._sfa=a;ch=true}
    if(ch)try{localStorage.setItem(key(),JSON.stringify(o))}catch(e){}}
-  if(d){const au=fromActa(d);['asiste','puntual','justif'].forEach(k=>{if(o[k]===undefined&&au[k]){o[k]=au[k];o[k+'_obs']=au[k+'_obs']||''}})}
-  [["asiste", ["Siempre", "Ocasionalmente", "Casi nunca"], ["Asiste con regularidad a clases.", "Tiene algunas inasistencias que interrumpen su avance.", "Falta con frecuencia y pierde actividades importantes."]], ["puntual", ["Siempre", "Ocasionalmente", "Casi nunca"], ["Llega a la hora y está en el aula antes de empezar la clase.", "Algunos días llega tarde. Conviene coordinar la hora de salida de casa.", "Llega tarde con frecuencia y se pierde el inicio de las actividades."]], ["justif", ["Siempre", "Ocasionalmente", "Casi nunca"], ["La familia justifica las faltas o tardanzas.", "Justifica solo algunas veces.", "Casi nunca se justifican las faltas o tardanzas."]]].forEach(([k,L,T])=>{const n=L.indexOf(o[k]),p=o[k+'_obs']||'';if(n<0||(p&&!p.includes(' asistencias,')))return;const t=k==='asiste'&&p.match(/Total [^\n]*/);o[k+'_obs']=T[n]+(t?' '+t[0]:'')});
   curSfa=o._sfa||'';
   fill(o)}
 document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target);save()});
 window.addEventListener('beforeprint',growAll);
-sel.onchange=()=>{cur=sel.value;load();titular()};
-/* al imprimir o guardar como PDF, el archivo se propone con el nombre del estudiante */
-const TITULO=document.title;let TOP=null;try{TOP=window.parent.document.title}catch(e){}
-function titular(){const n=$('[data-k=nombre]').value.replace(/[\\/:*?"<>|.,]+/g,' ').trim().replace(/\s+/g,' ');const t=n?'Anexo 3 - '+n:'';
- document.title=t||TITULO;try{if(TOP!==null)window.parent.document.title=t||TOP}catch(e){}}
-window.addEventListener('beforeprint',titular);
-$('#bPrint').onclick=()=>{titular();window.print()};
+sel.onchange=()=>{cur=sel.value;load()};
+$('#bPrint').onclick=()=>{const n=$('[data-k=nombre]').value.trim();if(n)document.title='Ficha de trayectoria - '+n;window.print()};
 $('#bClear').onclick=()=>{if(!confirm('¿Borrar todo lo escrito en esta ficha?'))return;try{localStorage.removeItem(key())}catch(e){}load()};
-$('#bSync').onclick=()=>{if(cur==='')return;const d=DATA[cur];if(!d||!((d.ev&&Object.keys(d.ev).length)||(d.efi&&Object.keys(d.efi).length))){alert('Este estudiante aún no tiene evaluaciones en el registro ni de Inglés / Educación Física.');return}const o=fromActa(d),c=collect();Object.keys(o).forEach(k=>{if(/^area\d+_c\d+_(nota|desc)$/.test(k))c[k]=o[k]});fill(c);save()};
+$('#bSync').onclick=()=>{if(cur==='')return;const d=DATA[cur];if(!d||!((d.ev&&Object.keys(d.ev).length)||(d.efi&&Object.keys(d.efi).length))){alert('Este estudiante aún no tiene evaluaciones en el registro ni de Inglés / Educación Física.');return}const o=fromActa(d),c=collect();Object.keys(o).forEach(k=>{if(/^area\d+_c\d+_(nota|desc)$/.test(k)){c[k]=o[k];curAuto[k]=o[k]}});fill(c);save()};
 function sugVII(o){const fl=[];COMP.forEach((a,i)=>a[1].forEach((c,k)=>{const n=o['area'+i+'_c'+k+'_nota'];if(n==='B'||n==='C')fl.push(c[0]+' ('+n+')')}));
  const as=o.asiste==='Casi nunca'||o.asiste==='Ocasionalmente',pu=o.puntual==='Casi nunca'||o.puntual==='Ocasionalmente',b=[],a=[],r=[];
  if(fl.length)b.push('Nivel «en proceso» o «en inicio» en: '+fl.join('; ')+'.');
@@ -1437,7 +1438,7 @@ load();
 </html>
 </script>
 <script type="text/plain" id="datosFicha">[]</script>
-<script type="text/plain" id="datosPadres">{"79423027": {"f": "2015-12-11", "n": "ARIAS QUIROZ ABNER WILLAM", "dni": "79423027", "p": "ARIAS ROMERO WILIAM", "pc": "", "q": "QUIROZ VERA YULIN MARILIN", "qc": ""}, "79426120": {"f": "2015-12-13", "n": "BAZAN DURAN VIKTOR VALERIO", "dni": "79426120", "p": "BAZAN TORRES ALCIDES VALERIO", "pc": "", "q": "DURAN RASCO RUTH", "qc": "960827596"}, "79157450": {"f": "2015-05-29", "n": "CADENILLAS CACHI DAYANA MELANY", "dni": "79157450", "p": "CADENILLAS VIGO HUGO CESAR", "pc": "976660436", "q": "CACHI FAICHIN MARLENY", "qc": "976834675"}, "79577381": {"f": "2016-03-21", "n": "CALLE ACUÑA CINTHYA LISETH", "dni": "79577381", "p": "CALLE CAMPOS JESUS", "pc": "", "q": "ACUÑA YACOPAICO MARIA ESPERANZA", "qc": ""}, "79275705": {"f": "2015-09-04", "n": "CAMACHO SANCHEZ HELEN ALISSON", "dni": "79275705", "p": "CAMACHO SALDAÑA WILY TONY", "pc": "", "q": "SANCHEZ ALCANTARA FLOR ALICIA", "qc": ""}, "79468086": {"f": "2016-01-11", "n": "CERQUIN COTRINA ADRIANA LUCIA", "dni": "79468086", "p": "CERQUIN JULCAMORO CESAR ANDRES", "pc": "", "q": "COTRINA ALIAGA RENE ERESVITA", "qc": "981 367 783"}, "79513315": {"f": "2016-02-09", "n": "CHAVEZ RUBIO ANGIE JHAREN", "dni": "79513315", "p": "CHAVEZ ALVARADO ARTURO", "pc": "", "q": "RUBIO CRUZADO DEISY JACKELINE", "qc": ""}, "79458932": {"f": "2016-01-01", "n": "CORTEZ HUACCHA DEYSI NATALI", "dni": "79458932", "p": "CORTEZ QUIROZ DEMETRIO", "pc": "978865219", "q": "HUACCHA CAHUANA MARIA DOLORES", "qc": "990710331"}, "79419761": {"f": "2015-12-08", "n": "CUSQUISIBAN CHUQUILIN YORDAN ANDREE", "dni": "79419761", "p": "CUSQUISIBAN CHINGAY SEGUNDO MARCIAL", "pc": "", "q": "CHUQUILIN MENDOZA VILMA MARUJA", "qc": "916 272 723 / 935241495"}, "79402773": {"f": "2015-11-26", "n": "FERNANDEZ MORENO ERIKA THAMARA", "dni": "79402773", "p": "FERNANDEZ VASQUEZ ELDER", "pc": "", "q": "MORENO FLORES MAGALI", "qc": ""}, "79431734": {"f": "2015-12-17", "n": "HERRERA UTANI FRANCO SNAYDER", "dni": "79431734", "p": "HERRERA BECERRA BENJAMIN FRANCO", "pc": "960975083", "q": "UTANI GUTIÉRREZ GABRIELA MILAGROS", "qc": "902837229"}, "79405857": {"f": "2015-11-28", "n": "HUINGO CUEVA DEYSI YHAKELIN", "dni": "79405857", "p": "HUINGO ROJAS CLEMENTE", "pc": "974664503", "q": "CUEVA CORTEZ ROSA LILIANA", "qc": "928 121 280 / 974005984"}, "79112970": {"f": "2015-05-17", "n": "LARIOS VILLAR IAN", "dni": "79112970", "p": "LARIOS ABANTO JUAN DANIEL", "pc": "951244147", "q": "VILLAR TAPIA FIORELA JACKELINE", "qc": "941 166 620"}, "79199158": {"f": "2015-06-30", "n": "LOPEZ BARBOZA ESMERALDA YAMILETH", "dni": "79199158", "p": "LOPEZ CABRERA RONALD", "pc": "952052285", "q": "BARBOZA LOPEZ MARIA ANGELICA", "qc": "977 372 442"}, "79515552": {"f": "2016-02-10", "n": "LOPEZ CERCADO JIMENA SARAY", "dni": "79515552", "p": "LOPEZ JULCA HENRY", "pc": "", "q": "CERCADO YACUPAICO IRMA", "qc": ""}, "79296909": {"f": "2015-09-18", "n": "LOPEZ RAFAEL RUTH JHAMELY", "dni": "79296909", "p": "LOPEZ VASQUEZ SEGUNDO JUAN", "pc": "", "q": "RAFAEL REYES LUCIA GUADALUPE", "qc": ""}, "79104645": {"f": "2015-05-12", "n": "MARIN MARIN MIKEL ANDRE", "dni": "79104645", "p": "MARIN RODRIGUEZ OSCAR", "pc": "901493061", "q": "MARIN ZELADA CARMEN EDITH", "qc": "931 062 343"}, "79351500": {"f": "2015-10-25", "n": "MEDINA HUAMAN CALEB MOISES", "dni": "79351500", "p": "MEDINA VILLANUEVA MAXIMILIANO", "pc": "993785081", "q": "HUAMAN SALAZAR DE MEDINA ERMILA", "qc": "954202063"}, "79284491": {"f": "2015-09-10", "n": "MENDOZA MENDOZA LOGAHN JAHILIM", "dni": "79284491", "p": "MENDOZA PEREZ LEYMAN HAYLIM", "pc": "981841927", "q": "MENDOZA URBINA CARMEN DEL ROCIO", "qc": "900467310"}, "79481482": {"f": "2016-01-04", "n": "ORIHUELA MUÑOZ ILLARI ALEJANDRA", "dni": "79481482", "p": "ORIHUELA ROJAS JOSE ALEJANDRO", "pc": "931893186", "q": "MUÑOZ SANCHEZ ANGELA", "qc": "980778652"}, "79078605": {"f": "2015-04-15", "n": "PORTAL LINARES RAJ NICOLAS", "dni": "79078605", "p": "PORTAL CONTRERAS JAIME HUMBERTO", "pc": "949 337 229", "q": "LINARES ORTIZ DE PORTAL MARIA ELENA", "qc": "965 177 639"}, "79305645": {"f": "2015-09-22", "n": "QUITO LULAYCO EDWIN RODRIGO", "dni": "79305645", "p": "QUITO VASQUEZ EDWIN WILMAN", "pc": "910101489", "q": "LULAYCO CHUQUIMANGO MARÍA ELVIRA", "qc": "940970421"}, "79154270": {"f": "2015-06-11", "n": "SILVA CALUA MATHIAS JAMIR", "dni": "79154270", "p": "SILVA GALLARDO JORGE", "pc": "", "q": "CALUA RAMIREZ DORIS", "qc": ""}, "30600018": {"f": "2015-11-30", "n": "SULCA QUISPE MARÍA DE LOS ANGELES", "dni": "79407841", "p": "SULCA MARIÑAS LUIS MARINO", "pc": "", "q": "QUISPE YAÑEZ BEATRIZ MARGARITA", "qc": "934442040"}, "79407841": {"f": "2015-11-30", "n": "SULCA QUISPE MARÍA DE LOS ANGELES", "dni": "79407841", "p": "SULCA MARIÑAS LUIS MARINO", "pc": "", "q": "QUISPE YAÑEZ BEATRIZ MARGARITA", "qc": "934442040"}, "79481603": {"f": "2016-01-19", "n": "TERRONES INFANTE KEYLA JUDITH", "dni": "79481603", "p": "TERRONES TOLEDO LUIS ALBERTO", "pc": "", "q": "INFANTE CARHUANAMBO BLANCA ISABEL", "qc": "938 637 171"}, "79321569": {"f": "2015-10-04", "n": "VASQUEZ AGUILAR DAYVSON ZURIEL", "dni": "79321569", "p": "VASQUEZ SANCHEZ JESUS MANUEL", "pc": "", "q": "AGUILAR CACHAY BADY", "qc": "923187320"}, "79224921": {"f": "2015-08-01", "n": "VASQUEZ PORTAL DOMINICK FABRIZIO", "dni": "79224921", "p": "VASQUEZ VILLANUEVA FRANKLIN JHUNNIOR", "pc": "", "q": "PORTAL LINARES MERCEDES MALORY", "qc": "964365235 965177639"}, "79143572": {"f": "2015-05-31", "n": "VELASQUEZ BUENO ANTONI NEYMAR", "dni": "79143572", "p": "VELASQUEZ MALAVER ELMER ALEXANDER", "pc": "960 945 420", "q": "BUENO BRIONES MARIA ERLITA", "qc": ""}, "79549116": {"f": "2016-02-11", "n": "VILLANUEVA JARA THAMARA SARAI", "dni": "79549116", "p": "VILLANUEVA VILLENA EMILIO", "pc": "976151592", "q": "JARA CUEVA MARIA ERLITA", "qc": "951003755 / 951003755"}}</script>
+<script type="text/plain" id="datosPadres">{}</script>
 <script type="text/plain" id="datosJson">[]</script>
 <script type="text/plain" id="datosCsv">N,DNI,Nombres
 </script>
@@ -1473,42 +1474,17 @@ function tablaVII(hojas){const R={};hojas.forEach(sh=>{const rows=sh.rows.map(r=
   if(!H)return;let si=-1;for(const c of cells){if(c&&c.split(' ').length>=2&&c.length<=60){const q=findStu(c);if(q>=0){si=q;break}}}
   if(si<0)return;R[si]=R[si]||{};cells.forEach((c,j)=>{if(H[j]&&c)R[si][H[j]]=c})})});return R}
 window.__vii={bloquesVII,tablaVII,headVII};
-const A3={"B":[{"k":"particip","t":"Participa en actividades","o":["Siempre","Ocasionalmente","Casi nunca"],"f":[["La familia asiste cuando se le convoca y colabora en las actividades del aula.","Responde a las convocatorias y apoya lo que el aula necesita."],["La familia participa algunas veces; conviene invitarla con anticipación.","Asiste en ciertas ocasiones. Falta que su presencia sea más constante."],["La familia casi no asiste a las actividades. Hay que buscar otro horario o forma de convocarla.","Su participación es muy escasa y se necesita conversar con ella."]]},{"k":"comun","t":"Comunicación docente-familia","o":["Siempre","Ocasionalmente","Casi nunca"],"f":[["Hay diálogo constante sobre los avances del aprendizaje.","La familia pregunta por los avances y responde a los avisos."],["La comunicación se da sobre todo en las reuniones.","Se conversa de vez en cuando; hace falta más seguimiento."],["Es difícil comunicarse con la familia. Se requiere acordar un medio de contacto.","Casi no responde a los avisos ni consulta por los avances."]]},{"k":"afect","t":"Situación familiar afectó","o":["Sí, en aprendizajes y comportamiento","Sí, solo en comportamiento","No ha sido afectado"],"f":[["La situación en casa ha influido en sus aprendizajes y en su conducta. Necesita acompañamiento.","Se notan efectos de la situación familiar al aprender y al convivir."],["La situación en casa se refleja en su comportamiento, no en sus aprendizajes.","Ha habido cambios de conducta ligados a lo que vive en casa."],["No se observa que la situación familiar afecte su desempeño.","Se desenvuelve sin dificultades atribuibles a su situación familiar."]]},{"k":"apoyof","t":"Apoyo de la familia","o":["Siempre","Ocasionalmente","Casi nunca"],"f":[["En casa acompañan sus tareas y su comportamiento.","Recibe apoyo constante y cumple lo que se le encarga."],["El apoyo en casa es irregular; a veces quedan tareas pendientes.","Recibe ayuda en algunos momentos. Conviene fijar un horario de estudio."],["Recibe muy poco apoyo en casa y necesita más acompañamiento en la escuela.","La familia casi no revisa sus tareas. Se requiere un compromiso."]]},{"k":"asiste","t":"Asiste regularmente","o":["Siempre","Ocasionalmente","Casi nunca"],"f":[["Asiste con regularidad a clases.","Su asistencia ha sido constante."],["Tiene algunas inasistencias que interrumpen su avance.","Falta en ocasiones y debe ponerse al día."],["Falta con frecuencia y pierde actividades importantes.","Sus inasistencias son reiteradas; se requiere compromiso de la familia."]]},{"k":"puntual","t":"Llega puntualmente","o":["Siempre","Ocasionalmente","Casi nunca"],"f":[["Llega a la hora y está en el aula antes de empezar la clase.","Es puntual al ingresar a la escuela y al aula."],["Algunos días llega tarde. Conviene coordinar la hora de salida de casa.","Registra algunas tardanzas."],["Llega tarde con frecuencia y se pierde el inicio de las actividades.","Sus tardanzas son reiteradas; se necesita apoyo de la familia."]]},{"k":"justif","t":"Justifica faltas o tardanzas","o":["Siempre","Ocasionalmente","Casi nunca"],"f":[["La familia justifica las faltas o tardanzas.","Cuando falta o llega tarde, la familia informa el motivo."],["Justifica solo algunas veces.","No siempre se comunica el motivo de la falta o tardanza."],["Casi nunca se justifican las faltas o tardanzas.","La familia no suele informar el motivo."]]}],"V":{"XX ":"Vive con su madre y su padre.","X  ":"Vive con su madre.","X X":"Vive con su madre y otro familiar o cuidador."," X ":"Vive con su padre."," XX":"Vive con su padre y otro familiar o cuidador.","  X":"Vive con otro familiar o cuidador.","XXX":"Vive con sus padres y otro familiar o cuidador."},"T":[["f","Fortalezas"],["d","Dificultades"],["c","Relación con compañeros"],["b","Barreras"],["a","Apoyos"],["r","Recomendaciones"]]};
-const A3H=['N.°','Estudiante','Madre','Padre','Otro familiar','Observación: vive con',...A3.B.flatMap(q=>[q.t,'Observación: '+q.t]),...A3.T.map(t=>t[1])];
-const a3n=s=>norm(String(s).replace(',',' '));
-const a3eq=(a,b)=>{const x=a3n(a).split(' '),y=a3n(b).split(' ');return x.length===y.length&&x.every((w,i)=>w===y[i]||(w.length>3&&lev(w,y[i])<=1))};
-function a3Borrar(){if(!confirm('¿Borrar las marcas y observaciones de las secciones II y V de todos los estudiantes? No se puede deshacer.'))return;
- $('tfr').srcdoc='';listo=false;setTimeout(()=>{const pre=DEFAULT&&!HAYLISTA?'ficha3_':'ficha3_'+ANIO+GRADO+SEC+'_';
- Object.keys(localStorage).forEach(k=>{if(!k.startsWith(pre)||!/^\d{1,2}$/.test(k.slice(pre.length)))return;try{const o=JSON.parse(localStorage.getItem(k));['vive','particip','comun','afect','apoyof','asiste','puntual','justif'].forEach(c=>{delete o[c];delete o[c+'_obs']});delete o._viisig;localStorage.setItem(k,JSON.stringify(o))}catch(e){}});
- STU.forEach(s=>{const v=VII[String(s.id)];if(v)delete v.m});saveVii();
- const lg=$('tlog');lg.style.display='block';lg.innerHTML='<p class="ok">✔ Marcas borradas. Ya puedes subir la plantilla de nuevo.</p>';if($('tw').classList.contains('on'))abrirFicha(true)},200)}
-async function a3Plantilla(){if(!STU.length){alert('Primero sube la lista de estudiantes.');return}
- const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Plantilla',{views:[{state:'frozen',xSplit:2,ySplit:3}]});
- ws.addRow(['Anexo 3 – Elige las marcas en las columnas amarillas. No cambies grado, sección ni nombres.']);ws.addRow(['Grado',String(GRADO),'Sección',SEC,'Año',String(ANIO)]);ws.addRow(A3H);
- STU.forEach((s,i)=>{const n=i+4,r=ws.addRow([i+1,s.name]);
-  const v=Object.entries(A3.V).map(([k,t])=>`IF(AND(C${n}="${k[0].trim()}",D${n}="${k[1].trim()}",E${n}="${k[2].trim()}"),"${t}",`).join('');
-  r.getCell(6).value={formula:v+'""'+')'.repeat(7)};
-  [3,4,5].forEach(c=>a3m(r.getCell(c),['X']));
-  A3.B.forEach((q,j)=>{const c=7+j*2,m=r.getCell(c);a3m(m,q.o);const L=m.address;r.getCell(c+1).value={formula:q.o.map((o,x)=>`IF(${L}="${o}","${q.f[x][i%2]}",`).join('')+'""'+')'.repeat(q.o.length)}})});
- ws.columns.forEach((c,i)=>{c.width=i==0?6:i==1?38:i<5?9:28;c.alignment={wrapText:true,vertical:'top'}});ws.getRow(3).font={bold:true};
- bajar(`Anexo3_${GRADO}${SEC}_${ANIO}.xlsx`,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',await wb.xlsx.writeBuffer())}
-function a3m(c,o){c.dataValidation={type:'list',allowBlank:true,showErrorMessage:true,formulae:['"'+(o[0].includes(',')?'':o.join(','))+'"']};if(o[0].includes(','))c.dataValidation.formulae=['Listas!$A$1:$A$3'];c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF2CC'}};
- const wb=c.worksheet.workbook;if(!wb.getWorksheet('Listas')){const l=wb.addWorksheet('Listas',{state:'hidden'});A3.B[2].o.forEach(x=>l.addRow([x]))}}
-function a3Leer(sh){const p=sh.find(s=>s.name==='Plantilla'),R=p&&p.rows;
- if(!R||!R[2]||A3H.some((t,i)=>R[2][i]!==t))throw new Error('no es la plantilla del Anexo 3. Usa «Descargar plantilla».');
- const g=R[1];if(parseInt(g[1])!==parseInt(GRADO)||a3n(g[3])!==a3n(SEC)||String(g[5]).trim()!==String(ANIO))throw new Error(`es de ${g[1]}.° “${g[3]}” ${g[5]} y el app está en ${GRADO}.° “${SEC}” ${ANIO}. No se cargó.`);
- const out={},mal=[];R.slice(3).forEach(r=>{if(!r[1])return;let i=STU.findIndex(s=>a3n(s.name)===a3n(r[1]));if(i<0){const c=STU.map((s,j)=>a3eq(s.name,r[1])?j:-1).filter(j=>j>=0);if(c.length===1)i=c[0]}if(i<0||out[i]){mal.push(r[1]);return}
-  const x={},m={};A3.T.forEach((t,j)=>x[t[0]]=r[20+j]||'');
-  const k=[2,3,4].map(c=>String(r[c]||'').trim()?'X':' ').join('');if(k.trim()){m.vive=['Madre','Padre','Otro familiar o cuidador'].filter((_,j)=>k[j]==='X');m.vive_obs=r[5]||A3.V[k]}
-  A3.B.forEach((q,j)=>{const v=String(r[6+j*2]||'').trim();if(!v)return;const n=q.o.indexOf(v);if(n<0)throw new Error(`marca no válida «${v}» en ${r[1]}.`);m[q.k]=v;m[q.k+'_obs']=r[7+j*2]||q.f[n][i%2]});
-  x.m=m;out[i]=x});
- const falt=STU.filter((s,i)=>!out[i]).map(s=>s.name);
- if(mal.length||falt.length)throw new Error('los nombres no coinciden. '+(mal.length?'Sobran o se repiten: '+mal.join('; ')+'. ':'')+(falt.length?'Faltan: '+falt.join('; ')+'.':''));
- return out}
-async function subirVII(files){const lg=$('tlog');lg.style.display='block';const out=[];
- for(const f of files){try{if(extOf(f)!=='xlsx')throw new Error('solo se admite la plantilla Excel.');const R=a3Leer(await readXlsx(f));
-  Object.keys(R).forEach(i=>{VII[String(STU[i].id)]=R[i]});saveVii();out.push(`<p class="ok">✔ ${f.name}: cargado para ${STU.length} estudiantes.</p>`)}catch(x){out.push(`<p class="er">✖ ${f.name}: ${x.message}</p>`)}}
- listo=false;lg.innerHTML=out.join('');if($('tw').classList.contains('on'))abrirFicha(true)}
+async function subirVII(files){const lg=$('tlog');lg.style.display='block';lg.innerHTML='<p>Procesando…</p>';const out=[];let tot=0;
+ for(const f of files){try{
+  let R={};if(extOf(f)==='xlsx'){const sh=await readXlsx(f);R=tablaVII(sh);if(!Object.keys(R).length)R=bloquesVII(rowsToLines(sh))}else R=bloquesVII(await getLines(f));
+  let n=0;Object.keys(R).forEach(si=>{const v=R[si],x={};['b','a','r','f','d','c'].forEach(k=>{if(v[k]&&v[k].trim())x[k]=v[k].trim()});if(!Object.keys(x).length)return;const id=String(STU[si].id);VII[id]=Object.assign({},VII[id],x);n++});
+  tot+=n;out.push(n?`<p class="ok">✔ ${f.name}: texto leído para ${n} estudiantes.</p>`:`<p class="er">✖ ${f.name}: no se encontraron los títulos «Fortalezas», «Dificultades», «Relación», «Barrera», «Apoyo» o «Recomendaciones» debajo del nombre de cada estudiante (o como encabezados de columna en Excel). Si es un PDF escaneado (imagen), no se puede leer.</p>`)
+ }catch(x){out.push(`<p class="er">✖ ${f.name}: ${x.message}</p>`)}}
+ saveVii();const falt=STU.filter(s=>{const v=VII[String(s.id)];return !(v&&(v.b||v.a||v.r||v.f||v.d||v.c))}).map(s=>s.name);
+ if(tot&&falt.length)out.push(`<p class="wr">⚠ Sin texto en el archivo (${falt.length}): ${falt.join('; ')}. Para ellos puedes usar «⚡ Sugerir VII y VIII» dentro de la ficha.</p>`);
+ listo=false;lg.innerHTML=out.join('')+(tot?'<p><b>Listo.</b> Abre la ficha de cada estudiante: III, VII y VIII ya están llenos y puedes editarlos.</p>':'')+'<p style="color:var(--mut);font-size:11px">Toca aquí para ocultar este mensaje.</p>';
+ if($('tw').classList.contains('on'))abrirFicha(true)}
+
 function bajar(n,m,t){const b=new Blob([t],{type:m});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function parseCsv(t){const R=[];let r=[],c='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==','){r.push(c);c=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);c='';R.push(r);r=[]}else c+=ch}if(c||r.length){r.push(c);R.push(r)}return R}
 const E=x=>String(x).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
@@ -1553,12 +1529,12 @@ function putNivel(st,a,k,nl){const id=String(st.id);TOUCH.add(id+'|'+a+'_'+k);EF
 const LVL=/^(AD|A|B|C)$/i;
 /* Lee tablas (Excel, Word, PDF): una fila por estudiante; los niveles AD/A/B/C pueden estar en celdas separadas, con columnas de conclusión entre ellas */
 function tablaEfi(hojas,fname){
- const cnt={4:new Set(),6:new Set()},nf=new Set();let sinArea=false,supuesto=false,filasEst=0;
+ const cnt={4:new Set(),6:new Set()},nf=new Set(),dud=new Set();let sinArea=false,supuesto=false,filasEst=0;
  const fa=areasEn(fname),aF=fa.length===1?fa[0]:-1;
  hojas.forEach(sh=>{const rows=sh.rows.map(r=>r.map(x=>clean(x)));const filas=[];let first=-1;
   rows.forEach((cells,i)=>{const short=cells.filter(x=>x&&!LVL.test(x)&&!/^\d+$/.test(x)&&x.length<=60);let si=-1;
-   for(const c of short){if(c.split(' ').length>=2){const q=findStu(c);if(q>=0){si=q;break}}}
-   if(si<0&&short.length){const q=findStu(short.join(' '));if(q>=0)si=q}
+   for(const c of short){if(c.split(' ').length>=2){const q=findStu(c);if(q>=0){si=q;if(findStu.sc<1)dud.add(c+' → '+STU[q].name);break}}}
+   if(si<0&&short.length){const q=findStu(short.join(' '));if(q>=0){si=q;if(findStu.sc<1)dud.add(short.join(' ')+' → '+STU[q].name)}}
    if(si>=0){if(first<0)first=i;filas.push([si,cells])}
    else if(cells.some(x=>LVL.test(x))&&short.join(' ').split(' ').length>=3&&!/\b(area|competencia|total|evaluad|promedio|porcentaje|resumen|nivel de logro|apellidos|estudiante|leyenda|logro)/.test(norm(short.join(' '))))nf.add(short.join(' ').slice(0,60))});
   filasEst+=filas.length;if(!filas.length)return;
@@ -1575,7 +1551,7 @@ function tablaEfi(hojas,fname){
    if(res.length===1&&detComp(res[0].a,H[lv[0][0]]||'')<0&&!/(?:^|\s)0?[123](?:\s|$)/.test(H[lv[0][0]]||'')){[0,1,2].forEach(k=>{putNivel(STU[si],res[0].a,k,res[0].nl)})}
    else res.forEach(x=>{if(x.k>=0&&x.k<3)putNivel(STU[si],x.a,x.k,x.nl)});
    res.forEach(x=>cnt[x.a].add(si))})});
- return{cnt:{4:cnt[4].size,6:cnt[6].size},nf:[...nf],sinArea,supuesto,filasEst,hojas:hojas.map(h=>h.name).filter(Boolean)}}
+ return{cnt:{4:cnt[4].size,6:cnt[6].size},nf:[...nf],dud:[...dud],sinArea,supuesto,filasEst,hojas:hojas.map(h=>h.name).filter(Boolean)}}
 window.__tablaEfi=tablaEfi;window.__efi=()=>EFI;
 async function subirEfi(files){TOUCH.clear();const lg=$('tlog');lg.style.display='block';lg.innerHTML='<p>Procesando…</p>';const out=[];
  for(const f of files){try{
@@ -1585,8 +1561,8 @@ async function subirEfi(files){TOUCH.clear();const lg=$('tlog');lg.style.display
    let a=detArea((o.area||'')+' '+(o.comp||''));if(a<0)a=detArea(f.name);if(a<0)a=detArea(lines.slice(0,12).join(' '));const k=a<0?-1:detComp(a,o.comp);
    if(a<0||k<0){out.push(`<p class="er">✖ ${f.name}: no se reconoció si es de Inglés o de Educación Física, o la competencia “${o.comp||''}”.</p>`);continue}
    if(!isoF(o.fecha))o.fecha='11 de noviembre de '+ANIO;const iso=isoF(o.fecha)||(ANIO+'-11-11');const nf=[];let n=0;
-   o.recs.forEach(r=>{const si=findStu(r.name);if(si<0){nf.push(r.name);return}putInforme(STU[si],a,k,r,iso,o.fecha,o.rec);n++});hechos++;
-   out.push(`<p class="ok">✔ ${f.name} → ${NOMA[a]} · ${o.comp||''}: ${n} estudiantes.</p>`);if(nf.length)out.push(`<p class="wr">⚠ No encontrados en la lista: ${nf.join('; ')}</p>`)}
+   const dd=[];o.recs.forEach(r=>{const si=findStu(r.name);if(si<0){nf.push(r.name);return}if(findStu.sc<1)dd.push(r.name+' → '+STU[si].name);putInforme(STU[si],a,k,r,iso,o.fecha,o.rec);n++});hechos++;
+   out.push(`<p class="ok">✔ ${f.name} → ${NOMA[a]} · ${o.comp||''}: ${n} estudiantes.</p>`);if(nf.length)out.push(`<p class="wr">⚠ No encontrados en la lista: ${nf.join('; ')}</p>`);if(dd.length)out.push(`<p class="wr">⚠ Coincidencia aproximada, revísala (nombre del archivo → estudiante): ${dd.join('; ')}</p>`)}
   if(hechos)continue;
   /* B) tabla: una fila por estudiante con su nivel (AD, A, B, C); 3 niveles = las 3 competencias; 1 nivel = nota del área */
   const R=tablaEfi(sheets||[{name:'',rows:lines.map(t=>t.split(' '))}],f.name);
@@ -1594,7 +1570,8 @@ async function subirEfi(files){TOUCH.clear();const lg=$('tlog');lg.style.display
   if(R.cnt[4]||R.cnt[6]){hechos++;[4,6].forEach(a=>{if(R.cnt[a])out.push(`<p class="ok">✔ ${f.name} → ${NOMA[a]}: ${R.cnt[a]} estudiantes con nivel cargado.</p>`)});
    [4,6].forEach(a=>{if(!R.cnt[a])return;const falt=STU.filter(s=>{const e=EFI[String(s.id)];return !(e&&Object.keys(e).some(k=>k.split('_')[0]==String(a)&&e[k]&&e[k].nl))}).map(s=>s.name);if(falt.length)out.push(`<p class="wr">⚠ ${NOMA[a]}: no se leyó nivel de → ${falt.join('; ')}</p>`)});
    if(R.supuesto)out.push(`<p class="wr">⚠ ${f.name}: había 6 niveles por estudiante sin títulos; se asumió el orden del nombre del archivo.</p>`);
-   if(R.nf.length)out.push(`<p class="wr">⚠ No encontrados en la lista: ${R.nf.join('; ')}</p>`)}
+   if(R.nf.length)out.push(`<p class="wr">⚠ No encontrados en la lista: ${R.nf.join('; ')}</p>`);
+   if(R.dud.length)out.push(`<p class="wr">⚠ Coincidencia aproximada, revísala (nombre del archivo → estudiante): ${R.dud.join('; ')}</p>`)}
   if(!hechos)out.push(`<p class="er">✖ ${f.name}: ${R.filasEst?'se encontraron '+R.filasEst+' estudiantes pero no se supo si los niveles son de Inglés o de Educación Física (pon “Inglés” o “Educación Física” en el nombre de la hoja o del archivo).':'no se encontraron estudiantes con su nivel (AD, A, B o C).'}${R.hojas.length?' Hojas leídas: '+R.hojas.join(', ')+'.':''}</p>`)
  }catch(x){out.push(`<p class="er">✖ ${f.name}: ${x.message}</p>`)}}
  saveEfi();resumen=false;lg.innerHTML=out.join('')+'<p class="ok"><b>💾 Guardado.</b> Quedó grabado en este celular y no se borra al actualizar la app.</p><p><b>Listo.</b> Los niveles y las conclusiones descriptivas ya están en cada ficha (al abrir al estudiante se actualizan solos). Revisa la pestaña <b>Resumen</b> para ver los niveles cargados.</p><p style="color:var(--mut);font-size:11px">Toca aquí para ocultar este mensaje.</p>';lg.onclick=()=>{lg.style.display='none'};cerrarDatos();abrirFicha(true);notaTr()}
@@ -1618,7 +1595,7 @@ $('tgu').onclick=()=>{saveEfi();saveVii();const lg=$('tlog');lg.style.display='b
  lg.onclick=()=>{lg.style.display='none'};try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}};
 $('tr').onclick=()=>{if(!STU.length){alert('Primero sube la lista de estudiantes de '+GRADO+'.° “'+SEC+'” con el botón “Subir lista”.');return}abrirFicha(false);$('tw').classList.add('on');notaTr();verFicha()};
 $('tpad').onclick=()=>$('tpadf').click();
-$('tpadf').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;try{const P=parsePadres(await readXlsx(fl)),n=Object.keys(P).length;if(!n)throw new Error('no encontré estudiantes. Usa el Excel de padres de familia del SIAGIE.');
+$('tpadf').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;try{let P;if(/\.json$/i.test(fl.name)){P=JSON.parse(await fl.text());if(!P||typeof P!=='object'||Array.isArray(P))throw new Error('el archivo .json no tiene el formato de datos de padres.')}else P=parsePadres(await readXlsx(fl));const n=Object.keys(P).length;if(!n)throw new Error('no encontré estudiantes. Usa el Excel de padres de familia del SIAGIE o el archivo .json privado.');
  if(!confirm('Se cargarán '+n+' estudiantes y se BORRARÁ lo anterior (edad, padre y madre de las fichas). ¿Continuar?'))return;
  localStorage.setItem(PADKEY,JSON.stringify(P));
  try{const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(k=>{if(k.indexOf('ficha3_')===0){try{const o=JSON.parse(localStorage.getItem(k));if(o&&typeof o==='object'){delete o.edad;delete o.padre;delete o.madre;localStorage.setItem(k,JSON.stringify(o))}}catch(x){}}})}catch(x){}
@@ -1631,17 +1608,130 @@ $('tmore').onclick=()=>{const o=$('tdat').classList.toggle('on');$('tmore').text
 })();
 </script>
 
+
+<script>
+/* ===== Respaldo completo (v3.12): todo lo guardado en este celular, en un solo archivo ===== */
+(function(){
+var EXC=/^(reg5e_lic|reg5e_cachebuild|reg5e_msg|reg5e_efi_resp|reg5e_bk_)/;
+function claves(){var r=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^(reg5e_|ficha3_)/.test(k)&&!EXC.test(k))r.push(k)}return r}
+function fmt(d){var p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())}
+function nota(){var e=document.getElementById('bknote');if(!e)return;var f=null;try{f=localStorage.getItem('reg5e_bk_fecha')}catch(x){}
+ if(!f){e.textContent='⚠ Aún no hay copia de respaldo. Descárgala y guárdala en Drive o WhatsApp.';e.style.color='#b91c1c';return}
+ var d=new Date(f),dias=Math.floor((Date.now()-d.getTime())/864e5);
+ e.textContent='Última copia: '+d.toLocaleDateString('es-PE')+' '+d.toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-digit'})+(dias>=7?' · hace '+dias+' días, conviene hacer otra':'');
+ e.style.color=dias>=7?'#b45309':''}
+window.__bkNota=nota;
+function descargar(){var d={},ks=claves();ks.forEach(function(k){d[k]=localStorage.getItem(k)});
+ if(!ks.length){alert('Todavía no hay nada guardado para respaldar.');return}
+ var o={app:'registro5e',version:1,fecha:new Date().toISOString(),n:ks.length,data:d};
+ var b=new Blob([JSON.stringify(o)],{type:'application/json'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(b);a.download='Respaldo_Registro_'+(window.GRADO||'5')+(window.SEC||'E')+'_'+fmt(new Date())+'.json';document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
+ try{localStorage.setItem('reg5e_bk_fecha',new Date().toISOString())}catch(x){}nota();
+ alert('Respaldo descargado ('+ks.length+' datos).\n\nGuárdalo en un lugar seguro (Drive o WhatsApp a ti mismo). Contiene datos de tus estudiantes: no lo publiques.\n\nNo incluye las fotos y archivos del comité de aula.')}
+async function restaurar(f){try{var o=JSON.parse(await f.text());
+  if(!o||o.app!=='registro5e'||!o.data||typeof o.data!=='object')throw new Error('este archivo no es un respaldo del Registro.');
+  var ks=Object.keys(o.data).filter(function(k){return /^(reg5e_|ficha3_)/.test(k)&&!EXC.test(k)&&typeof o.data[k]==='string'});
+  if(!ks.length)throw new Error('el respaldo está vacío.');
+  if(!confirm('Se restaurarán '+ks.length+' datos del respaldo del '+(o.fecha?new Date(o.fecha).toLocaleString('es-PE'):'(sin fecha)')+'.\n\nLo que tengas ahora con el mismo nombre se reemplazará. ¿Continuar?'))return;
+  ks.forEach(function(k){localStorage.setItem(k,o.data[k])});
+  try{localStorage.setItem('reg5e_msg','✔ Respaldo restaurado: '+ks.length+' datos.')}catch(x){}
+  location.reload()}catch(e){alert('No se pudo restaurar: '+e.message)}}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#bkd');if(t){e.preventDefault();descargar()}});
+var inp=document.getElementById('bkr');if(inp)inp.addEventListener('change',function(e){var f=e.target.files[0];e.target.value='';if(f)restaurar(f)});
+window.addEventListener('load',nota);
+})();
+</script>
+<style>
+#b4{display:none;position:fixed;inset:0;z-index:900;background:var(--bg,#fff);color:inherit;overflow:auto;padding:14px 14px 60px}
+#b4.on{display:block}#b4 .in4{max-width:640px;margin:auto}
+#b4 select,#b4 input,#b4 textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px;margin:4px 0 8px;border:1px solid #888;border-radius:6px}
+#b4 h3{margin:18px 0 4px;border-bottom:3px solid #9d174d}
+#b4 .q{margin:10px 0}#b4 .o{display:flex;gap:6px;margin-top:4px}
+#b4 .o button{flex:1;padding:8px;border:1px solid #888;border-radius:6px;background:#fff;color:#111}
+#b4 .o button[aria-pressed=true]{background:#9d174d;color:#fff;border-color:#9d174d}
+#b4 .act{padding:10px 12px;margin:4px 4px 4px 0;border:0;border-radius:6px;background:#1d4ed8;color:#fff}
+</style>
+<div id="b4" role="dialog" aria-label="Diagnóstico de barreras"><div class="in4">
+<button class="act" id="b4x">✖ Cerrar</button>
+<h2>Barreras educativas del estudiante</h2>
+<label>Estudiante<select id="b4s"></select></label>
+<label>Alcance u observaciones (solo para usted)<textarea id="b4n" rows="3"></textarea></label>
+<p>Marque lo que ocurre en el entorno de este estudiante.</p>
+<div id="b4q"></div>
+<button class="act" id="b4go">Ver barreras</button>
+<div id="b4r" aria-live="polite"></div>
+</div></div>
+<script>
+(function(){
+/* Cada ítem: [pregunta, barrera (en el entorno), apoyo] */
+var B=[['Accesibilidad',[
+['¿Le cuesta ver la pizarra o escuchar desde su sitio?','ubicación en el aula que limita ver o escuchar','ubicarlo cerca, con letra grande e indicaciones claras'],
+['¿Le faltan útiles, textos o fichas?','acceso limitado a útiles y materiales','asegurar un juego de materiales en el aula'],
+['¿Los textos son difíciles de leer para él o ella (letra, extensión, lenguaje)?','materiales escritos poco accesibles','adaptar textos con frases cortas, imágenes y lectura acompañada'],
+['¿En casa carece de espacio, tiempo o medios para las tareas?','condiciones de casa que dificultan las tareas','priorizar la práctica en aula y dar tareas breves sin recursos especiales'],
+['¿La distancia o el transporte afectan su llegada o asistencia?','dificultad de acceso a la escuela','coordinar con la familia y prever cómo recuperar lo trabajado']]],
+['Actitudinales',[
+['¿Recibe burlas, apodos o rechazo de compañeros?','un clima de aula con burlas o rechazo','trabajar acuerdos de convivencia y hacer seguimiento desde tutoría'],
+['¿Los adultos esperan poco de lo que puede lograr?','bajas expectativas de los adultos','plantear metas alcanzables y reconocer sus avances'],
+['¿Queda fuera o sin rol en los equipos?','escasa inclusión en el trabajo en equipo','asignar roles concretos y rotativos'],
+['¿Los demás suelen responder o hacer las cosas en su lugar?','sobreprotección que limita su autonomía','dar tiempo de respuesta y retirar la ayuda poco a poco'],
+['¿La familia participa poco o desconfía de sus capacidades?','acompañamiento familiar insuficiente','acordar con la familia rutinas breves y comunicar logros']]],
+['Curriculares-didácticas',[
+['¿Las actividades avanzan más rápido que su ritmo?','un ritmo único de trabajo','dar más tiempo y dividir la tarea en pasos'],
+['¿Las explicaciones son sobre todo orales o de copia?','enseñanza con pocas formas de presentar la información','usar material concreto, esquemas, imágenes y ejemplos'],
+['¿Las actividades tienen un solo nivel de dificultad?','actividades sin graduación','ofrecer retos graduados y ejemplos resueltos'],
+['¿Se le evalúa de una sola forma, casi siempre escrita?','evaluación poco flexible','permitir respuestas orales, gráficas o prácticas'],
+['¿Recibe poca retroalimentación individual?','retroalimentación insuficiente','retroalimentar durante la tarea con preguntas guía']]],
+['Organizacionales',[
+['¿Falta un momento fijo para apoyarlo?','ausencia de un tiempo de apoyo','fijar un momento semanal de refuerzo'],
+['¿Los agrupamientos le impiden recibir ayuda de sus pares?','agrupamientos poco favorables','formar parejas de apoyo y grupos flexibles'],
+['¿Los docentes del aula coordinan poco sobre su caso?','poca coordinación entre docentes','acordar apoyos comunes e informar al docente del próximo grado'],
+['¿Las interrupciones o el desorden afectan su concentración?','organización del aula que dispersa la atención','usar rutinas visibles y un espacio ordenado de trabajo'],
+['¿Pierde clases sin un plan para recuperarlas?','falta de un plan de recuperación','preparar fichas de recuperación y registrar avances']]]];
+var $=function(i){return document.getElementById(i)},suf=(typeof SUF==='string'?SUF:''),K='reg5e_barreras'+suf,DB={},cur='';
+try{DB=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+function rec(){return DB[cur]||(DB[cur]={n:'',a:{}})}
+function save(){try{localStorage.setItem(K,JSON.stringify(DB))}catch(e){alert('No se pudo guardar en este celular.')}}
+function pinta(){var r=DB[cur]||{n:'',a:{}};$('b4n').value=r.n;$('b4r').innerHTML='';
+ $('b4q').innerHTML=B.map(function(g,i){return '<h3>'+g[0]+'</h3>'+g[1].map(function(q,j){var k=i+'_'+j;
+ return '<div class="q">'+q[0]+'<div class="o">'+['No','A veces','Sí'].map(function(t,v){return '<button data-k="'+k+'" data-v="'+v+'" aria-pressed="'+(r.a[k]===v)+'">'+t+'</button>'}).join('')+'</div></div>'}).join('')}).join('')}
+function abrir(){var s=$('b4s'),L=(typeof STU!=='undefined'?STU:[]);
+ if(!L.length){alert('Primero suba la lista de estudiantes.');return}
+ s.innerHTML='';L.forEach(function(x){var o=document.createElement('option');o.value=x.id;o.textContent=x.name;s.appendChild(o)});
+ if(cur)s.value=cur;cur=s.value;pinta();$('b4').className='on'}
+$('b4s').onchange=function(){cur=this.value;pinta()};
+$('b4n').oninput=function(){rec().n=this.value;save()};
+$('b4q').onclick=function(e){var b=e.target.closest('button');if(!b)return;rec().a[b.dataset.k]=+b.dataset.v;save();
+ [].forEach.call(b.parentNode.children,function(c){c.setAttribute('aria-pressed',c===b)});$('b4r').innerHTML=''};
+$('b4x').onclick=function(){$('b4').className=''};
+$('b4go').onclick=function(){var a=(DB[cur]||{a:{}}).a,n=Object.keys(a).length;
+ if(n<20){$('b4r').innerHTML='<p><b>Faltan '+(20-n)+' preguntas por responder.</b></p>';return}
+ var h='<h3>Resultado</h3>',txt=[];
+ B.forEach(function(g,i){var p=0,bs=[],as=[];g[1].forEach(function(q,j){var v=a[i+'_'+j];p+=v;if(v){bs.push(q[1]+(v===1?' (a veces)':''));as.push(q[2])}});
+  var niv=p>=5?'Alta':p>=2?'Media':p?'Leve':'No se observa';
+  h+='<div>'+g[0]+': <b>'+niv+'</b> ('+p+' de 10)<progress max="10" value="'+p+'" style="width:100%"></progress></div>';
+  if(p)txt.push([p,'Barreras '+g[0].toLowerCase()+': '+bs.join('; ')+'. Apoyos: '+as.join('; ')+'.'])});
+ txt.sort(function(x,y){return y[0]-x[0]});
+ var t=txt.length?txt.map(function(x){return x[1]}).join('\n'):'No se observan barreras con la información registrada.';
+ $('b4r').innerHTML=h+'<p><b>Texto para la sección VII</b> (revíselo antes de usarlo)</p><textarea id="b4t" rows="12"></textarea><button class="act" id="b4c">Copiar texto</button>';
+ $('b4t').value=t;
+ $('b4c').onclick=function(){var z=$('b4t'),btn=this;z.select();try{document.execCommand('copy');btn.textContent='Texto copiado'}catch(e){btn.textContent='Mantenga presionado el texto para copiarlo'}}};
+var bar=document.querySelector('.bar'),bt=document.createElement('button');bt.id='bb4';bt.textContent='🧩 Identificar barreras';bt.onclick=abrir;bar.appendChild(bt);
+})();
+</script>
 <script>
 /* Ordena la pantalla principal en grupos y da un color distinto a cada botón. No cambia lo que hace cada botón. */
 (function(){
-var COL={ld:'#b91c1c',sdb:'#475569',f:'#15803d',rf:'#0284c7',lf:'#4338ca',lr:'#78716c',af:'#c2410c',ev:'#0f766e',dc:'#7e22ce',gr:'#1d4ed8',tr:'#9d174d',ex:'#4d7c0f',ax:'#92400e',c_reu:'#0e7490',c_eco:'#a16207',c_inv:'#a21caf',cl:'#b91c1c'};
+var COL={bkd:'#111827',bkr:'#0369a1',ld:'#b91c1c',sdb:'#475569',f:'#15803d',rf:'#0284c7',lf:'#4338ca',lr:'#78716c',af:'#c2410c',ev:'#0f766e',dc:'#7e22ce',gr:'#1d4ed8',tr:'#9d174d',bb4:'#be123c',ex:'#4d7c0f',ax:'#92400e',c_reu:'#0e7490',c_eco:'#a16207',c_inv:'#a21caf',cl:'#b91c1c'};
 var G=[['⚙️ Configuración','cfg',['anio','grado','sec','sdb']],
  ['📤 Subir información','sub',['f','rf','lf','ld','lr','af']],
  ['🔎 Revisar lo subido','rev',['ev','dc']],
- ['📄 Documentos e informes','doc',['gr','tr','ex','ax']],
+ ['📄 Documentos e informes','doc',['gr','tr','bb4','ex','ax']],
  ['👥 Comité de aula','com',['c_reu','c_eco','c_inv']],
+ ['💾 Respaldo (hazlo seguido)','bk',['bkd','bkr']],
  ['⚠️ Zona de peligro','pel',['cl']]];
-var WIDE={f:1,rf:1,lf:1,af:1,ev:1,dc:1,gr:1,tr:1,ex:1,ax:1,c_inv:1,cl:1,sdb:0};
+var WIDE={bb4:1,bkd:1,bkr:1,f:1,rf:1,lf:1,af:1,ev:1,dc:1,gr:1,tr:1,ex:1,ax:1,c_inv:1,cl:1,sdb:0};
 function nodo(id){var e=document.getElementById(id);if(!e)return null;return e.tagName==='INPUT'?e.closest('label'):(e.tagName==='SELECT'?e.closest('label'):e)}
 function pinta(n,id){var c=COL[id];if(!c)return;n.dataset.k=id;
  var set=function(k,v){n.style.setProperty(k,v,'important')};
@@ -1659,8 +1749,10 @@ function ordenar(){var bar=document.querySelector('.bar');if(!bar||bar.dataset.o
    if(['anio','grado','sec'].indexOf(id)>=0){n.classList.add('cfgsel')}
    else{pinta(n,id);if(WIDE[id])n.classList.add('w2')}
    b.appendChild(n)});
-  if(i===5){var w=document.createElement('p');w.style.cssText='grid-column:1/-1;margin:0 0 2px;font-size:12px;color:var(--mut)';w.textContent='Borra TODAS las notas guardadas. Úsalo solo si estás seguro.';b.insertBefore(w,b.firstChild)}
+  if(g[1]==='bk'){var q=document.createElement('p');q.id='bknote';q.style.cssText='grid-column:1/-1;margin:0 0 2px;font-size:12px;color:var(--mut)';b.insertBefore(q,b.firstChild)}
+  if(g[1]==='pel'){var w=document.createElement('p');w.style.cssText='grid-column:1/-1;margin:0 0 2px;font-size:12px;color:var(--mut)';w.textContent='Borra TODAS las notas guardadas. Úsalo solo si estás seguro.';b.insertBefore(w,b.firstChild)}
   bar.appendChild(d)});
+ try{if(window.__bkNota)window.__bkNota()}catch(e){}
  /* cualquier botón nuevo que no esté en la lista se guarda en "Otros" */
  var otros=[];Array.prototype.slice.call(bar.children).forEach(function(c){if(c.tagName==='BUTTON'||c.tagName==='LABEL')otros.push(c)});
  if(otros.length){var d=document.createElement('details');d.className='grp';d.open=true;d.innerHTML='<summary>➕ Otros</summary><div class="gb"></div>';otros.forEach(function(o){o.classList.add('w2');d.lastChild.appendChild(o)});bar.appendChild(d)}}
@@ -1668,105 +1760,8 @@ try{ordenar()}catch(e){}
 window.addEventListener('load',function(){try{ordenar()}catch(e){}});
 })();
 </script>
-<script id="syncmod">
-/* Respaldo (descargar / subir) y envío del aula al colega. No borra datos al instalarse. */
-(function(){
-var A=ANIO+'_'+GRADO+SEC, CFGK='reg5e_sync_'+A, NOM=GRADO+'.° "'+SEC+'"';
-var FIJAS=[LISTAKEY,KEY,KEYL,KEYM,KEYD,'reg5e_efi_v1'+SUF,'reg5e_efi_resp'+SUF,'reg5e_vii_v1'+SUF];
-var FUERA=/^reg5e_(lic|cachebuild|msg|sync|anio|grado|sec)/;
-var g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
-var claves=function(){var r=[];for(var i=0;i<localStorage.length;i++)r.push(localStorage.key(i));return r};
-var cfg=function(){try{return JSON.parse(g(CFGK))||{}}catch(e){return{}}};
-var setCfg=function(c){localStorage.setItem(CFGK,JSON.stringify(c))};
-function esFicha(k){return DEFAULT?/^ficha3_/.test(k)&&!/^ficha3_\d{4}[1-6][A-G]_/.test(k):k.indexOf('ficha3_'+ANIO+GRADO+SEC+'_')===0}
-/* ---- almacenes ---- */
-function abre(n){return new Promise(function(ok,no){var r=indexedDB.open(n,1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}})}
-async function tx(n,modo,fn){var d=await abre(n);return new Promise(function(ok,no){var t=d.transaction('f',modo),q=fn(t.objectStore('f'));t.oncomplete=function(){d.close();ok(q&&q.result)};t.onerror=t.onabort=function(){d.close();no(t.error)}})}
-async function archivos(){var ks=await tx('reg5e_comite','readonly',function(s){return s.getAllKeys()}),o={};for(var i=0;i<ks.length;i++)o[ks[i]]=await tx('reg5e_comite','readonly',function(s){return s.get(ks[i])});return o}
-/* ---- copias ---- */
-async function completo(){var ls={};claves().forEach(function(k){if(/^(reg5e_|ficha3_)/.test(k)&&!FUERA.test(k))ls[k]=g(k)});return{tipo:'completo',v:1,ts:Date.now(),ls:ls,files:await archivos()}}
-function delAula(){var ls={};FIJAS.forEach(function(k){ls[k]=g(k)});claves().filter(esFicha).forEach(function(k){ls[k]=g(k)});
- if(g('reg5e_v5_th'))ls['reg5e_v5_th']=g('reg5e_v5_th');
- var P={},T={};try{P=JSON.parse(g('reg5e_padres'))||{}}catch(e){}
- var cods=STU.map(function(s){return String(s.cod||'').replace(/\D/g,'').slice(-8)});
- Object.keys(P).forEach(function(k){var r=P[k];if(cods.indexOf(k)>=0||(r&&r.n&&buscaEst(r.n)>=0))T[k]=r});
- return{tipo:'aula',v:1,aula:A,ts:Date.now(),ls:ls,padres:T,n:STU.length}}
-function bajarJson(n,o){var u=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1000)}
-function escribe(ls){Object.keys(ls).forEach(function(k){if(ls[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,ls[k])})}
-async function aplicar(o){
- if(!o||o.v!==1||!o.ls||(o.tipo!=='completo'&&o.tipo!=='aula'))throw new Error('El archivo no es un respaldo de esta aplicación.');
- if(o.tipo==='aula'&&o.aula!==A)throw new Error('Esa información es de otra aula ('+String(o.aula).replace('_',' · ')+'). Elige primero ese año, grado y sección.');
- var nuevo={};Object.keys(o.ls).forEach(function(k){var v=o.ls[k];if(/^(reg5e_|ficha3_)/.test(k)&&!FUERA.test(k)&&(v===null||typeof v==='string'))nuevo[k]=v});
- if(o.tipo==='aula'){Object.keys(nuevo).forEach(function(k){if(FIJAS.indexOf(k)<0&&k!=='reg5e_v5_th'&&!esFicha(k))delete nuevo[k]});
-  claves().filter(esFicha).forEach(function(k){if(!(k in nuevo))nuevo[k]=null});
-  if(o.padres&&Object.keys(o.padres).length){var P={};try{P=JSON.parse(g('reg5e_padres'))||{}}catch(e){}nuevo['reg5e_padres']=JSON.stringify(Object.assign(P,o.padres))}}
- nuevo['reg5e_fechas_20261212a']='1';
- var antes={};Object.keys(nuevo).forEach(function(k){antes[k]=g(k)});
- await tx('reg5e_sync','readwrite',function(s){return s.put({ls:antes},'antes_'+A)});
- try{escribe(nuevo)}catch(e){escribe(antes);throw new Error('No hay espacio en el celular. No se cambió nada.')}
- for(var id in (o.files||{}))await tx('reg5e_comite','readwrite',function(s){return s.put(o.files[id],id)})}
-async function deshacer(){var x=await tx('reg5e_sync','readonly',function(s){return s.get('antes_'+A)});if(!x){alert('No hay una carga anterior que deshacer.');return}
- if(!confirm('Se volverá a como estaba antes de la última carga. ¿Continuar?'))return;escribe(x.ls);var c=cfg();if(c.rol==='rec'){c.auto=false;setCfg(c)}location.reload()}
-/* ---- cifrado y envío por internet ---- */
-var b64=function(b){var s='',u=new Uint8Array(b);for(var i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
-var de64=function(t){return Uint8Array.from(atob(t),function(c){return c.charCodeAt(0)})};
-async function llave(p,sal){var k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:sal,iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-async function cifrar(o,p){var sal=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));var c=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},await llave(p,sal),new TextEncoder().encode(JSON.stringify(o)));return{sal:b64(sal),iv:b64(iv),c:b64(c),ts:o.ts}}
-async function descifrar(x,p){try{var d=await crypto.subtle.decrypt({name:'AES-GCM',iv:de64(x.iv)},await llave(p,de64(x.sal)),de64(x.c));return JSON.parse(new TextDecoder().decode(d))}catch(e){throw new Error('La contraseña del aula no coincide.')}}
-var urlOk=function(u){return /^https:\/\/script\.google\.com\/.+\/exec$/.test(u)};
-function pideAutor(){var c=cfg();var u=prompt('Dirección de tu Apps Script (termina en /exec):',c.url||'');if(!u)return null;u=u.trim();if(!urlOk(u)){alert('Esa dirección no es correcta.');return null}
- var k=prompt('Tu clave de AUTOR (la que pusiste en el código de Google):',c.autor||'');if(!k)return null;
- var p=prompt('Contraseña del aula '+NOM+' (mínimo 8 caracteres; se la darás a tu colega):',c.pass||'');if(!p||p.length<8){alert('La contraseña necesita al menos 8 caracteres.');return null}
- return{rol:'pub',url:u,autor:k.trim(),pass:p}}
-var codigo=function(c){return 'AULA-'+b64(new TextEncoder().encode(JSON.stringify({u:c.url,p:c.pass,a:A})))};
-async function publicar(){if(!STU.length){alert('Primero sube la lista de estudiantes de '+NOM+'.');return}
- var c=cfg();if(c.rol!=='pub'){c=pideAutor();if(!c)return}
- if(!confirm('Se publicará lo trabajado en '+NOM+' ('+STU.length+' estudiantes). Tu colega verá exactamente esto. ¿Continuar?'))return;
- estado('⏳ Publicando…');var x=await cifrar(delAula(),c.pass);
- var r=await(await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({clave:c.autor,aula:A,datos:x})})).json();
- if(!r.ok)throw new Error(r.error||'Google no aceptó la publicación.');
- c.ts=x.ts;setCfg(c);estado('✔ Publicado '+NOM+': '+new Date(x.ts).toLocaleString('es-PE'))}
-async function copiarCodigo(){var c=cfg();if(c.rol!=='pub'){alert('Primero toca «Publicar».');return}var t=codigo(c);
- try{await navigator.clipboard.writeText(t);alert('Código copiado. Envíalo por WhatsApp solo a tu colega: contiene la contraseña del aula.')}catch(e){prompt('Copia este código y envíalo solo a tu colega:',t)}}
-async function recibir(manual){var c=cfg();if(c.rol!=='rec'){if(!manual)return;
-  var t=prompt('Pega el código del aula que te envió tu colega:');if(!t)return;var o;try{o=JSON.parse(new TextDecoder().decode(de64(t.trim().replace(/^AULA-/,''))))}catch(e){throw new Error('El código está incompleto.')}
-  if(!urlOk(o.u))throw new Error('El código no es válido.');if(o.a!==A)throw new Error('El código es del aula '+o.a.replace('_',' · ')+'. Elige primero ese año, grado y sección.');
-  if(c.rol==='pub'&&!confirm('Este celular es el que PUBLICA. ¿Seguro que quieres convertirlo en receptor?'))return;
-  c={rol:'rec',url:o.u,pass:o.p,auto:true,ts:0}}
- if(manual)estado('⏳ Buscando…');
- var x=await(await fetch(c.url+'?aula='+A+'&t='+Date.now())).json();
- if(!x.c){if(manual)alert('Todavía no hay nada publicado para '+NOM+'.');return}
- if(!manual&&x.ts===c.ts)return;
- var d=await descifrar(x,c.pass);
- if(manual&&!confirm('Se reemplazarán las notas y fichas de '+NOM+' de este celular por las publicadas el '+new Date(x.ts).toLocaleString('es-PE')+'. ¿Continuar?'))return;
- await aplicar(d);c.ts=x.ts;c.auto=true;setCfg(c);localStorage.setItem('reg5e_msg','✔ Recibido lo publicado de '+NOM+' ('+new Date(x.ts).toLocaleString('es-PE')+').');location.reload()}
-/* ---- botones ---- */
-var est;function estado(t){if(est)est.textContent=t}
-function intenta(fn){return async function(){try{await fn()}catch(e){estado('');alert(e.message==='Failed to fetch'?'Sin conexión, o la dirección de Google no permite el acceso.':e.message)}}}
-var bar=document.querySelector('.bar');if(!bar)return;
-var d=document.createElement('details');d.className='grp syn';d.open=true;d.innerHTML='<summary>💾 Respaldo y colega</summary><div class="gb"></div>';
-var box=d.lastChild;
-function boton(id,txt,color,fn){var b=document.createElement('button');b.type='button';b.id=id;b.className='w2';b.textContent=txt;b.style.cssText='grid-column:1/-1;background:'+color+'!important;color:#fff!important;border:1px solid '+color+'!important';b.onclick=intenta(fn);box.appendChild(b);return b}
-var inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.id='sy_file';inp.style.display='none';box.appendChild(inp);
-boton('sy_down','💾 Descargar respaldo completo','#166534',async function(){bajarJson('Respaldo_Registro_'+new Date().toISOString().slice(0,10)+'.json',await completo())});
-boton('sy_up','📥 Subir respaldo','#1e40af',async function(){inp.click()});
-inp.onchange=intenta(async function(){var f=inp.files[0];inp.value='';if(!f)return;var o;try{o=JSON.parse(await f.text())}catch(e){throw new Error('No se pudo leer el archivo.')}
- if(o&&o.C)throw new Error('Ese es el respaldo del comité: cárgalo desde «Comité de aula».');
- if(!confirm('Se cargará el respaldo sobre lo que hay en este celular. ¿Continuar?'))return;await aplicar(o);localStorage.setItem('reg5e_msg','✔ Respaldo cargado.');location.reload()});
-boton('sy_pub','📤 Publicar '+NOM+' para mi colega','#b45309',publicar);
-boton('sy_cod','🔑 Copiar código para mi colega','#6d28d9',copiarCodigo);
-boton('sy_rec','🔄 Recibir lo de mi colega','#0f766e',function(){return recibir(true)});
-boton('sy_und','↩ Deshacer última carga','#475569',deshacer);
-est=document.createElement('p');est.style.cssText='grid-column:1/-1;margin:2px 0;font-size:12px';box.appendChild(est);
-var cf=bar.querySelector('details.cfg');bar.insertBefore(d,cf?cf.nextSibling:bar.firstChild);
-var c0=cfg();if(c0.ts)estado((c0.rol==='pub'?'Última publicación: ':'Última recepción: ')+new Date(c0.ts).toLocaleString('es-PE'));
-/* recepción automática al abrir (solo con la clave ya verificada) */
-var n=0;(function espera(){var c=cfg();if(c.rol!=='rec'||!c.auto)return;if(document.getElementById('gate')){if(n++<60)setTimeout(espera,500);return}
- recibir(false).catch(function(){estado('No se pudo actualizar ahora; se muestra lo último recibido.')})})();
-})();
-</script>
 <script>
-const BUILD_ID='v3.15-20261221';
+const BUILD_ID='v3.13-20261226a';
 (async function limpiarCacheYRegistrar(){
   /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
@@ -1776,9 +1771,8 @@ const BUILD_ID='v3.15-20261221';
     }
   }catch(e){}
   if('serviceWorker' in navigator){
-    const reg=()=>navigator.serviceWorker.register('sw-v315.js?v='+BUILD_ID,{updateViaCache:'none'}).catch(()=>{});
+    const reg=()=>navigator.serviceWorker.register('sw.js?v='+BUILD_ID,{updateViaCache:'none'}).catch(()=>{});
     if(document.readyState==='complete')reg();else window.addEventListener('load',reg)}
 })();
 </script>
-<script>(function(){var t=document.title,b=document.getElementById('tcl');if(b)b.addEventListener('click',function(){document.title=t})})();</script>
 </body></html>
