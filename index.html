@@ -768,7 +768,7 @@ render();
 <script src="lib/html2canvas.min.js"></script><script>window.html2canvas||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>')</script>
 <script src="lib/jspdf.umd.min.js"></script><script>window.jspdf||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>')</script>
 <script id="usrmod">
-/* Ingreso personal: DNI y clave de 8 letras creada por el docente. Se guarda solo su huella en este equipo. */
+/* Ingreso personal: DNI y clave de 10 caracteres creada por el docente. Se guarda solo su huella en este equipo. */
 (function(){
 var K='reg5e_usr';
 function leer(){try{var u=JSON.parse(localStorage.getItem(K));return u&&u.h?u:null}catch(e){return null}}
@@ -777,20 +777,22 @@ function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){re
 async function huella(dni,cl,sal){var e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(dni+'|'+cl),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:e.encode(sal),iterations:150000,hash:'SHA-256'},k,256))}
 async function guardar(dni,cl){var sal=hex(crypto.getRandomValues(new Uint8Array(16)));localStorage.setItem(K,JSON.stringify({s:sal,h:await huella(dni,cl,sal)}));if(!leer())throw 0}
 async function coincide(dni,cl){var u=leer();return !!u&&(await huella(dni,cl,u.s))===u.h}
-function propuesta(){var a='abcdefghijklmnopqrstuvwxyz',r='';while(r.length<8){var x=crypto.getRandomValues(new Uint8Array(1))[0];if(x<234)r+=a[x%26]}return r}
+function valida(c){return /^[A-Za-z0-9]{10}$/.test(c)&&/[A-Z]/.test(c)&&/[0-9]/.test(c)}
+function azar(a){var x;do{x=crypto.getRandomValues(new Uint8Array(1))[0]}while(x>=256-256%a.length);return a[x%a.length]}
+function propuesta(){var r;do{r='';while(r.length<10)r+=azar('abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789')}while(!valida(r));return r}
 var EST='width:100%;box-sizing:border-box;font:16px Arial,sans-serif;padding:11px;margin:4px 0 10px;border-radius:8px;border:1px solid #889;background:#fff;color:#111';
 var BOT=EST+';background:#1d4ed8;color:#fff;font-weight:700;border:0';
 var SEG=EST+';background:#e2e8f0';
-function campo(id,t,dni){return '<label>'+t+'</label><input id="'+id+'" style="'+EST+'" '+(dni?'inputmode="numeric" maxlength="8"':'type="password" maxlength="8" autocapitalize="none" autocorrect="off" spellcheck="false"')+' autocomplete="off">'}
+function campo(id,t,dni){return '<label>'+t+'</label><input id="'+id+'" style="'+EST+'" '+(dni?'inputmode="numeric" maxlength="8"':'type="password" maxlength="10" autocapitalize="none" autocorrect="off" spellcheck="false"')+' autocomplete="off">'}
 function boton(id,t,sec){return '<button type="button" id="'+id+'" style="'+(sec?SEG:BOT)+'">'+t+'</button>'}
 function pantalla(modo,listo){
  var d=document.getElementById('lic');if(d)d.remove();d=document.createElement('div');d.id='lic';
  d.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#111;overflow:auto;padding:20px;font:16px Arial,sans-serif';
  var crear=modo!=='entrar',h='<div style="max-width:420px;margin:0 auto"><h3>'+({crear:'📝 Inscríbete',entrar:'🔐 Ingresa',cambiar:'🔑 Cambiar mi clave',olvido:'♻️ Crear una clave nueva'})[modo]+'</h3>';
- if(modo==='olvido')h+='<label>Pega la clave de autorización que te envió el autor</label><textarea id="u_au" rows="4" style="'+EST+'"></textarea>';
+ if(modo==='olvido')h+='<label>Escribe las 10 letras que te envió el autor</label><textarea id="u_au" rows="4" style="'+EST+'"></textarea>';
  h+=campo('u_dni','DNI (8 números)',true);
  if(modo==='cambiar')h+=campo('u_act','Clave actual');
- h+=campo('u_cl',crear?'Clave nueva (8 letras minúsculas)':'Tu clave');
+ h+=campo('u_cl',crear?'Clave nueva (10: letras, al menos una mayúscula y un número)':'Tu clave');
  if(crear)h+=campo('u_cl2','Repite la clave nueva')+boton('u_pro','🎲 Proponerme una clave',1);
  h+='<label><input type="checkbox" id="u_ver"> Ver lo que escribo</label><p id="u_msg" role="alert" style="color:#b91c1c"></p>'+boton('u_ok',crear?'Guardar y entrar':'Entrar');
  if(modo==='entrar')h+=boton('u_olv','Olvidé mi clave',1);
@@ -805,7 +807,8 @@ function pantalla(modo,listo){
  q('u_ok').onclick=async function(){
   var dni=v('u_dni'),cl=v('u_cl'),b=this;
   if(!/^\d{8}$/.test(dni))return msg('El DNI debe tener 8 números.');
-  if(!/^[a-z]{8}$/.test(cl))return msg('La clave debe tener exactamente 8 letras minúsculas, sin números, espacios, tildes ni ñ.');
+  if(crear&&!valida(cl))return msg('La clave debe tener 10 caracteres: letras, al menos una MAYÚSCULA y un número, sin espacios, tildes ni ñ.');
+  if(crear&&dniLic&&dni!==dniLic)return msg('Ese DNI no coincide con el de tu autorización.');
   if(crear&&cl!==v('u_cl2'))return msg('Las dos claves no son iguales.');
   b.disabled=true;msg('');
   try{
@@ -818,14 +821,15 @@ function pantalla(modo,listo){
   }catch(e){msg('No se pudo guardar o verificar. Abre la app en Chrome o Safari, sin modo incógnito.')}
   b.disabled=false}
 }
-async function autorizado(c){var l=[];try{l=JSON.parse(localStorage.getItem('reg5e_lic')||'[]')}catch(e){}return l.indexOf(c)>=0&&!!(await window.__verif(c))}
-window.__usuario=function(listo){if(leer()&&ses())return listo();pantalla(leer()?'entrar':'crear',listo)};
+async function autorizado(c){var l=[];try{l=JSON.parse(localStorage.getItem('reg5e_lic')||'[]')}catch(e){}try{c=await window.__largo(c)}catch(e){return false}return l.indexOf(c)>=0&&!!(await window.__verif(c))}
+var dniLic='';
+window.__usuario=function(listo,dl){dniLic=dl||'';if(leer()&&ses())return listo();pantalla(leer()?'entrar':'crear',listo)};
 document.addEventListener('click',function(e){var i=e.target&&e.target.id;if(i==='sd_cl')pantalla('cambiar');if(i==='sd_out'){ses(0);location.reload()}});
 })();
 </script>
 <script id="sdmod">
 (function(){
-var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.20',build:'v3.20-20261230a',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops":["verify"],"ext":true,"kty":"EC","x":"FeWxVDhZ67Wz5zu1EJmKm1BO61lttxJ71bMVRLCt_p8","y":"l2w-FlNAS_WOeqBMGRN11qDJ8buxIjXFMWQaVvpZTBg","crv":"P-256"}};
+var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.22',build:'v3.22-20261230c',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops": ["verify"], "ext": true, "kty": "EC", "x": "GXEEyQyqvVcOb79sPhlLSs1fq59awTGVUivZT9jdTH0", "y": "XiXV1FxMUbJ4lnhYTtGMschuOnAgvPBXhOFHKCeq8rc", "crv": "P-256"}};
 window.CFG=CFG;
 var q=function(s){return document.querySelector(s)};
 var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -860,6 +864,7 @@ var pv=function(id,v){var e=q(id);e.style.display=v?'block':'none';if(v)e.src=v}
 q('#sd_ff').onchange=function(e){var x=e.target.files[0];if(x)toPng(x,500,function(u){tmp.firma=u;pv('#pv_f',u)})};
 q('#sd_lf').onchange=function(e){var x=e.target.files[0];if(x)toPng(x,400,function(u){tmp.logo=u;pv('#pv_l',u)})};
 q('#sd_fq').onclick=function(){tmp.firma='';pv('#pv_f','')};q('#sd_lq').onclick=function(){tmp.logo='';pv('#pv_l','')};
+if(window.LICDOC){var xd=q('#sd_doc');if(xd){xd.value=window.LICDOC;xd.readOnly=true}}
 q('#sd_ok').onclick=function(){SD.docente=q('#sd_doc').value.trim();SD.firma=tmp.firma;SD.logo=tmp.logo;var o={};CAR.forEach(function(x){o[x[0]]=q('#sd_'+x[0]).value.trim()});setCom(o);
 var ok=LS(SDK,JSON.stringify(SD));LS('reg5e_director',q('#sd_dir').value.trim()||null);location.reload()};
 q('#sd_sh').onclick=function(){var u=location.href.split('#')[0].replace(/index\.html.*$/,'');var t='Aplicativo «'+CFG.app+'» del Prof. '+CFG.autor+'.\nÁbrelo en Chrome: '+u+'\nPara instalarlo: menú ⋮ → Instalar aplicación. Luego toca «Solicitar permiso» y espera tu clave.';if(navigator.share)navigator.share({text:t}).catch(function(){});else{try{navigator.clipboard.writeText(t)}catch(e){}alert(t)}};
@@ -881,6 +886,13 @@ o.r=o.r||'doc';if(!ROLES[o.r])return null;
 if(esAmplia(o)){if(o.g!=='*'||o.s!=='*'||!(o.a==='*'||/^\d{4}$/.test(String(o.a))))return null}
 else if(!/^\d{4}$/.test(String(o.a))||!/^[1-6]$/.test(String(o.g))||!/^[A-G]$/.test(String(o.s)))return null;
 return o}catch(e){return null}}
+async function largo(c){c=String(c).trim();if(!/^[A-Za-z]{10}$/.test(c))return c;c=c.toLowerCase();
+var j;try{var r=await fetch('autorizados.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;j=await r.json()}catch(e){throw new Error('No se pudo leer la lista de autorizados. Revisa tu internet o avisa al autor.')}
+var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveKey']);
+var k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u8(j.s),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+for(var i=0;i<j.l.length;i++){try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(j.l[i].i)},k,u8(j.l[i].c)))}catch(e){}}
+throw new Error('La clave no está en la lista. Revisa las 10 letras o avisa al autor.')}
+window.__largo=largo;
 function permite(o,a,g,s){return (o.a==='*'||String(o.a)===String(a))&&(o.g==='*'||String(o.g)===String(g))&&(o.s==='*'||o.s===s)}
 async function verif(code){var o=await firma(code);return o&&permite(o,ANIO,GRADO,SEC)?o:null}
 window.__verif=verif;
@@ -899,17 +911,17 @@ var volver=mias.length?'<button class="pri" id="l_back">↩ Ir a mi sección ('+
 L.innerHTML='<div class="in"><h2 style="margin:0">'+h(CFG.app)+'</h2><p>Aplicativo de uso autorizado. Autor: Prof. '+h(CFG.autor)+'.</p>'+(msg?'<p class="er">'+msg+'</p>':'')+volver
 +'<p><b>Tipo de usuario</b></p><select id="l_t"><option value="doc">Docente de aula</option><option value="dir">Directivo (director o subdirector)</option></select>'
 +'<div id="l_bd"><p><b>Sección que vas a usar</b></p><div style="display:flex;gap:6px"><select id="l_a">'+opt([2025,2026,2027,2028,2029,2030,2031,2032],ANIO)+'</select><select id="l_g">'+opt([1,2,3,4,5,6],GRADO)+'</select><select id="l_s">'+opt('ABCDEFG'.split(''),SEC)+'</select></div>'
-+'<p><b>1. Pide permiso al autor</b></p><input id="l_n" placeholder="Tu nombre completo"><button class="pri" id="l_p">📨 Solicitar permiso</button></div>'
++'<p><b>1. Inscríbete</b></p><input id="l_n" placeholder="Tu nombre completo"><input id="l_dni" placeholder="Tu DNI" inputmode="numeric" maxlength="8"><button class="pri" id="l_p">📨 Inscribirme</button></div>'
 +'<div id="l_bk" style="display:none"><p><b>1. Pide tu clave de directivo</b></p><select id="l_d">'+dirs+'</select><small>Tu clave servirá para todos los grados y secciones.</small><button class="pri" id="l_pd">📨 Solicitar clave de directivo</button></div>'
-+'<p><b>2. Pega la clave que te envíe</b></p><textarea id="l_c" rows="4" placeholder="Clave de activación" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button id="l_pg">📋 Pegar clave copiada</button><button class="pri" id="l_ok">🔓 Activar</button><p><small>Si no aparece «Pegar»: copia primero la clave completa (en WhatsApp, mantén presionado el mensaje y elige Copiar) y luego usa el botón «Pegar clave copiada».</small></p></div>';
++'<p><b>2. Pega la clave que te envíe</b></p><textarea id="l_c" rows="4" placeholder="Las 10 letras que te envié" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button id="l_pg">📋 Pegar clave copiada</button><button class="pri" id="l_ok">🔓 Activar</button><p><small>Si no aparece «Pegar»: copia primero la clave completa (en WhatsApp, mantén presionado el mensaje y elige Copiar) y luego usa el botón «Pegar clave copiada».</small></p></div>';
 var ch=function(){LS('reg5e_anio',q('#l_a').value);LS('reg5e_grado',q('#l_g').value);LS('reg5e_sec',q('#l_s').value);location.reload()};
 q('#l_a').onchange=function(){LS('reg5e_grado',String(Math.min(6,Math.max(1,5+(+q('#l_a').value-2026)))));LS('reg5e_anio',q('#l_a').value);location.reload()};q('#l_g').onchange=ch;q('#l_s').onchange=ch;
 q('#l_t').onchange=function(){var d=this.value==='dir';q('#l_bd').style.display=d?'none':'';q('#l_bk').style.display=d?'':'none'};
-q('#l_p').onclick=function(){var n=q('#l_n').value.trim();if(!n){alert('Escribe tu nombre completo.');return}enviar('Solicito permiso para usar el aplicativo "'+CFG.app+'".\nTipo: Docente de aula\nDocente: '+n+'\nAño: '+ANIO+' · Grado: '+GRADO+'.° · Sección: '+SEC)};
+q('#l_p').onclick=function(){var n=q('#l_n').value.trim(),dn=q('#l_dni').value.trim();if(!n||!/^\d{8}$/.test(dn)){alert('Escribe tu nombre completo y tu DNI de 8 números.');return}enviar('Solicito permiso para usar el aplicativo "'+CFG.app+'".\nTipo: Docente de aula\nDocente: '+n+'\nDNI: '+dn+'\nAño: '+ANIO+' · Grado: '+GRADO+'.° · Sección: '+SEC)};
 q('#l_pd').onclick=function(){var d=CFG.directivos[+q('#l_d').value];enviar('Solicito la clave de acceso de DIRECTIVO para el aplicativo "'+CFG.app+'".\nCargo: '+d.c+'\nNombre: '+d.n+'\nAcceso: todos los grados y secciones')};
 var bk=q('#l_back');if(bk)bk.onclick=function(){var o=mias[0];LS('reg5e_anio',String(o.a));LS('reg5e_grado',String(o.g));LS('reg5e_sec',o.s);location.reload()};
 q('#l_pg').onclick=function(){try{navigator.clipboard.readText().then(function(t){if(t&&t.trim())q('#l_c').value=t.trim();else alert('No hay nada copiado. Copia primero la clave completa.')}).catch(function(){alert('El navegador no permitió leer lo copiado. Mantén presionado dentro del recuadro y elige Pegar.')})}catch(e){alert('Mantén presionado dentro del recuadro y elige Pegar.')}};
-q('#l_ok').onclick=async function(){var c=q('#l_c').value.trim();var o=await firma(c);if(!o){alert('La clave no es válida o está incompleta. Revisa que la hayas copiado completa.');return}
+q('#l_ok').onclick=async function(){var c;try{c=await largo(q('#l_c').value)}catch(e){alert(e.message);return}var o=await firma(c);if(!o){alert('La clave no es válida o está incompleta. Revisa que la hayas copiado completa.');return}
 var l=[];try{l=JSON.parse(LS('reg5e_lic')||'[]')}catch(e){}if(!Array.isArray(l))l=[];if(l.indexOf(c)<0)l.push(c);LS('reg5e_lic',JSON.stringify(l));
 if(!permite(o,ANIO,GRADO,SEC)){if(o.a!=='*')LS('reg5e_anio',String(o.a));if(o.g!=='*')LS('reg5e_grado',String(o.g));else if(o.a!=='*')LS('reg5e_grado',String(Math.min(6,Math.max(1,5+(+o.a-2026)))));if(o.s!=='*')LS('reg5e_sec',o.s)}
 location.reload()}}
@@ -919,7 +931,7 @@ var l=[];try{l=JSON.parse(LS('reg5e_lic')||'[]')}catch(e){}if(!Array.isArray(l))
 var val=[],cods=[],pase=null;
 for(var i=0;i<l.length;i++){var o=await firma(l[i]);if(o){val.push(o);cods.push(l[i]);if(!pase&&permite(o,ANIO,GRADO,SEC))pase=o}}
 if(cods.length!==l.length)LS('reg5e_lic',cods.length?JSON.stringify(cods):null);
-if(pase){window.LICNAME=nombreLic(pase);window.LICROL=pase.r;pintaDoc();restringir(val);window.__usuario(function(){ungate();var L=q('#lic');if(L)L.remove()});return}
+if(pase){window.LICNAME=nombreLic(pase);window.LICROL=pase.r;if(pase.r==='doc'&&pase.n){window.LICDOC=pase.n;SD.docente=pase.n;if(pase.n.trim().toLowerCase()!==CFG.autor.toLowerCase()&&SD.firma===IMG.firma)SD.firma=''}pintaDoc();restringir(val);window.__usuario(function(){ungate();var L=q('#lic');if(L)L.remove()},pase.d);return}
 overlay(l.length&&!val.length?'Tu clave anterior ya no es válida. Solicita una nueva al autor.':'',val)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
@@ -1889,7 +1901,7 @@ window.addEventListener('load',function(){try{ordenar()}catch(e){}});
 })();
 </script>
 <script>
-const BUILD_ID='v3.20-20261230a';
+const BUILD_ID='v3.22-20261230c';
 (async function limpiarCacheYRegistrar(){
   /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
