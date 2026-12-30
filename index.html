@@ -829,7 +829,7 @@ document.addEventListener('click',function(e){var i=e.target&&e.target.id;if(i==
 </script>
 <script id="sdmod">
 (function(){
-var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.22',build:'v3.22-20261230c',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops": ["verify"], "ext": true, "kty": "EC", "x": "GXEEyQyqvVcOb79sPhlLSs1fq59awTGVUivZT9jdTH0", "y": "XiXV1FxMUbJ4lnhYTtGMschuOnAgvPBXhOFHKCeq8rc", "crv": "P-256"}};
+var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.23',build:'v3.23-20261230d',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops": ["verify"], "ext": true, "kty": "EC", "x": "GXEEyQyqvVcOb79sPhlLSs1fq59awTGVUivZT9jdTH0", "y": "XiXV1FxMUbJ4lnhYTtGMschuOnAgvPBXhOFHKCeq8rc", "crv": "P-256"}};
 window.CFG=CFG;
 var q=function(s){return document.querySelector(s)};
 var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -909,19 +909,21 @@ var mias=(val||[]).filter(function(o){return !esAmplia(o)});
 var dirs=CFG.directivos.map(function(d,i){return '<option value="'+i+'">'+h(d.c+' — '+d.n)+'</option>'}).join('');
 var volver=mias.length?'<button class="pri" id="l_back">↩ Ir a mi sección ('+h(alcance(mias[0]))+')</button>':'';
 L.innerHTML='<div class="in"><h2 style="margin:0">'+h(CFG.app)+'</h2><p>Aplicativo de uso autorizado. Autor: Prof. '+h(CFG.autor)+'.</p>'+(msg?'<p class="er">'+msg+'</p>':'')+volver
-+'<p><b>Tipo de usuario</b></p><select id="l_t"><option value="doc">Docente de aula</option><option value="dir">Directivo (director o subdirector)</option></select>'
++'<p><b>Tipo de usuario</b></p><select id="l_t"><option value="doc">Docente de aula</option><option value="dir">Directivo (director o subdirector)</option><option value="aut">Autor</option></select>'
 +'<div id="l_bd"><p><b>Sección que vas a usar</b></p><div style="display:flex;gap:6px"><select id="l_a">'+opt([2025,2026,2027,2028,2029,2030,2031,2032],ANIO)+'</select><select id="l_g">'+opt([1,2,3,4,5,6],GRADO)+'</select><select id="l_s">'+opt('ABCDEFG'.split(''),SEC)+'</select></div>'
 +'<p><b>1. Inscríbete</b></p><input id="l_n" placeholder="Tu nombre completo"><input id="l_dni" placeholder="Tu DNI" inputmode="numeric" maxlength="8"><button class="pri" id="l_p">📨 Inscribirme</button></div>'
 +'<div id="l_bk" style="display:none"><p><b>1. Pide tu clave de directivo</b></p><select id="l_d">'+dirs+'</select><small>Tu clave servirá para todos los grados y secciones.</small><button class="pri" id="l_pd">📨 Solicitar clave de directivo</button></div>'
++'<div id="l_au" style="display:none"><p><b>1. Tu DNI de autor</b></p><input id="l_adni" placeholder="DNI" inputmode="numeric" maxlength="8"><small>Pega abajo tu clave Maestra de 10 letras.</small></div>'
 +'<p><b>2. Pega la clave que te envíe</b></p><textarea id="l_c" rows="4" placeholder="Las 10 letras que te envié" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><button id="l_pg">📋 Pegar clave copiada</button><button class="pri" id="l_ok">🔓 Activar</button><p><small>Si no aparece «Pegar»: copia primero la clave completa (en WhatsApp, mantén presionado el mensaje y elige Copiar) y luego usa el botón «Pegar clave copiada».</small></p></div>';
 var ch=function(){LS('reg5e_anio',q('#l_a').value);LS('reg5e_grado',q('#l_g').value);LS('reg5e_sec',q('#l_s').value);location.reload()};
 q('#l_a').onchange=function(){LS('reg5e_grado',String(Math.min(6,Math.max(1,5+(+q('#l_a').value-2026)))));LS('reg5e_anio',q('#l_a').value);location.reload()};q('#l_g').onchange=ch;q('#l_s').onchange=ch;
-q('#l_t').onchange=function(){var d=this.value==='dir';q('#l_bd').style.display=d?'none':'';q('#l_bk').style.display=d?'':'none'};
+q('#l_t').onchange=function(){var v=this.value;q('#l_bd').style.display=v==='doc'?'':'none';q('#l_bk').style.display=v==='dir'?'':'none';q('#l_au').style.display=v==='aut'?'':'none'};
 q('#l_p').onclick=function(){var n=q('#l_n').value.trim(),dn=q('#l_dni').value.trim();if(!n||!/^\d{8}$/.test(dn)){alert('Escribe tu nombre completo y tu DNI de 8 números.');return}enviar('Solicito permiso para usar el aplicativo "'+CFG.app+'".\nTipo: Docente de aula\nDocente: '+n+'\nDNI: '+dn+'\nAño: '+ANIO+' · Grado: '+GRADO+'.° · Sección: '+SEC)};
 q('#l_pd').onclick=function(){var d=CFG.directivos[+q('#l_d').value];enviar('Solicito la clave de acceso de DIRECTIVO para el aplicativo "'+CFG.app+'".\nCargo: '+d.c+'\nNombre: '+d.n+'\nAcceso: todos los grados y secciones')};
 var bk=q('#l_back');if(bk)bk.onclick=function(){var o=mias[0];LS('reg5e_anio',String(o.a));LS('reg5e_grado',String(o.g));LS('reg5e_sec',o.s);location.reload()};
 q('#l_pg').onclick=function(){try{navigator.clipboard.readText().then(function(t){if(t&&t.trim())q('#l_c').value=t.trim();else alert('No hay nada copiado. Copia primero la clave completa.')}).catch(function(){alert('El navegador no permitió leer lo copiado. Mantén presionado dentro del recuadro y elige Pegar.')})}catch(e){alert('Mantén presionado dentro del recuadro y elige Pegar.')}};
 q('#l_ok').onclick=async function(){var c;try{c=await largo(q('#l_c').value)}catch(e){alert(e.message);return}var o=await firma(c);if(!o){alert('La clave no es válida o está incompleta. Revisa que la hayas copiado completa.');return}
+if(q('#l_t').value==='aut'&&!(o.r==='mae'&&o.d&&o.d===q('#l_adni').value.trim())){alert('Para entrar como Autor, el DNI debe coincidir con el de tu clave Maestra.');return}
 var l=[];try{l=JSON.parse(LS('reg5e_lic')||'[]')}catch(e){}if(!Array.isArray(l))l=[];if(l.indexOf(c)<0)l.push(c);LS('reg5e_lic',JSON.stringify(l));
 if(!permite(o,ANIO,GRADO,SEC)){if(o.a!=='*')LS('reg5e_anio',String(o.a));if(o.g!=='*')LS('reg5e_grado',String(o.g));else if(o.a!=='*')LS('reg5e_grado',String(Math.min(6,Math.max(1,5+(+o.a-2026)))));if(o.s!=='*')LS('reg5e_sec',o.s)}
 location.reload()}}
@@ -931,7 +933,8 @@ var l=[];try{l=JSON.parse(LS('reg5e_lic')||'[]')}catch(e){}if(!Array.isArray(l))
 var val=[],cods=[],pase=null;
 for(var i=0;i<l.length;i++){var o=await firma(l[i]);if(o){val.push(o);cods.push(l[i]);if(!pase&&permite(o,ANIO,GRADO,SEC))pase=o}}
 if(cods.length!==l.length)LS('reg5e_lic',cods.length?JSON.stringify(cods):null);
-if(pase){window.LICNAME=nombreLic(pase);window.LICROL=pase.r;if(pase.r==='doc'&&pase.n){window.LICDOC=pase.n;SD.docente=pase.n;if(pase.n.trim().toLowerCase()!==CFG.autor.toLowerCase()&&SD.firma===IMG.firma)SD.firma=''}pintaDoc();restringir(val);window.__usuario(function(){ungate();var L=q('#lic');if(L)L.remove()},pase.d);return}
+var au=val.filter(function(o){return o.r==='mae'&&permite(o,ANIO,GRADO,SEC)})[0];if(au)pase=au;
+if(pase){window.LICNAME=au?CFG.autor:nombreLic(pase);if(au&&ANIO==='2027'&&GRADO==='6'&&SEC==='E'&&!SD.docente){SD.docente=CFG.autor;SD.firma=SD.firma||IMG.firma||''}window.LICROL=pase.r;if(pase.r==='doc'&&pase.n){window.LICDOC=pase.n;SD.docente=pase.n;if(pase.n.trim().toLowerCase()!==CFG.autor.toLowerCase()&&SD.firma===IMG.firma)SD.firma=''}pintaDoc();restringir(val);window.__usuario(function(){ungate();var L=q('#lic');if(L)L.remove()},pase.d);return}
 overlay(l.length&&!val.length?'Tu clave anterior ya no es válida. Solicita una nueva al autor.':'',val)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
@@ -1901,7 +1904,7 @@ window.addEventListener('load',function(){try{ordenar()}catch(e){}});
 })();
 </script>
 <script>
-const BUILD_ID='v3.22-20261230c';
+const BUILD_ID='v3.23-20261230d';
 (async function limpiarCacheYRegistrar(){
   /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
