@@ -150,7 +150,9 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const KEYT='reg5e_v5_th';let TH={B:50,A:75};try{const t=JSON.parse(localStorage.getItem(KEYT));if(t&&t.B&&t.A)TH={B:t.B,A:t.A}}catch(e){}
 const dmyIso=t=>{const m=(t||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):''};
 /* Puntaje de una evaluación: C/B/A = % de preguntas base; AD = base + pregunta adicional, o sea más de 100 % (5 base → 120 %, 3 base → 133,3 %) */
-function recompute(e){if(e.manual||!e.evs||!e.evs.length)return;
+const V20=()=>+ANIO>=2027&&+GRADO>=2;
+function nota20(r){if(!r)return '';if(r.manual)return r.n20!=null?r.n20:'';return r.evs&&r.evs.length&&r.pct!=null?Math.min(20,Math.round(r.pct/5)):''}
+function recompute(e){if(e.manual||!e.evs||!e.evs.length)return;delete e.n20;
  const n=e.evs.length,avg=e.evs.reduce((a,x)=>a+(+(x.sc!=null?x.sc:x.pct)||0),0)/n;
  const nl=avg>100.0001?'AD':avg>=TH.A?'A':avg>=TH.B?'B':'C';
  e.nl=nl;e.pct=Math.round(avg*10)/10;e.n=n;
@@ -368,13 +370,14 @@ function render(){updateGenBtn();
  let h='<table><tr><th rowspan=2 class="hid">ID</th><th rowspan=2 class="hid">Cód. Estudiante</th><th rowspan=2 class="nmh">Nombres</th>'+a.comps.map(c=>`<th colspan=2>${c[0]}</th>`).join('')+'</tr><tr class="h2">'+a.comps.map(()=>'<th>NL</th><th>Conclusión descriptiva de la competencia</th>').join('')+'</tr>';
  STU.forEach(s=>{h+=`<tr><td class="id">${s.id}</td><td class="id">${s.cod}</td><td class="nm">${s.name}</td>`;
   a.comps.forEach(c=>{const r=(d[s.id]||{})[c[0]];const nl=r?r.nl:'';
-   h+=`<td><select class="${nl}" data-s="${s.id}" data-c="${c[0]}"><option value=""></option>${['A','AD','B','C'].map(x=>`<option ${x===nl?'selected':''}>${x}</option>`).join('')}</select>${r&&r.evs&&r.evs.length?`<div class="pm">${r.manual?'✎ manual · ':''}prom. ${r.pct}% · ${r.evs.length} eval.</div>`:(r&&r.manual?'<div class="pm">✎ manual</div>':'')}</td><td class="cn">${r?r.txt:''}</td>`});h+='</tr>'});
+   h+=`<td><select class="${nl}" data-s="${s.id}" data-c="${c[0]}"><option value="">${V20()&&nl&&nota20(r)===''?'('+nl+')':''}</option>${(V20()?Array.from({length:21},(_,i)=>20-i):['A','AD','B','C']).map(x=>`<option ${x===(V20()?nota20(r):nl)?'selected':''}>${x}</option>`).join('')}</select>${r&&r.evs&&r.evs.length?`<div class="pm">${r.manual?'✎ manual · ':''}prom. ${r.pct}% · ${r.evs.length} eval.</div>`:(r&&r.manual?'<div class="pm">✎ manual</div>':'')}</td><td class="cn">${r?r.txt:''}</td>`});h+='</tr>'});
  $('tb').innerHTML=h+'</table>';
  document.querySelectorAll('#tb select').forEach(s=>s.onchange=()=>{const sh=AREAS[cur].sheet;S[sh]=S[sh]||{};S[sh][s.dataset.s]=S[sh][s.dataset.s]||{};
   const cE=S[sh][s.dataset.s][s.dataset.c];
   if(!s.value){if(cE&&cE.evs&&cE.evs.length){cE.manual=false;recompute(cE)}else delete S[sh][s.dataset.s][s.dataset.c]}
-  else{const e=cE||(S[sh][s.dataset.s][s.dataset.c]={evs:[]});e.manual=true;e.nl=s.value;e.txt=DEF[s.value];if(e.pct==null)e.pct=0};save();bump();render()});
- $('lg').innerHTML='<b>LEYENDA</b> · NL = Nivel de logro alcanzado<br>'+a.comps.map(c=>`${c[0]} = ${c[1]}`).join('<br>')}
+  else{const e=cE||(S[sh][s.dataset.s][s.dataset.c]={evs:[]});e.manual=true;if(V20()){const v=+s.value;e.n20=v;e.nl=v*5>=TH.A?'A':v*5>=TH.B?'B':'C'}else e.nl=s.value;e.txt=DEF[e.nl];if(e.pct==null)e.pct=0};save();bump();render()});
+ if(V20())document.querySelectorAll('.th').forEach(t=>{if(!t.dataset.v20){t.dataset.v20=1;[...t.childNodes].forEach(n=>{const x=document.createElement('span');x.style.display='none';t.insertBefore(x,n);x.appendChild(n)});t.insertAdjacentHTML('beforeend','<b>Nota de 0 a 20</b> = promedio de logros ÷ evaluaciones base × 20 (máximo 20).')}});
+ $('lg').innerHTML='<b>LEYENDA</b> · NL = '+(V20()?'Nota de 0 a 20':'Nivel de logro alcanzado')+'<br>'+a.comps.map(c=>`${c[0]} = ${c[1]}`).join('<br>')}
 $('cl').onclick=()=>{if(confirm('¿Borrar TODAS las notas guardadas? Esta acción no se puede deshacer.')){S={};save();DOCS=[];try{localStorage.removeItem(KEYD)}catch(e){}LOG=[];META={gen:false,ver:0,genVer:0,fecha:META.fecha};saveMeta();render();$('log').style.display='none'}};
 $('ex').onclick=async()=>{try{const wb=new ExcelJS.Workbook(),F='Arial',bd={style:'thin'},B={top:bd,left:bd,bottom:bd,right:bd};
  const g=wb.addWorksheet('Generalidades');
@@ -829,7 +832,7 @@ document.addEventListener('click',function(e){var i=e.target&&e.target.id;if(i==
 </script>
 <script id="sdmod">
 (function(){
-var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.23',build:'v3.23-20261230d',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops": ["verify"], "ext": true, "kty": "EC", "x": "GXEEyQyqvVcOb79sPhlLSs1fq59awTGVUivZT9jdTH0", "y": "XiXV1FxMUbJ4lnhYTtGMschuOnAgvPBXhOFHKCeq8rc", "crv": "P-256"}};
+var CFG={autor:'Walter Rodrigo Arribasplata Chavarry',app:'Registro Pedagógico Primaria',version:'3.24',build:'v3.24-20261231a',whatsapp:'',owner:false,directivos:[{c:'Director',n:'Segundo Rogelio Ayala Salazar',r:'dir'},{c:'Subdirector',n:'Gilmer Alejandro Cachi Minchán',r:'sub'},{c:'Subdirector',n:'Víctor Johnny Caro Rituay',r:'sub'}],pub:{"key_ops": ["verify"], "ext": true, "kty": "EC", "x": "GXEEyQyqvVcOb79sPhlLSs1fq59awTGVUivZT9jdTH0", "y": "XiXV1FxMUbJ4lnhYTtGMschuOnAgvPBXhOFHKCeq8rc", "crv": "P-256"}};
 window.CFG=CFG;
 var q=function(s){return document.querySelector(s)};
 var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null};
@@ -1904,7 +1907,7 @@ window.addEventListener('load',function(){try{ordenar()}catch(e){}});
 })();
 </script>
 <script>
-const BUILD_ID='v3.23-20261230d';
+const BUILD_ID='v3.24-20261231a';
 (async function limpiarCacheYRegistrar(){
   /* Borra cachés y service workers de versiones anteriores (una vez por versión). Las notas guardadas NO se tocan. */
   try{
